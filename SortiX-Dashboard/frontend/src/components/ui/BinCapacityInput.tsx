@@ -56,22 +56,22 @@ export const BinCapacityInput: React.FC<BinCapacityInputProps> = ({
       badge: "text-rose-600 dark:text-rose-400",
     },
     blue: {
-      border: "border-blue-300 dark:border-blue-500/40 focus:border-blue-500 focus:ring-blue-500/30",
-      text: "text-blue-600 dark:text-blue-400",
-      btnHover: "hover:bg-blue-100 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-300",
-      badge: "text-blue-600 dark:text-blue-400",
+      border: "border-[#B5D9DC] dark:border-[#519294]/40 focus:border-[#1A8084] focus:ring-[#8CC0BE]/40",
+      text: "text-[#127F84] dark:text-[#8CC0BE]",
+      btnHover: "hover:bg-[#D8EAEC] dark:hover:bg-[#1A8084]/40 hover:text-[#127F84] dark:hover:text-[#8CC0BE]",
+      badge: "text-[#127F84] dark:text-[#8CC0BE]",
     },
     amber: {
       border: "border-amber-300 dark:border-amber-500/40 focus:border-amber-500 focus:ring-amber-500/30",
-      text: "text-amber-600 dark:text-amber-400",
-      btnHover: "hover:bg-amber-100 dark:hover:bg-amber-950/40 hover:text-amber-600 dark:hover:text-amber-300",
-      badge: "text-amber-600 dark:text-amber-400",
+      text: "text-amber-700 dark:text-amber-400",
+      btnHover: "hover:bg-amber-100 dark:hover:bg-amber-950/40 hover:text-amber-700 dark:hover:text-amber-300",
+      badge: "text-amber-700 dark:text-amber-400",
     },
     cyan: {
-      border: "border-cyan-300 dark:border-cyan-500/40 focus:border-cyan-500 focus:ring-cyan-500/30",
-      text: "text-cyan-600 dark:text-cyan-400",
-      btnHover: "hover:bg-cyan-100 dark:hover:bg-cyan-950/40 hover:text-cyan-600 dark:hover:text-cyan-300",
-      badge: "text-cyan-600 dark:text-cyan-400",
+      border: "border-[#B5D9DC] dark:border-[#519294]/40 focus:border-[#519294] focus:ring-[#8CC0BE]/40",
+      text: "text-[#519294] dark:text-[#8CC0BE]",
+      btnHover: "hover:bg-[#D8EAEC] dark:hover:bg-[#1A8084]/40 hover:text-[#127F84] dark:hover:text-[#8CC0BE]",
+      badge: "text-[#519294] dark:text-[#8CC0BE]",
     },
   }[colorScheme];
 

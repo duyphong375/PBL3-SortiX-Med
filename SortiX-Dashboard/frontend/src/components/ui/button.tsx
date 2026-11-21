@@ -4,25 +4,25 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A8084] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
   {
     variants: {
       variant: {
         default:
-          "bg-cyan-500 text-slate-950 font-semibold shadow-md shadow-cyan-500/20 hover:bg-cyan-400",
+          "bg-[#1A8084] text-white font-semibold shadow-xs hover:bg-[#14686B]",
         destructive:
-          "bg-rose-600 text-white shadow-md shadow-rose-600/30 hover:bg-rose-500 active:bg-rose-700",
+          "bg-[#CC2632] text-white shadow-xs hover:bg-[#B21F2A]",
         outline:
-          "border border-slate-200 bg-transparent hover:bg-slate-100 hover:text-slate-900 dark:border-white/10 dark:hover:bg-white/5 dark:text-slate-200",
+          "border border-[#E5E3DC] bg-white text-[#191814] hover:bg-[#F3F1EA] hover:text-[#127F84] dark:border-white/10 dark:bg-transparent dark:hover:bg-white/5 dark:text-slate-200",
         secondary:
-          "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
+          "bg-[#D8EAEC] text-[#127F84] hover:bg-[#C6E1E4] dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
         ghost:
-          "hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-slate-100",
-        link: "text-cyan-500 underline-offset-4 hover:underline",
+          "hover:bg-[#D8EAEC]/60 hover:text-[#127F84] dark:hover:bg-white/5 dark:hover:text-slate-100",
+        link: "text-[#127F84] dark:text-[#8CC0BE] underline-offset-4 hover:underline",
         estop:
-          "bg-gradient-to-b from-rose-500 to-rose-700 text-white font-bold tracking-wider shadow-lg shadow-rose-600/40 hover:from-rose-400 hover:to-rose-600 border border-rose-400/40 active:scale-95",
+          "bg-[#CC2632] text-white font-bold tracking-wider shadow-sm hover:bg-[#B21F2A] border border-rose-500/40 active:scale-95",
         emerald:
-          "bg-emerald-500 text-slate-950 font-semibold shadow-md shadow-emerald-500/25 hover:bg-emerald-400",
+          "bg-[#1A8084] text-white font-semibold shadow-xs hover:bg-[#14686B]",
       },
       size: {
         default: "h-10 px-4 py-2",

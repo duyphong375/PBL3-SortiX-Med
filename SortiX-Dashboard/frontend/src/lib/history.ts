@@ -93,6 +93,7 @@ export function saveOperatingMode(isSim: boolean): void {
 function countRecordsByBin(records: ClassificationRecord[]): BinCounts {
   const counts: BinCounts = { bin1: 0, bin2: 0, bin3: 0 };
   records.forEach((record) => {
+    if (!isCountableSortedRecord(record)) return;
     if (record.actual_bin === 1) counts.bin1++;
     else if (record.actual_bin === 2) counts.bin2++;
     else if (record.actual_bin === 3) counts.bin3++;
@@ -162,6 +163,7 @@ export function saveClassificationRecord(
   try {
     const key = isSim ? STORAGE_KEYS.SIM_RECORDS : STORAGE_KEYS.REAL_RECORDS;
     const existing = loadClassificationHistory(isSim);
+    if (existing.some((r) => r.id === record.id)) return existing;
     const updated = [record, ...existing].slice(0, MAX_RECORDS);
     localStorage.setItem(key, JSON.stringify(updated));
     return updated;
@@ -171,7 +173,7 @@ export function saveClassificationRecord(
   }
 }
 
-/** Lưu nhiều bản ghi cùng lúc, dùng cho thao tác tạo dữ liệu demo. */
+/** Lưu nhiều bản ghi cùng lúc, tự động loại trùng theo id. */
 export function saveClassificationRecordsLocal(
   records: ClassificationRecord[],
   isSim: boolean = true
@@ -182,7 +184,15 @@ export function saveClassificationRecordsLocal(
   try {
     const key = isSim ? STORAGE_KEYS.SIM_RECORDS : STORAGE_KEYS.REAL_RECORDS;
     const existing = loadClassificationHistory(isSim);
-    const updated = [...records, ...existing].slice(0, MAX_RECORDS);
+    const existingIds = new Set(existing.map((r) => r.id));
+    const seenIncoming = new Set<string>();
+    const newOnes = records.filter((r) => {
+      if (existingIds.has(r.id) || seenIncoming.has(r.id)) return false;
+      seenIncoming.add(r.id);
+      return true;
+    });
+    if (newOnes.length === 0) return existing;
+    const updated = [...newOnes, ...existing].slice(0, MAX_RECORDS);
     localStorage.setItem(key, JSON.stringify(updated));
     return updated;
   } catch (err) {
@@ -472,27 +482,54 @@ export function filterTodayRecords(
   });
 }
 
+const COUNTABLE_SORTED_STATUSES = new Set<string>([
+  "success",
+  "completed",
+  "diverted_default",
+]);
+
+/**
+ * Chỉ tính các bản ghi đã thực sự phân loại xong vào khay 1, 2 hoặc 3.
+ * Loại bỏ các bản ghi lỗi/chưa xác nhận (rejected, jammed, unverified, held_timeout, servo_failed, actual_bin = 0)
+ * để tránh lệch số Sản lượng ca và bộ đếm Đã dọn.
+ */
+export function isCountableSortedRecord(
+  record: ClassificationRecord | null | undefined
+): boolean {
+  if (!record) return false;
+  if (!COUNTABLE_SORTED_STATUSES.has(record.status)) return false;
+  return record.actual_bin === 1 || record.actual_bin === 2 || record.actual_bin === 3;
+}
+
+/**
+ * Lọc các bản ghi đã phân loại hợp lệ vào khay trong ngày hôm nay (Asia/Ho_Chi_Minh).
+ */
+export function filterCountableTodayRecords(
+  records: ClassificationRecord[],
+  targetDateKey?: string
+): ClassificationRecord[] {
+  return filterTodayRecords(records, targetDateKey).filter(isCountableSortedRecord);
+}
+
 /**
  * Tính tổng sản lượng tích lũy trong 1 ngày làm việc (Shift / Daily Output)
- * Đảm bảo khi công nhân dọn khay (thay khay mới, binCounts về 0), tổng sản lượng cả ngày
- * KHÔNG bao giờ bị sụt giảm hoặc trở về 0, phản ánh đúng 100% sản lượng thực tế.
+ * Đảm bảo:
+ * 1) Chỉ tính đúng sản phẩm phát sinh trong ngày hôm nay (không gộp nhầm dữ liệu ngày cũ).
+ * 2) Chỉ tính các lượt phân loại thành công vào khay (không đếm nhầm lỗi kẹt/hủy vào Đã dọn).
+ * 3) Khi công nhân dọn khay (binCounts về 0), tổng sản lượng cả ngày vẫn giữ nguyên 100%.
  */
 export function calculateDailyTotalProduction(
   records: ClassificationRecord[],
   binCounts?: BinCounts
 ): number {
-  const todayRecords = filterTodayRecords(records);
+  const todaySortedRecords = filterCountableTodayRecords(records);
   const totalInBins = binCounts
-    ? (binCounts.bin1 || 0) + (binCounts.bin2 || 0) + (binCounts.bin3 || 0)
+    ? Math.max(0, binCounts.bin1 || 0) +
+      Math.max(0, binCounts.bin2 || 0) +
+      Math.max(0, binCounts.bin3 || 0)
     : 0;
 
-  if (todayRecords.length > 0) {
-    return Math.max(todayRecords.length, totalInBins);
-  }
-  if (records.length > 0) {
-    return Math.max(records.length, totalInBins);
-  }
-  return totalInBins;
+  return Math.max(todaySortedRecords.length, totalInBins);
 }
 
 export interface VietnameseDateInfo {

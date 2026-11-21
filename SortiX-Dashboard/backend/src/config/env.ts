@@ -3,28 +3,32 @@ import path from "node:path";
 
 function loadDotEnv(): void {
   const candidates = [
+    path.join(process.cwd(), ".env.local"),
+    path.join(process.cwd(), "..", ".env.local"),
+    path.join(process.cwd(), "..", "frontend", ".env.local"),
     path.join(process.cwd(), ".env"),
     path.join(process.cwd(), "..", ".env"),
   ];
-  const filePath = candidates.find((candidate) => fs.existsSync(candidate));
-  if (!filePath) return;
 
-  try {
-    const contents = fs.readFileSync(filePath, "utf8");
-    for (const line of contents.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-      const separator = trimmed.indexOf("=");
-      if (separator <= 0) continue;
-      const key = trimmed.slice(0, separator).trim();
-      let value = trimmed.slice(separator + 1).trim();
-      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
-        value = value.slice(1, -1);
+  for (const filePath of candidates) {
+    if (!fs.existsSync(filePath)) continue;
+    try {
+      const contents = fs.readFileSync(filePath, "utf8");
+      for (const line of contents.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const separator = trimmed.indexOf("=");
+        if (separator <= 0) continue;
+        const key = trimmed.slice(0, separator).trim();
+        let value = trimmed.slice(separator + 1).trim();
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+          value = value.slice(1, -1);
+        }
+        if (!(key in process.env)) process.env[key] = value;
       }
-      if (!(key in process.env)) process.env[key] = value;
+    } catch (err) {
+      console.warn(`[ENV] Không thể đọc file ${filePath}:`, err);
     }
-  } catch (err) {
-    console.warn("[ENV] Không thể đọc file .env:", err);
   }
 }
 

@@ -95,7 +95,7 @@ export const TemperatureWarningToast: React.FC<TemperatureWarningToastProps> = (
             </div>
             <div className="h-2 w-full rounded-full bg-slate-800 border border-amber-500/30 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 animate-pulse shadow-[0_0_10px_#ef4444]"
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 animate-pulse"
                 style={{ width: `${Math.min(100, Math.max(0, currentTemp))}%` }}
               />
             </div>
@@ -114,10 +114,10 @@ export const TemperatureWarningToast: React.FC<TemperatureWarningToastProps> = (
             {onCoolDown && (
               <button
                 onClick={onCoolDown}
-                className="flex items-center justify-center gap-1 rounded-xl border border-cyan-500/50 bg-cyan-950/40 px-2.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-900/50 transition-all active:scale-95"
+                className="flex items-center justify-center gap-1 rounded-xl border border-[#519294]/50 bg-[#1A8084]/30 px-2.5 py-2 text-xs font-bold text-[#8CC0BE] hover:bg-[#1A8084]/50 transition-all active:scale-95"
                 title="Tự động hạ nhiệt về mức an toàn 42.5°C (Chế độ mô phỏng)"
               >
-                <Wind className="h-3.5 w-3.5 text-cyan-400" />
+                <Wind className="h-3.5 w-3.5 text-[#8CC0BE]" />
                 <span>Hạ nhiệt</span>
               </button>
             )}

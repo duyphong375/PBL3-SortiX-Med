@@ -43,7 +43,13 @@ export function verifyAuthToken(token: string): SessionClaims | null {
 
   try {
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as SessionClaims;
-    if (!claims.id || !claims.username || (claims.role !== "admin" && claims.role !== "user")) return null;
+    if (
+      !claims.id ||
+      !claims.username ||
+      (claims.role !== "admin" && claims.role !== "user" && claims.role !== "maintenance")
+    ) {
+      return null;
+    }
     if (!Number.isInteger(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
     return claims;
   } catch {

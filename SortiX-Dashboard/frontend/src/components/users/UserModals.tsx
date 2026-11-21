@@ -99,7 +99,7 @@ export function UserModals({
           <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/[0.08] dark:bg-[#161822]">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75">
                   <UserPlus className="h-4 w-4" />
                 </div>
                 <div>
@@ -137,12 +137,12 @@ export function UserModals({
                     onClick={() => setAddForm({ ...addForm, role: "admin" })}
                     className={`cursor-pointer rounded-xl border p-2.5 transition-all ${
                       addForm.role === "admin"
-                        ? "border-purple-500 bg-purple-500/10 text-purple-900 dark:text-purple-200 shadow-2xs"
-                        : "border-slate-200 dark:border-white/[0.08] hover:border-slate-300"
+                        ? "border-[#1A8084] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] shadow-2xs"
+                        : "border-slate-200 dark:border-white/[0.08] hover:border-[#B5D9DC]"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs">
-                      <Shield className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                      <Shield className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
                       <span>Quản trị viên</span>
                     </div>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
@@ -154,12 +154,12 @@ export function UserModals({
                     onClick={() => setAddForm({ ...addForm, role: "user" })}
                     className={`cursor-pointer rounded-xl border p-2.5 transition-all ${
                       addForm.role === "user"
-                        ? "border-teal-500 bg-teal-500/10 text-teal-900 dark:text-teal-200 shadow-2xs"
-                        : "border-slate-200 dark:border-white/[0.08] hover:border-slate-300"
+                        ? "border-[#519294] bg-[#8CC0BE]/20 text-[#127F84] dark:bg-[#519294]/20 dark:text-[#8CC0BE] shadow-2xs"
+                        : "border-slate-200 dark:border-white/[0.08] hover:border-[#B5D9DC]"
                     }`}
                   >
                     <div className="flex items-center gap-1.5 font-bold text-xs">
-                      <SingleUserIcon className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                      <SingleUserIcon className="h-3.5 w-3.5 text-[#519294]" />
                       <span>Người dùng</span>
                     </div>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
@@ -254,7 +254,7 @@ export function UserModals({
                 <button
                   type="submit"
                   disabled={isSubmittingAdd}
-                  className="flex items-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-1.5 font-bold shadow-2xs transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#14686B] text-white px-4 py-1.5 font-bold shadow-2xs transition-all disabled:opacity-50"
                 >
                   {isSubmittingAdd && <RefreshCw className="h-3 w-3 animate-spin" />}
                   <span>Tạo tài khoản</span>
@@ -271,7 +271,7 @@ export function UserModals({
           <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl dark:border-white/[0.08] dark:bg-[#161822]">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75">
                   <Pencil className="h-4 w-4" />
                 </div>
                 <div>
@@ -360,7 +360,7 @@ export function UserModals({
               {/* Reset Mật khẩu */}
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 dark:border-white/[0.08] dark:bg-[#111319] p-2.5">
                 <div className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200 mb-0.5">
-                  <KeyRound className="h-3.5 w-3.5 text-cyan-500" />
+                  <KeyRound className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
                   <span>Đặt lại mật khẩu</span>
                 </div>
                 <p className="text-[10px] text-slate-400 mb-1.5">
@@ -386,7 +386,7 @@ export function UserModals({
                 <button
                   type="submit"
                   disabled={isSubmittingEdit}
-                  className="flex items-center gap-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white px-4 py-1.5 font-bold shadow-2xs transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#14686B] text-white px-4 py-1.5 font-bold shadow-2xs transition-all disabled:opacity-50"
                 >
                   {isSubmittingEdit && <RefreshCw className="h-3 w-3 animate-spin" />}
                   <span>Lưu thay đổi</span>

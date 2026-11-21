@@ -6,7 +6,17 @@ __pycache__/
 # YOLO cache, training runs & raw capture photos
 *.cache
 runs/
+training/runs/
+training/*.cache
 raw_captures/
 raw_captures_bo_sung/
 auto_labeled_for_review/
 auto_labeled_bo_sung_for_review/
+training/raw_captures/
+training/raw_captures_bo_sung/
+training/auto_labeled_for_review/
+training/auto_labeled_bo_sung_for_review/
+
+# Runtime camera IP selection files
+.last_camera_ip
+.active_camera_source

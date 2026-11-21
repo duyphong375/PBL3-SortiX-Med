@@ -2,14 +2,13 @@
 
 import React, { useMemo, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import { useDashboard } from "@/components/layout/DashboardLayout";
 import { usePermission } from "@/contexts/AuthContext";
 import { LiveChart } from "@/components/LiveChart";
 import { HistoryTable } from "@/components/HistoryTable";
 import { determineTargetBin } from "@/lib/dataProcessor";
 import { CATALOG_BRANDS } from "@/lib/types";
-import { calculateDailyTotalProduction, getBusinessDateKey, BUSINESS_TIME_ZONE } from "@/lib/history";
+import { calculateDailyTotalProduction, getBusinessDateKey, BUSINESS_TIME_ZONE, isCountableSortedRecord } from "@/lib/history";
 import {
   Layers,
   PackageCheck,
@@ -17,9 +16,7 @@ import {
   Radio,
   BarChart3,
   PieChart as PieIcon,
-  History,
   ShieldAlert,
-  ArrowUpRight,
 } from "lucide-react";
 
 import {
@@ -120,7 +117,7 @@ function AnalyticsPageContent() {
 
     records.forEach((r) => {
       if (!r || !r.timestamp) return;
-      if (r.status === "rejected" || r.status === "jammed") return;
+      if (!isCountableSortedRecord(r)) return;
 
       const rDateKey = getBusinessDateKey(r.timestamp);
       if (rDateKey !== todayKey) return;
@@ -183,16 +180,16 @@ function AnalyticsPageContent() {
           binId: 1,
           name: `Khay 1: ${brandNames}`,
           route: `Servo ${sorterConfig.servo_routes?.["1"]?.io || "GPIO6"} • Góc ${sorterConfig.servo_routes?.["1"]?.angle ?? 45}°`,
-          badgeStyle: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
-          dot: "bg-rose-500 shadow-[0_0_8px_#f43f5e]",
+          badgeStyle: "border-[#D9A43E]/35 bg-[#FCF4E4] text-[#A47218] dark:text-amber-400 dark:bg-amber-500/10",
+          dot: "bg-[#D9A43E]",
         };
       case 2:
         return {
           binId: 2,
           name: `Khay 2: ${brandNames}`,
           route: `Servo ${sorterConfig.servo_routes?.["2"]?.io || "GPIO7"} • Góc ${sorterConfig.servo_routes?.["2"]?.angle ?? 45}°`,
-          badgeStyle: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400",
-          dot: "bg-blue-500 shadow-[0_0_8px_#3b82f6]",
+          badgeStyle: "border-[#287AA0]/30 bg-[#E7F2F8] text-[#287AA0] dark:border-[#287AA0]/30 dark:bg-[#287AA0]/20 dark:text-[#7BB8D6]",
+          dot: "bg-[#287AA0]",
         };
       case 3:
       default:
@@ -200,8 +197,8 @@ function AnalyticsPageContent() {
           binId: 3,
           name: "Khay 3 (Đi thẳng - Mặc định)",
           route: "Thoát tự do cuối line",
-          badgeStyle: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400",
-          dot: "bg-amber-500 shadow-[0_0_8px_#f59e0b]",
+          badgeStyle: "border-[#B5D9DC] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/20 dark:text-[#8CC0BE]",
+          dot: "bg-[#1A8084]",
         };
     }
   };
@@ -221,7 +218,7 @@ function AnalyticsPageContent() {
       {/* HEADER TRANG THỐNG KÊ CHUYÊN SÂU */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-4 dark:border-white/[0.06]">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-xs shrink-0">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30 shadow-2xs shrink-0">
             <BarChart3 className="h-5 w-5" />
           </div>
           <div>
@@ -229,21 +226,9 @@ function AnalyticsPageContent() {
               <span>Thống kê</span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Giám sát lưu lượng phân loại, sản lượng theo giờ và phân bổ khay chứa
+              Lưu lượng thời gian thực, sản lượng theo giờ và phân bổ khay chứa
             </p>
           </div>
-        </div>
-
-        {/* Nút điều hướng sang trang Lịch sử chuyên dụng */}
-        <div className="flex items-center gap-2">
-          <Link
-            href="/history"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#161822] dark:text-slate-200 dark:hover:bg-white/[0.04] transition-all shadow-xs"
-          >
-            <History className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
-            <span>Xem Lịch sử hệ thống (2 Tab)</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
-          </Link>
         </div>
       </div>
 
@@ -279,12 +264,12 @@ function AnalyticsPageContent() {
         </div>
 
         {/* CỘT 2 (1/3 chiều rộng): BIỂU ĐỒ TRÒN CƠ CẤU SẢN PHẨM & KHAY CHỨA (BRAND SHARE DONUT CHART) */}
-        <div className="relate-card relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm dark:border-white/[0.07] dark:bg-[#161822]">
+        <div className="relate-card relative flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-white/[0.07] dark:bg-[#161822]">
           <div>
             {/* Header Donut */}
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-3 dark:border-white/[0.06]">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30">
                   <PieIcon className="h-4 w-4" />
                 </div>
                 <div>
@@ -296,7 +281,7 @@ function AnalyticsPageContent() {
                   </p>
                 </div>
               </div>
-              <span className="rounded-md border border-purple-500/30 bg-purple-500/10 px-2 py-0.5 text-[10px] font-mono font-bold text-purple-600 dark:text-purple-400">
+              <span className="rounded-md border border-[#B5D9DC] bg-[#D8EAEC] px-2 py-0.5 text-[10px] font-mono font-bold text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/20 dark:text-[#8CC0BE]">
                 {brandKeys.length} nhãn
               </span>
             </div>
@@ -337,7 +322,7 @@ function AnalyticsPageContent() {
                                   {item.count} SP
                                 </strong>
                               </p>
-                              <p className="text-cyan-600 dark:text-cyan-400">
+                              <p className="text-[#127F84] dark:text-[#8CC0BE]">
                                 Tỷ lệ:{" "}
                                 <strong className="font-mono">{item.percent}%</strong>
                               </p>
@@ -361,7 +346,7 @@ function AnalyticsPageContent() {
                       <Cell
                         key={`cell-${entry.key}`}
                         fill={entry.color}
-                        stroke="#161822"
+                        stroke="transparent"
                         strokeWidth={2}
                       />
                     ))}
@@ -370,23 +355,23 @@ function AnalyticsPageContent() {
               </ResponsiveContainer>
             </div>
 
-            {/* Danh sách 4 loại sản phẩm chi tiết */}
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            {/* Chú thích tối giản theo từng loại sản phẩm */}
+            <div className="mt-3 divide-y divide-slate-100 dark:divide-white/[0.05]">
               {donutData.map((item) => (
                 <div
                   key={item.key}
-                  className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 p-2 text-xs dark:border-white/[0.05] dark:bg-white/[0.02]"
+                  className="flex items-center justify-between py-1.5 text-xs"
                 >
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className="h-2 w-2 rounded-full shrink-0"
+                      className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="font-bold text-slate-800 dark:text-slate-200 truncate text-[11px]">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">
                       {item.name}
                     </span>
                   </div>
-                  <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0 ml-1 text-[11px]">
+                  <span className="font-mono font-bold text-slate-900 dark:text-white shrink-0 ml-2">
                     {item.count} SP ({item.percent}%)
                   </span>
                 </div>
@@ -394,14 +379,14 @@ function AnalyticsPageContent() {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 text-center">
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-[#B5D9DC]/70 bg-[#D8EAEC]/75 dark:border-[#519294]/25 dark:bg-[#1A8084]/15 p-3 text-center">
             {[1, 2, 3].map((bin) => (
               <div key={bin}>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400">Hướng tới Khay {bin}</div>
-                <div className="font-mono text-lg font-bold text-cyan-700 dark:text-cyan-300">
+                <div className="text-[10px] text-slate-600 dark:text-slate-400">Hướng tới Khay {bin}</div>
+                <div className="font-mono text-lg font-bold text-[#127F84] dark:text-[#8CC0BE]">
                   {routedBinCounts[`bin${bin}` as "bin1" | "bin2" | "bin3"]}
                 </div>
-                <div className="text-[9px] text-slate-400">
+                <div className="text-[9px] text-slate-500">
                   {isSimulation ? "lượt mô phỏng" : "lượt, chưa xác minh vào khay"}
                 </div>
               </div>
@@ -410,8 +395,8 @@ function AnalyticsPageContent() {
 
           {/* Footer tóm tắt tỷ trọng khay */}
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>Khay 1 (Đỏ) • Khay 2 (Xanh)</span>
-            <span className="font-mono text-cyan-600 dark:text-cyan-400 font-bold">
+            <span>Khay 1 (Kim tiêm) • Khay 2 (Kéo)</span>
+            <span className="font-mono text-[#127F84] dark:text-[#8CC0BE] font-bold">
               {(() => {
                 const b1 = routedBinCounts.bin1 || 0;
                 const b2 = routedBinCounts.bin2 || 0;
@@ -425,29 +410,29 @@ function AnalyticsPageContent() {
       </div>
 
       {/* KHỐI 3: BIỂU ĐỒ CỘT PHÂN BỐ THEO KHUNG GIỜ (HOURLY PRODUCTION BAR CHART) */}
-      <div className="relate-card rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm dark:border-white/[0.07] dark:bg-[#161822]">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/80 pb-3 dark:border-white/[0.06]">
+      <div className="relate-card rounded-xl border border-[#E5E3DC] bg-white p-5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.07] dark:bg-[#161822]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E3DC] pb-3 dark:border-white/[0.06]">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D6ECEA] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30">
               <BarChart3 className="h-4 w-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                <h3 className="text-sm sm:text-base font-bold tracking-tight text-[#191814] dark:text-white">
                   Sản lượng theo giờ
                 </h3>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#78766E] dark:text-slate-400 mt-0.5">
                 Theo dõi phân bổ sản lượng theo từng giờ trong ca
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
-              <TrendingUp className="h-3.5 w-3.5 text-cyan-500" />
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#B5D9DC] bg-[#D8EAEC] px-3 py-1 text-xs font-semibold text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/20 dark:text-[#8CC0BE]">
+              <TrendingUp className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
               <span>Đỉnh sản lượng:</span>
-              <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
+              <span className="font-mono font-bold text-[#127F84] dark:text-white">
                 {peakHour.hour} ({peakHour.count} SP)
               </span>
             </div>
@@ -458,17 +443,17 @@ function AnalyticsPageContent() {
         <div className="mt-4 h-[240px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={hourlyData} margin={{ top: 15, right: 15, left: -20, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.15} vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E5E3DC" opacity={0.7} vertical={false} />
               <XAxis
                 dataKey="hour"
-                stroke="#64748b"
+                stroke="#78766E"
                 fontSize={11}
                 tickLine={false}
-                axisLine={{ stroke: "#334155", opacity: 0.2 }}
+                axisLine={{ stroke: "#E5E3DC", opacity: 0.8 }}
                 dy={6}
               />
               <YAxis
-                stroke="#64748b"
+                stroke="#78766E"
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
@@ -482,21 +467,21 @@ function AnalyticsPageContent() {
                     const item = payload[0].payload;
                     const isPeak = peakHour.count > 0 && item.hour === peakHour.hour;
                     return (
-                      <div className="rounded-xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-[#161822]/95 min-w-[160px]">
-                        <div className="flex items-center justify-between border-b border-slate-200/80 pb-1 mb-1.5 dark:border-white/[0.08]">
-                          <span className="text-xs font-mono font-bold text-slate-800 dark:text-white flex items-center gap-1">
+                      <div className="rounded-xl border border-[#E5E3DC] bg-white/95 p-3 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-[#161822]/95 min-w-[160px]">
+                        <div className="flex items-center justify-between border-b border-[#E5E3DC] pb-1 mb-1.5 dark:border-white/[0.08]">
+                          <span className="text-xs font-mono font-bold text-[#191814] dark:text-white flex items-center gap-1">
                             ⏰ Khung giờ: {item.hour}
                           </span>
                           {isPeak && (
-                            <span className="text-[10px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 px-1.5 py-0.2 rounded border border-cyan-500/20">
+                            <span className="text-[10px] font-bold bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/30 dark:text-[#8CC0BE] px-1.5 py-0.2 rounded border border-[#B5D9DC]">
                               ĐỈNH CA
                             </span>
                           )}
                         </div>
                         <div className="text-xs space-y-1">
-                          <p className="text-slate-600 dark:text-slate-300 flex items-center justify-between">
+                          <p className="text-[#4A4943] dark:text-slate-300 flex items-center justify-between">
                             <span>Sản lượng thực tế:</span>
-                            <strong className="font-mono text-sm text-cyan-600 dark:text-cyan-400">
+                            <strong className="font-mono text-sm text-[#127F84] dark:text-[#8CC0BE]">
                               {item.count} SP
                             </strong>
                           </p>
@@ -512,15 +497,15 @@ function AnalyticsPageContent() {
                   dataKey="count"
                   position="top"
                   formatter={(val: unknown) => (typeof val === "number" && val > 0 ? `${val} SP` : "")}
-                  className="fill-slate-700 dark:fill-slate-200 text-[10px] font-bold font-mono"
+                  className="fill-[#4A4943] dark:fill-slate-200 text-[10px] font-bold font-mono"
                 />
                 {hourlyData.map((entry) => {
                   const isPeak = peakHour.count > 0 && entry.hour === peakHour.hour;
                   return (
                     <Cell
                       key={`bar-${entry.hour}`}
-                      fill={isPeak ? "#06B6D4" : entry.isCurrentHour ? "#3B82F6" : "#6366F1"}
-                      opacity={isPeak ? 1 : 0.75}
+                      fill={isPeak ? "#CC2632" : entry.isCurrentHour ? "#D9A43E" : "#128580"}
+                      opacity={isPeak ? 1 : 0.9}
                     />
                   );
                 })}
@@ -530,19 +515,19 @@ function AnalyticsPageContent() {
         </div>
 
         {/* Chú thích biểu đồ giờ */}
-        <div className="mt-3 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-3 pt-3 border-t border-[#E5E3DC] dark:border-white/[0.06] flex flex-wrap items-center justify-between text-xs text-[#78766E] dark:text-slate-400">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-cyan-500 shadow-[0_0_6px_#06b6d4]" />
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#CC2632]" />
               <span>Khung giờ cao điểm nhất</span>
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-indigo-500 opacity-75" />
+              <span className="h-2.5 w-2.5 rounded-sm bg-[#128580]" />
               <span>Sản lượng theo giờ</span>
             </span>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-            Tổng sản lượng ghi nhận ca hôm nay: <strong className="text-cyan-600 dark:text-cyan-400 font-bold">{totalSorted} SP</strong>
+          <span className="text-[11px] font-mono text-[#78766E] dark:text-slate-400">
+            Tổng sản lượng ghi nhận ca hôm nay: <strong className="text-[#127F84] dark:text-[#8CC0BE] font-bold">{totalSorted} SP</strong>
           </span>
         </div>
       </div>
@@ -552,33 +537,33 @@ function AnalyticsPageContent() {
         {/* Header Ma trận */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 dark:border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-xs shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30 shadow-2xs shrink-0">
               <Layers className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-bold text-[#191814] dark:text-white">
                   Phân bổ theo khay
                 </h2>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Phân bổ sản phẩm theo từng khay chứa
+              <p className="text-xs text-[#78766E] dark:text-slate-400 mt-0.5">
+                Chi tiết sản phẩm và độ tin cậy AI từng khay
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
-              <PackageCheck className="h-3.5 w-3.5 text-cyan-500" />
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#B5D9DC]/70 bg-[#D8EAEC]/75 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+              <PackageCheck className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
               <span>Tổng cộng:</span>
-              <span className="font-mono font-black text-cyan-600 dark:text-cyan-400">
+              <span className="font-mono font-black text-[#127F84] dark:text-[#8CC0BE]">
                 {totalSorted} SP
               </span>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#519294]/35 bg-[#519294]/10 px-3 py-1.5 text-xs font-bold text-[#127F84] dark:text-[#8CC0BE]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8CC0BE] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#519294]" />
               </span>
               <span>Đồng bộ ESP32</span>
             </div>
@@ -701,13 +686,12 @@ function AnalyticsPageContent() {
                             {count}/{totalBrands} SP
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.06]">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#D8EAEC] dark:bg-white/[0.06]">
                           <div
                             className="h-full rounded-full transition-all duration-500 ease-out"
                             style={{
                               width: `${percentage}%`,
                               backgroundColor: brand.color,
-                              boxShadow: `0 0 8px ${brand.color}80`,
                             }}
                           />
                         </div>
@@ -717,7 +701,7 @@ function AnalyticsPageContent() {
                     {/* Cột 5: Độ tin cậy AI trung bình */}
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex flex-col items-end">
-                        <span className="font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">
+                        <span className="font-mono text-sm font-black text-[#127F84] dark:text-[#8CC0BE]">
                           {aiConfidence}
                         </span>
                         <span className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
@@ -735,10 +719,10 @@ function AnalyticsPageContent() {
         {/* Chú thích chân bảng ma trận */}
         <div className="mt-4 pt-3 border-t border-slate-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2 text-[11px]">
-            <Radio className="h-3.5 w-3.5 text-cyan-500 shrink-0" />
+            <Radio className="h-3.5 w-3.5 text-[#519294] shrink-0" />
             <span>
               Luật phân nhánh được đồng bộ qua topic MQTT{" "}
-              <code className="rounded bg-slate-100 dark:bg-white/5 px-1 py-0.5 font-mono text-cyan-600 dark:text-cyan-400">
+              <code className="rounded bg-[#D8EAEC] dark:bg-white/5 px-1.5 py-0.5 font-mono text-[#127F84] dark:text-[#8CC0BE]">
                 sorter/sorter_01/config/set
               </code>
             </span>
@@ -746,15 +730,15 @@ function AnalyticsPageContent() {
 
           <div className="flex items-center gap-3 font-mono text-[11px]">
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-rose-500" /> Khay 1:{" "}
+              <span className="h-2 w-2 rounded-full bg-amber-600" /> Khay 1:{" "}
               <strong className="text-slate-700 dark:text-slate-200">{binCounts.bin1} SP</strong>
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-blue-500" /> Khay 2:{" "}
+              <span className="h-2 w-2 rounded-full bg-[#1A8084]" /> Khay 2:{" "}
               <strong className="text-slate-700 dark:text-slate-200">{binCounts.bin2} SP</strong>
             </span>
             <span className="flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full bg-amber-500" /> Khay 3:{" "}
+              <span className="h-2 w-2 rounded-full bg-[#519294]" /> Khay 3:{" "}
               <strong className="text-slate-700 dark:text-slate-200">{binCounts.bin3} SP</strong>
             </span>
           </div>

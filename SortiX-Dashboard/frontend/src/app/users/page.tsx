@@ -408,7 +408,7 @@ export default function UsersPage() {
             <h2 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               Quản lý người dùng
             </h2>
-            <span className="rounded-md border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-400">
+            <span className="rounded-md border border-[#B5D9DC] bg-[#D8EAEC] px-2 py-0.5 text-[10px] font-bold text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/25 dark:text-[#8CC0BE]">
               Quản trị viên
             </span>
           </div>
@@ -421,7 +421,7 @@ export default function UsersPage() {
           <button
             onClick={loadUsers}
             disabled={refreshing}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 dark:border-white/[0.07] dark:bg-[#161822] dark:text-slate-300 dark:hover:bg-[#1E212D]"
+            className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-[#D8EAEC]/70 dark:border-white/[0.07] dark:bg-[#161822] dark:text-slate-300 dark:hover:bg-[#1E212D]"
             title="Làm mới danh sách"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
@@ -438,7 +438,7 @@ export default function UsersPage() {
                 }));
                 setIsAddModalOpen(true);
               }}
-              className="flex items-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all dark:bg-cyan-500 dark:hover:bg-cyan-400"
+              className="flex items-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#14686B] text-white px-3.5 py-1.5 text-xs font-bold shadow-2xs transition-all dark:bg-[#1A8084] dark:hover:bg-[#519294]"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Thêm tài khoản</span>
@@ -472,19 +472,19 @@ export default function UsersPage() {
 
       {/* Thông tin ngữ cảnh cho từng luồng */}
       {activeStream === "admin" && (
-        <div className="flex items-center gap-2 rounded-xl bg-purple-500/10 border border-purple-500/20 px-3 py-2 text-xs text-purple-700 dark:text-purple-300">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-purple-600 dark:text-purple-400" />
+        <div className="flex items-center gap-2 rounded-xl bg-[#D8EAEC]/70 border border-[#B5D9DC]/75 px-3 py-2 text-xs text-[#127F84] dark:bg-[#1A8084]/20 dark:border-[#519294]/30 dark:text-[#8CC0BE]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#127F84] dark:text-[#519294]" />
           <span>
-            <b>Quản trị viên</b>: Toàn quyền cấu hình thiết bị, phân luồng, dừng khẩn E-Stop và quản lý người dùng. Hệ thống luôn duy trì tối thiểu một quản trị viên.
+            <b>Quản trị viên</b>: Toàn quyền cấu hình, E-Stop và quản lý tài khoản (luôn giữ tối thiểu 1 Admin).
           </span>
         </div>
       )}
 
       {activeStream === "user" && (
-        <div className="flex items-center gap-2 rounded-xl bg-teal-500/10 border border-teal-500/20 px-3 py-2 text-xs text-teal-700 dark:text-teal-300">
-          <SingleUserIcon className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+        <div className="flex items-center gap-2 rounded-xl bg-[#FBFAF6] border border-[#E5E3DC] px-3 py-2 text-xs text-[#127F84] dark:bg-[#519294]/15 dark:border-[#519294]/30 dark:text-[#8CC0BE]">
+          <SingleUserIcon className="h-4 w-4 shrink-0 text-[#127F84] dark:text-[#519294]" />
           <span>
-            <b>Người dùng</b>: Giám sát phân loại sản phẩm, khay chứa, lịch sử và quản lý hồ sơ cá nhân.
+            <b>Người dùng</b>: Xem giám sát phân loại, khay chứa, lịch sử và hồ sơ cá nhân.
           </span>
         </div>
       )}

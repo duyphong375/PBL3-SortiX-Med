@@ -102,7 +102,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75">
               <KeyRound className="h-5 w-5" />
             </div>
             <div>
@@ -215,7 +215,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
           {/* Checklist tiêu chuẩn bảo mật */}
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 dark:border-white/[0.08] dark:bg-[#111319] p-3 space-y-1.5">
             <div className="flex items-center gap-1.5 font-bold text-slate-700 dark:text-slate-300 text-[11px] mb-1">
-              <Shield className="h-3.5 w-3.5 text-cyan-500" />
+              <Shield className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
               <span>Yêu cầu mật khẩu:</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5 text-[10.5px]">
@@ -258,7 +258,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white px-5 py-2 font-bold shadow-sm transition-all disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#14686B] text-white px-5 py-2 font-bold shadow-2xs transition-all disabled:opacity-50"
             >
               {isSubmitting && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
               Lưu mật khẩu

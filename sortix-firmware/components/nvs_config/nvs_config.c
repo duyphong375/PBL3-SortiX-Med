@@ -76,7 +76,7 @@ esp_err_t nvs_config_init(void)
         ret = nvs_get_blob(handle, NVS_BLOB_KEY, &loaded, &required_size);
         if (ret == ESP_OK && required_size == sizeof(sortix_sys_config_t) &&
             config_values_are_valid(&loaded)) {
-            // Luôn đồng bộ khoảng cách vật lý thực tế của phần cứng (25cm, 45cm, 65cm) và hệ số encoder chuẩn,
+            // Luôn đồng bộ khoảng cách vật lý thực tế của phần cứng (25cm, 40cm, 65cm) và hệ số encoder chuẩn,
             // tránh bị thông số cũ lưu trong Flash NVS từ các phiên trước ghi đè sai vị trí Servo.
             loaded.dist_s1_servo1_mm = DIST_S1_TO_SERVO1_MM;
             loaded.dist_s1_servo2_mm = DIST_S1_TO_SERVO2_MM;

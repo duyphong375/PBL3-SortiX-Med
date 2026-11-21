@@ -141,7 +141,7 @@ export const EmergencyUnlockToast: React.FC<EmergencyUnlockToastProps> = ({
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
                   isSirenSilenced
                     ? "border border-amber-400/50 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
-                    : "border border-rose-400/50 bg-rose-600/80 hover:bg-rose-600 text-white shadow-[0_0_10px_rgba(244,63,94,0.5)]"
+                    : "border border-rose-400/50 bg-rose-600/80 hover:bg-rose-600 text-white shadow-sm"
                 }`}
                 title={isSirenSilenced ? "Bật lại còi hú báo động" : "Tắt còi báo để đỡ ồn trong lúc kiểm tra hiện trường"}
               >
@@ -164,7 +164,7 @@ export const EmergencyUnlockToast: React.FC<EmergencyUnlockToastProps> = ({
                 <button
                   onClick={() => setShowConfirmModal(true)}
                   disabled={isUnlocking}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 py-2.5 px-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-lg hover:shadow-emerald-500/30 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1A8084] hover:bg-[#519294] py-2.5 px-4 text-xs font-extrabold uppercase tracking-wider text-white shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>Kiểm tra an toàn & mở khóa</span>
@@ -232,7 +232,7 @@ export const EmergencyUnlockToast: React.FC<EmergencyUnlockToastProps> = ({
                   value={safetyNote}
                   onChange={(e) => setSafetyNote(e.target.value)}
                   placeholder="Ví dụ: Đã kiểm tra không còn vật kẹt, nút E-Stop cơ học đã nhả..."
-                  className="w-full rounded-xl border border-white/[0.08] bg-[#111319] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500"
+                  className="w-full rounded-xl border border-white/[0.08] bg-[#111319] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-[#519294]"
                 />
               </div>
             </div>
@@ -250,7 +250,7 @@ export const EmergencyUnlockToast: React.FC<EmergencyUnlockToastProps> = ({
                 type="button"
                 onClick={handleConfirmUnlock}
                 disabled={isUnlocking}
-                className="flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-2 rounded-xl bg-[#1A8084] hover:bg-[#519294] px-4 py-2 text-xs font-bold text-white shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>{isUnlocking ? "Đang mở khóa..." : "Mở khóa ngay"}</span>

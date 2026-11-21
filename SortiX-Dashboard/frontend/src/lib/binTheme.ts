@@ -29,110 +29,106 @@ export const BIN_THEMES: Record<BinColorScheme, BinColorTheme> = {
   rose: {
     colorScheme: "rose",
     cardNormalBorder:
-      "border-rose-500/30 bg-white dark:bg-[#161822] dark:border-rose-500/20 hover:border-rose-500/60 hover:shadow-md",
-    dotClass: "bg-rose-500 shadow-[0_0_6px_#f43f5e]",
+      "border-rose-500/25 bg-white dark:bg-[#161822] dark:border-rose-500/20 hover:border-rose-500/50 hover:shadow-sm",
+    dotClass: "bg-rose-500",
     titleText: "text-rose-700 dark:text-rose-400",
     brandText: "text-rose-600 dark:text-rose-400",
-    countNormalText:
-      "text-rose-600 dark:text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]",
+    countNormalText: "text-rose-600 dark:text-rose-400",
     badgeClass:
-      "border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400",
+      "border border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400",
     clearBtnClass:
-      "border border-rose-500/40 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-300",
-    ledActive: "bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.9)]",
-    sliderAccent: "accent-rose-500",
-    sliderIcon: "text-rose-500",
+      "border border-rose-500/35 bg-rose-500/10 hover:bg-rose-600 hover:text-white text-rose-600 dark:text-rose-300",
+    ledActive: "bg-rose-500",
+    sliderAccent: "accent-rose-600",
+    sliderIcon: "text-rose-600",
     presetHover: "hover:text-rose-600 dark:hover:text-rose-400",
     stationBadge:
-      "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+      "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300",
     rulerText: "text-rose-700 dark:text-rose-300",
-    progressBar: "bg-rose-500 shadow-[0_0_8px_#f43f5e]",
+    progressBar: "bg-rose-600",
     widgetCardBorder:
-      "border-rose-500/30 bg-rose-50/50 dark:bg-[#161822] dark:border-rose-500/20",
-    widgetTitleText: "text-rose-600 dark:text-rose-400",
-    widgetDotClass: "bg-rose-500 shadow-[0_0_8px_#f43f5e]",
-    widgetProgressBar: "bg-rose-500 shadow-[0_0_8px_#f43f5e]",
+      "border-rose-500/25 bg-rose-50/40 dark:bg-[#161822] dark:border-rose-500/20",
+    widgetTitleText: "text-rose-700 dark:text-rose-400",
+    widgetDotClass: "bg-rose-500",
+    widgetProgressBar: "bg-rose-600",
   },
   blue: {
     colorScheme: "blue",
     cardNormalBorder:
-      "border-blue-500/30 bg-white dark:bg-[#161822] dark:border-blue-500/20 hover:border-blue-500/60 hover:shadow-md",
-    dotClass: "bg-blue-500 shadow-[0_0_6px_#3b82f6]",
-    titleText: "text-blue-700 dark:text-blue-400",
-    brandText: "text-blue-600 dark:text-blue-400",
-    countNormalText:
-      "text-blue-600 dark:text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.6)]",
+      "border-[#E5E3DC] bg-white dark:bg-[#161822] dark:border-[#287AA0]/25 hover:border-[#287AA0]/60 hover:shadow-sm",
+    dotClass: "bg-[#287AA0]",
+    titleText: "text-[#287AA0] dark:text-[#7BB8D6]",
+    brandText: "text-[#287AA0] dark:text-[#7BB8D6]",
+    countNormalText: "text-[#287AA0] dark:text-[#7BB8D6]",
     badgeClass:
-      "border border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400",
+      "border border-[#287AA0]/25 bg-[#E7F2F8] text-[#287AA0] dark:border-[#287AA0]/30 dark:bg-[#287AA0]/20 dark:text-[#7BB8D6]",
     clearBtnClass:
-      "border border-blue-500/40 bg-blue-500/10 hover:bg-blue-600 hover:text-white text-blue-600 dark:text-blue-300",
-    ledActive: "bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.9)]",
-    sliderAccent: "accent-blue-500",
-    sliderIcon: "text-blue-500",
-    presetHover: "hover:text-blue-600 dark:hover:text-blue-400",
+      "border border-[#287AA0]/30 bg-[#E7F2F8] hover:bg-[#287AA0] hover:text-white text-[#287AA0] dark:border-[#287AA0]/30 dark:bg-[#287AA0]/15 dark:text-[#7BB8D6]",
+    ledActive: "bg-[#287AA0]",
+    sliderAccent: "accent-[#287AA0]",
+    sliderIcon: "text-[#287AA0] dark:text-[#7BB8D6]",
+    presetHover: "hover:text-[#287AA0] dark:hover:text-[#7BB8D6]",
     stationBadge:
-      "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300",
-    rulerText: "text-blue-700 dark:text-blue-300",
-    progressBar: "bg-blue-500 shadow-[0_0_8px_#3b82f6]",
+      "border-[#287AA0]/25 bg-[#E7F2F8] text-[#287AA0] dark:border-[#287AA0]/30 dark:bg-[#287AA0]/20 dark:text-[#7BB8D6]",
+    rulerText: "text-[#287AA0] dark:text-[#7BB8D6]",
+    progressBar: "bg-[#287AA0]",
     widgetCardBorder:
-      "border-blue-500/30 bg-blue-50/50 dark:bg-[#161822] dark:border-blue-500/20",
-    widgetTitleText: "text-blue-600 dark:text-blue-400",
-    widgetDotClass: "bg-blue-500 shadow-[0_0_8px_#3b82f6]",
-    widgetProgressBar: "bg-blue-500 shadow-[0_0_8px_#3b82f6]",
+      "border-[#E5E3DC] bg-[#E7F2F8]/45 dark:bg-[#161822] dark:border-[#287AA0]/25",
+    widgetTitleText: "text-[#287AA0] dark:text-[#7BB8D6]",
+    widgetDotClass: "bg-[#287AA0]",
+    widgetProgressBar: "bg-[#287AA0]",
   },
   amber: {
     colorScheme: "amber",
     cardNormalBorder:
-      "border-amber-500/30 bg-white dark:bg-[#161822] dark:border-amber-500/20 hover:border-amber-500/60 hover:shadow-md",
-    dotClass: "bg-amber-500 shadow-[0_0_6px_#f59e0b]",
-    titleText: "text-amber-800 dark:text-amber-400",
-    brandText: "text-amber-700 dark:text-amber-400",
-    countNormalText:
-      "text-amber-600 dark:text-amber-400 drop-shadow-[0_0_8px_rgba(245,158,11,0.6)]",
+      "border-[#E5E3DC] bg-white dark:bg-[#161822] dark:border-[#D9A43E]/25 hover:border-[#D9A43E]/60 hover:shadow-sm",
+    dotClass: "bg-[#D9A43E]",
+    titleText: "text-[#A47218] dark:text-amber-400",
+    brandText: "text-[#B87528] dark:text-amber-400",
+    countNormalText: "text-[#B87528] dark:text-amber-400",
     badgeClass:
-      "border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-400",
+      "border border-[#D9A43E]/30 bg-[#FCF4E4] text-[#A47218] dark:text-amber-400 dark:bg-amber-500/15",
     clearBtnClass:
-      "border border-amber-500/40 bg-amber-500/10 hover:bg-amber-600 hover:text-white text-amber-700 dark:text-amber-300",
-    ledActive: "bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.9)]",
-    sliderAccent: "accent-amber-500",
-    sliderIcon: "text-amber-500",
-    presetHover: "hover:text-amber-600 dark:hover:text-amber-400",
+      "border border-[#D9A43E]/35 bg-[#FCF4E4] hover:bg-[#D9A43E] hover:text-white text-[#A47218] dark:text-amber-300",
+    ledActive: "bg-[#D9A43E]",
+    sliderAccent: "accent-[#D9A43E]",
+    sliderIcon: "text-[#D9A43E]",
+    presetHover: "hover:text-[#B87528] dark:hover:text-amber-400",
     stationBadge:
-      "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-    rulerText: "text-amber-700 dark:text-amber-300",
-    progressBar: "bg-amber-500 shadow-[0_0_8px_#f59e0b]",
+      "border-[#D9A43E]/30 bg-[#FCF4E4] text-[#A47218] dark:text-amber-300 dark:bg-amber-500/15",
+    rulerText: "text-[#B87528] dark:text-amber-300",
+    progressBar: "bg-[#D9A43E]",
     widgetCardBorder:
-      "border-amber-500/30 bg-amber-50/50 dark:bg-[#161822] dark:border-amber-500/20",
-    widgetTitleText: "text-amber-700 dark:text-amber-400",
-    widgetDotClass: "bg-amber-500 shadow-[0_0_8px_#f59e0b]",
-    widgetProgressBar: "bg-amber-500 shadow-[0_0_8px_#f59e0b]",
+      "border-[#E5E3DC] bg-[#FCF4E4]/50 dark:bg-[#161822] dark:border-[#D9A43E]/20",
+    widgetTitleText: "text-[#A47218] dark:text-amber-400",
+    widgetDotClass: "bg-[#D9A43E]",
+    widgetProgressBar: "bg-[#D9A43E]",
   },
   cyan: {
     colorScheme: "cyan",
     cardNormalBorder:
-      "border-cyan-500/30 bg-white dark:bg-[#161822] dark:border-cyan-500/20 hover:border-cyan-500/60 hover:shadow-md",
-    dotClass: "bg-cyan-500 shadow-[0_0_6px_#06b6d4]",
-    titleText: "text-cyan-800 dark:text-cyan-400",
-    brandText: "text-cyan-700 dark:text-cyan-400",
-    countNormalText:
-      "text-cyan-600 dark:text-cyan-400 drop-shadow-[0_0_8px_rgba(6,182,212,0.6)]",
+      "border-[#E5E3DC] bg-white dark:bg-[#161822] dark:border-[#519294]/25 hover:border-[#1A8084] hover:shadow-sm",
+    dotClass: "bg-[#1A8084]",
+    titleText: "text-[#127F84] dark:text-[#8CC0BE]",
+    brandText: "text-[#127F84] dark:text-[#8CC0BE]",
+    countNormalText: "text-[#127F84] dark:text-[#8CC0BE]",
     badgeClass:
-      "border border-cyan-500/30 bg-cyan-50/10 text-cyan-800 dark:text-cyan-400",
+      "border border-[#B5D9DC] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/20 dark:text-[#8CC0BE]",
     clearBtnClass:
-      "border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-600 hover:text-white text-cyan-700 dark:text-cyan-300",
-    ledActive: "bg-cyan-500 shadow-[0_0_6px_rgba(6,182,212,0.9)]",
-    sliderAccent: "accent-cyan-500",
-    sliderIcon: "text-cyan-500",
-    presetHover: "hover:text-cyan-600 dark:hover:text-cyan-400",
+      "border border-[#B5D9DC] bg-[#D8EAEC] hover:bg-[#1A8084] hover:text-white text-[#127F84] dark:text-[#8CC0BE]",
+    ledActive: "bg-[#1A8084]",
+    sliderAccent: "accent-[#1A8084]",
+    sliderIcon: "text-[#1A8084] dark:text-[#8CC0BE]",
+    presetHover: "hover:text-[#127F84] dark:hover:text-[#8CC0BE]",
     stationBadge:
-      "border-cyan-500/30 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300",
-    rulerText: "text-cyan-700 dark:text-cyan-300",
-    progressBar: "bg-cyan-500 shadow-[0_0_8px_#06b6d4]",
+      "border-[#B5D9DC] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/20 dark:text-[#8CC0BE]",
+    rulerText: "text-[#127F84] dark:text-[#8CC0BE]",
+    progressBar: "bg-[#1A8084]",
     widgetCardBorder:
-      "border-cyan-500/30 bg-cyan-50/50 dark:bg-[#161822] dark:border-cyan-500/20",
-    widgetTitleText: "text-cyan-600 dark:text-cyan-400",
-    widgetDotClass: "bg-cyan-500 shadow-[0_0_8px_#06b6d4]",
-    widgetProgressBar: "bg-cyan-500 shadow-[0_0_8px_#06b6d4]",
+      "border-[#E5E3DC] bg-[#D8EAEC]/45 dark:bg-[#161822] dark:border-[#519294]/25",
+    widgetTitleText: "text-[#127F84] dark:text-[#8CC0BE]",
+    widgetDotClass: "bg-[#1A8084]",
+    widgetProgressBar: "bg-[#1A8084]",
   },
 };
 
@@ -155,11 +151,11 @@ export function getBrandColorScheme(brandId?: string): BinColorScheme | null {
   // Kiểm tra CATALOG_BRANDS nếu có
   const brand = CATALOG_BRANDS[brandId];
   if (brand?.color) {
-    if (brand.color.includes("EAB308") || brand.color.includes("f59e0b") || brand.color.includes("amber")) return "amber";
-    if (brand.color.includes("0284C7") || brand.color.includes("3b82f6") || brand.color.includes("blue")) return "blue";
+    if (brand.color.includes("D9A43E") || brand.color.includes("D97706") || brand.color.includes("EAB308") || brand.color.includes("f59e0b") || brand.color.includes("amber")) return "amber";
+    if (brand.color.includes("287AA0") || brand.color.includes("006A71") || brand.color.includes("0284C7") || brand.color.includes("3b82f6") || brand.color.includes("blue")) return "blue";
     if (brand.color.includes("6366F1") || brand.color.includes("indigo")) return "blue";
-    if (brand.color.includes("10B981") || brand.color.includes("06b6d4") || brand.color.includes("cyan")) return "cyan";
-    if (brand.color.includes("ef4444") || brand.color.includes("red")) return "rose";
+    if (brand.color.includes("1A8084") || brand.color.includes("48A6A7") || brand.color.includes("10B981") || brand.color.includes("06b6d4") || brand.color.includes("cyan")) return "cyan";
+    if (brand.color.includes("CC2632") || brand.color.includes("ef4444") || brand.color.includes("red")) return "rose";
   }
 
   return null;

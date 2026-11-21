@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
 import { LoginSchema } from "@shared/schemas";
 import { NextUsersStore, toSafeUser } from "@/app/api/users/store";
 import { createSessionToken } from "../session";

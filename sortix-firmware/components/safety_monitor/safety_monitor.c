@@ -11,7 +11,7 @@
 
 static const char *TAG = "SAFETY_MONITOR";
 
-#define ENABLE_JAM_DETECTION        0       // 0: Tạm tắt kiểm tra kẹt cơ khí để thử nghiệm; 1: Bật bảo vệ kẹt băng tải
+#define ENABLE_JAM_DETECTION        1       // 0: Tạm tắt kiểm tra kẹt cơ khí để thử nghiệm; 1: Bật bảo vệ kẹt băng tải
 #define JAM_STARTUP_GRACE_US        1000000 // Thời gian trễ 1.0s sau khi bật động cơ để tránh báo động giả lúc khởi động
 #define JAM_DETECTION_WINDOW_US     1800000 // Khoảng thời gian 1.8s không có xung khi động cơ đang chạy -> Kẹt băng tải (JAM)
 #define TEMP_CHECK_INTERVAL_US      2000000 // Kiểm tra nhiệt độ định kỳ mỗi 2.0s

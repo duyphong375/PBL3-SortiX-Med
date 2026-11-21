@@ -91,10 +91,10 @@ const SidebarComponent: React.FC<SidebarProps> = ({
           collapsed ? "w-[72px]" : "w-[268px]"
         } ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        } border-slate-200/80 bg-white/95 dark:border-white/[0.06] dark:bg-[#111319] backdrop-blur-xl`}
+        } border-[#E5E3DC] bg-[#FBFAF6]/95 dark:border-white/[0.06] dark:bg-[#111319] backdrop-blur-xl`}
       >
         {/* Logo Area */}
-        <div className="flex h-16 shrink-0 items-center border-b border-slate-200/80 px-3.5 dark:border-white/[0.06]">
+        <div className="flex h-16 shrink-0 items-center border-b border-[#E5E3DC] px-3.5 dark:border-white/[0.06]">
           <Link href="/" className="w-full flex items-center">
             <SortixLogo collapsed={collapsed} />
           </Link>
@@ -133,18 +133,15 @@ const SidebarComponent: React.FC<SidebarProps> = ({
                             onCloseMobile?.();
                           }}
                           title={collapsed ? item.label : undefined}
-                          className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs transition-all duration-150 border ${
+                          className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-all duration-150 border ${
                             isItemActive
-                              ? "bg-slate-100 font-bold text-slate-900 shadow-xs border-slate-200/80 dark:bg-[#1E212D] dark:text-white dark:border-white/20 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)]"
-                              : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 border-transparent dark:text-slate-400 dark:hover:bg-[#161822] dark:hover:text-white"
+                              ? "bg-[#D8EAEC] font-semibold text-[#127F84] border-transparent dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] dark:border-[#519294]/30"
+                              : "text-[#4A4943] hover:bg-[#F3F1EA] hover:text-[#127F84] border-transparent dark:text-slate-400 dark:hover:bg-[#161822] dark:hover:text-[#8CC0BE]"
                           } ${collapsed ? "justify-center px-0" : ""}`}
                         >
-                          {isItemActive && (
-                            <div className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-cyan-500 dark:bg-cyan-400" />
-                          )}
                           <IconComponent
                             className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                              isItemActive ? "text-cyan-600 dark:text-cyan-400" : "text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white"
+                              isItemActive ? "text-[#127F84] dark:text-[#8CC0BE]" : "text-[#78766E] group-hover:text-[#127F84] dark:text-slate-400 dark:group-hover:text-[#8CC0BE]"
                             }`}
                           />
                           {!collapsed && <span className="truncate tracking-wide">{item.label}</span>}
@@ -160,7 +157,7 @@ const SidebarComponent: React.FC<SidebarProps> = ({
 
                         {/* Sub-items for nested routes (Settings -> Config & Devices) */}
                         {!collapsed && hasChildren && item.children && (
-                          <div className="ml-4 space-y-1 border-l border-slate-200/80 pl-2.5 py-0.5 dark:border-white/[0.08]">
+                          <div className="ml-4 space-y-1 border-l border-[#E5E3DC] pl-2.5 py-0.5 dark:border-white/[0.08]">
                             {item.children
                               .filter((sub) => permissionCheck(sub.requiredPermission))
                               .map((sub) => {
@@ -177,13 +174,13 @@ const SidebarComponent: React.FC<SidebarProps> = ({
                                     }}
                                     className={`group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[11px] transition-all border ${
                                       isSubActive
-                                        ? "bg-cyan-50 font-bold text-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300 border-cyan-500/30"
-                                        : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900 border-transparent dark:text-slate-400 dark:hover:bg-[#161822] dark:hover:text-white"
+                                        ? "bg-[#D8EAEC] font-semibold text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border-transparent"
+                                        : "text-[#4A4943] hover:bg-[#F3F1EA] hover:text-[#127F84] border-transparent dark:text-slate-400 dark:hover:bg-[#161822] dark:hover:text-[#8CC0BE]"
                                     }`}
                                   >
                                     <SubIcon
                                       className={`h-3.5 w-3.5 shrink-0 transition-colors ${
-                                        isSubActive ? "text-cyan-600 dark:text-cyan-400" : "text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
+                                        isSubActive ? "text-[#127F84] dark:text-[#8CC0BE]" : "text-[#78766E] group-hover:text-[#127F84] dark:text-slate-400 dark:group-hover:text-[#8CC0BE]"
                                       }`}
                                     />
                                     <span className="truncate">{sub.label}</span>
@@ -202,19 +199,19 @@ const SidebarComponent: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Bottom Section */}
-        <div className="shrink-0 border-t border-slate-200/80 p-3 dark:border-white/[0.06] space-y-2">
+        <div className="shrink-0 border-t border-[#E5E3DC] p-3 dark:border-white/[0.06] space-y-2">
           {/* Trạng thái Hệ thống trực tuyến phản ánh kết nối thực tế */}
           {(() => {
             const isOnlineReal = !isSimulation && mqttStatus === "connected" && !isDeviceOffline;
             const isOfflineReal = !isSimulation && (mqttStatus !== "connected" || isDeviceOffline);
 
             const dotColor = isSimulation
-              ? "bg-amber-500"
+              ? "bg-[#D9A43E]"
               : isOnlineReal
-              ? "bg-emerald-500"
-              : "bg-rose-500";
+              ? "bg-[#1A8084]"
+              : "bg-[#CC2632]";
 
-            const pingColor = isSimulation ? "bg-amber-400" : isOnlineReal ? "bg-emerald-400" : "bg-rose-400";
+            const pingColor = isSimulation ? "bg-[#D9A43E]" : isOnlineReal ? "bg-[#8CC0BE]" : "bg-[#CC2632]";
 
             const labelText = isSimulation
               ? "Chế độ mô phỏng"
@@ -225,19 +222,21 @@ const SidebarComponent: React.FC<SidebarProps> = ({
             const badgeText = isSimulation ? "SIMULATION" : isOnlineReal ? "ONLINE" : "OFFLINE";
 
             const badgeStyle = isSimulation
-              ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+              ? "bg-[#FCF4E4] text-[#A47218] dark:bg-amber-500/10 dark:text-amber-300 border-[#D9A43E]/30"
               : isOnlineReal
-              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-              : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
+              ? "bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border-[#B5D9DC] dark:border-[#519294]/30"
+              : "bg-[#FDECEC] text-[#CC2632] dark:bg-rose-500/10 dark:text-rose-400 border-[#CC2632]/25";
 
             return !collapsed ? (
-              <div className="flex items-center justify-between rounded-xl bg-slate-50/80 px-3 py-2 border border-slate-200/60 dark:bg-[#161822] dark:border-white/[0.07]">
+              <div className="flex items-center justify-between rounded-xl bg-white px-3 py-2 border border-[#E5E3DC] dark:bg-[#161822] dark:border-white/[0.07]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="relative flex h-2.5 w-2.5 shrink-0">
-                    <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${pingColor}`} />
+                    {isOfflineReal && (
+                      <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${pingColor}`} />
+                    )}
                     <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`} />
                   </span>
-                  <span className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                  <span className="text-xs font-semibold text-[#191814] dark:text-white truncate">
                     {labelText}
                   </span>
                 </div>
@@ -248,7 +247,9 @@ const SidebarComponent: React.FC<SidebarProps> = ({
             ) : (
               <div className="flex justify-center py-1" title={`${labelText} (${badgeText})`}>
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${pingColor}`} />
+                  {isOfflineReal && (
+                    <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${pingColor}`} />
+                  )}
                   <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${dotColor}`} />
                 </span>
               </div>
@@ -257,83 +258,72 @@ const SidebarComponent: React.FC<SidebarProps> = ({
 
           {/* User Info & Quick Password Change */}
           {!collapsed && user && (
-            <div className="rounded-xl border border-slate-200/60 bg-slate-50/80 p-2.5 dark:border-white/[0.07] dark:bg-[#161822] space-y-2">
-              <div className="flex items-center gap-3">
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-xs ${
-                    user.role === "admin"
-                      ? "bg-indigo-600"
-                      : user.role === "maintenance"
-                      ? "bg-amber-600"
-                      : "bg-emerald-600"
-                  }`}
-                >
-                  {user.role === "admin" ? "AD" : user.role === "maintenance" ? "MT" : "OP"}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-slate-900 dark:text-white" title={user.displayName || user.username}>
-                    {user.displayName || user.username}
-                  </p>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span
-                      className={`inline-block rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                        user.role === "admin"
-                          ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30"
-                          : user.role === "maintenance"
-                          ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
-                          : "bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30"
-                      }`}
-                    >
-                      {user.role === "admin"
-                        ? "Quản trị viên"
-                        : user.role === "maintenance"
-                        ? "Bảo trì"
-                        : "Người dùng"}
-                    </span>
-                  </div>
-                </div>
+            <div className="flex items-center gap-2.5 rounded-xl border border-[#E5E3DC] bg-white p-2.5 dark:border-white/[0.07] dark:bg-[#161822]">
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-2xs ${
+                  user.role === "admin"
+                    ? "bg-[#1A8084]"
+                    : user.role === "maintenance"
+                    ? "bg-[#D9A43E]"
+                    : "bg-[#287AA0]"
+                }`}
+              >
+                {user.role === "admin" ? "AD" : user.role === "maintenance" ? "MT" : "OP"}
               </div>
-
-              {/* Nút Đổi Mật Khẩu */}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-[#191814] dark:text-white" title={user.displayName || user.username}>
+                  {user.displayName || user.username}
+                </p>
+                <p className="text-[11px] font-medium text-[#78766E] dark:text-slate-400 truncate">
+                  {user.role === "admin"
+                    ? "Quản trị viên"
+                    : user.role === "maintenance"
+                    ? "Bảo trì"
+                    : "Người dùng"}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsPasswordModalOpen(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200/80 bg-white px-2 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-cyan-600 hover:border-cyan-500/40 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 dark:hover:text-cyan-400 transition-colors shadow-xs"
+                aria-label="Đổi mật khẩu"
+                title="Đổi mật khẩu"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E3DC] bg-[#FBFAF6] text-[#4A4943] hover:text-[#127F84] hover:border-[#B5D9DC] dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 dark:hover:text-[#8CC0BE] transition-colors"
               >
-                <KeyRound className="h-3 w-3 text-cyan-500" />
-                <span>Đổi mật khẩu</span>
+                <KeyRound className="h-3.5 w-3.5 text-[#1A8084]" />
               </button>
             </div>
           )}
 
-          {/* Collapse Toggle */}
-          <button
-            type="button"
-            aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-            aria-expanded={!collapsed}
-            onClick={onToggleCollapse}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200/70 bg-slate-50/80 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-white/[0.07] dark:bg-[#161822] dark:text-slate-400 dark:hover:bg-[#1E212D] dark:hover:text-white"
-          >
-            {collapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <>
+          {/* Collapse & Logout compact row */}
+          <div className={`flex items-center gap-2 ${collapsed ? "flex-col" : ""}`}>
+            <button
+              type="button"
+              aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+              aria-expanded={!collapsed}
+              onClick={onToggleCollapse}
+              title={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
+              className={`flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/70 bg-slate-50/80 py-2 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-white/[0.07] dark:bg-[#161822] dark:text-slate-400 dark:hover:bg-[#1E212D] dark:hover:text-white ${
+                collapsed ? "w-full" : "px-2.5 shrink-0"
+              }`}
+            >
+              {collapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
                 <ChevronLeft className="h-4 w-4" />
-                <span>Thu gọn thanh bên</span>
-              </>
-            )}
-          </button>
+              )}
+            </button>
 
-          {/* Logout */}
-          <button
-            type="button"
-            aria-label="Đăng xuất"
-            onClick={logout}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/50 bg-rose-50/60 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100/80 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20"
-          >
-            <LogOut className="h-4 w-4" />
-            {!collapsed && <span>Đăng xuất</span>}
-          </button>
+            <button
+              type="button"
+              aria-label="Đăng xuất"
+              onClick={logout}
+              title="Đăng xuất"
+              className="flex flex-1 w-full items-center justify-center gap-2 rounded-xl border border-rose-200/50 bg-rose-50/60 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100/80 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400 dark:hover:bg-rose-500/20"
+            >
+              <LogOut className="h-4 w-4" />
+              {!collapsed && <span>Đăng xuất</span>}
+            </button>
+          </div>
         </div>
       </aside>
 

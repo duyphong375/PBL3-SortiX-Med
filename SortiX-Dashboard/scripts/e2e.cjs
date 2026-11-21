@@ -11,11 +11,34 @@ const frontendRoot = path.join(root, "frontend");
 const baseUrl = process.env.SORTIX_E2E_URL || "http://127.0.0.1:3100";
 const e2eSessionSecret = process.env.AUTH_SESSION_SECRET || "sortix-e2e-session-secret-2026-auth";
 
+function resolveSeededAccount(role) {
+  const fallback =
+    role === "admin"
+      ? { id: "admin-001", username: "admin1", role: "admin" }
+      : { id: "usr-demo-001", username: "operator", role: "user" };
+  try {
+    const usersPath = path.join(root, "data", "users.json");
+    if (fs.existsSync(usersPath)) {
+      const users = JSON.parse(fs.readFileSync(usersPath, "utf8"));
+      if (Array.isArray(users)) {
+        const found = users.find((u) => u && u.role === role && u.status === "active");
+        if (found) {
+          return { id: found.id, username: found.username, role: found.role };
+        }
+      }
+    }
+  } catch {
+    // Fallback to bootstrap credentials
+  }
+  return fallback;
+}
+
 function createTestToken(role = "admin") {
+  const account = resolveSeededAccount(role);
   const claims = {
-    id: role === "admin" ? "admin-001" : "usr-001",
-    role,
-    username: role === "admin" ? "admin1" : "user1",
+    id: account.id,
+    role: account.role,
+    username: account.username,
     exp: Math.floor(Date.now() / 1000) + 3600,
   };
   const payload = Buffer.from(JSON.stringify(claims), "utf8").toString("base64url");
@@ -212,8 +235,15 @@ async function main() {
     const forbiddenConfig = await request("/api/config", { method: "POST", body: JSON.stringify({}) });
     assert.equal(forbiddenConfig.response.status, 403, "anonymous user must not mutate config");
 
+    const anonJam = await request("/api/safety/jam", {
+      method: "POST",
+      body: JSON.stringify({ event: "jam_detected", duration_seconds: 1 }),
+    });
+    assert.equal(anonJam.response.status, 401, "unauthenticated safety jam report must be rejected");
+
     const invalidJam = await request("/api/safety/jam", {
       method: "POST",
+      headers: adminHeaders,
       body: JSON.stringify({ event: "jam_detected", duration_seconds: 1 }),
     });
     assert.ok([400, 422].includes(invalidJam.response.status), "unsafe jam duration must be rejected");

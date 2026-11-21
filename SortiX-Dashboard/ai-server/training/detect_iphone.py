@@ -14,6 +14,15 @@ import paho.mqtt.client as mqtt_client
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
+AI_SERVER_DIR = BASE_DIR.parent
+
+try:
+    from dotenv import load_dotenv
+    _env_local = AI_SERVER_DIR.parent / ".env.local"
+    if _env_local.exists():
+        load_dotenv(_env_local, override=False)
+except ImportError:
+    pass
 
 # Ho tro ca Cach 1 (URL Wi-Fi, vd: http://192.168.137.x:8080/video)
 # lan Cach 2 (DroidCam/Webcam index = 1). Co the truyen qua tham so CLI hoac bien CAMERA_SOURCE.
@@ -28,21 +37,27 @@ CONFIDENCE = 0.6
 # 2. CAU HINH MQTT
 # ==========================================
 
-# Doc tu bien moi truong, fallback ve gia tri mac dinh
-MQTT_BROKER   = os.environ.get("MQTT_BROKER_URL", "mqtt://broker.emqx.io:1883")
-MQTT_USERNAME = os.environ.get("MQTT_USERNAME", "mqtx_sortix_demo01")
+# Doc tu bien moi truong, mac dinh dung TLS (mqtts://:8883) dong bo voi server.py
+MQTT_BROKER = os.environ.get("MQTT_BROKER_URL", "mqtts://broker.emqx.io:8883")
+MQTT_USERNAME = os.environ.get("MQTT_USERNAME", "")
 MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD", "")
+SORTIX_CONTROL_SECRET = (
+    os.environ.get("SORTIX_CONTROL_SECRET")
+    or os.environ.get("MQTT_CONTROL_SECRET")
+    or "sortix_sec_control_2026"
+)
 
-# Parse host / port tu URL kieu "mqtt://host:port"
+# Parse host / port tu URL kieu "mqtts://host:port"
 def _parse_broker(url: str):
-    url = url.strip()
+    cleaned = url.strip()
+    is_tls = cleaned.lower().startswith("mqtts://")
     for prefix in ("mqtts://", "mqtt://"):
-        if url.startswith(prefix):
-            url = url[len(prefix):]
-    if ":" in url:
-        host, port_str = url.rsplit(":", 1)
+        if cleaned.startswith(prefix):
+            cleaned = cleaned[len(prefix):]
+    if ":" in cleaned:
+        host, port_str = cleaned.rsplit(":", 1)
         return host, int(port_str)
-    return url, 1883
+    return cleaned, (8883 if is_tls else 1883)
 
 MQTT_HOST, MQTT_PORT = _parse_broker(MQTT_BROKER)
 
@@ -76,7 +91,7 @@ def map_class_to_brand_id(class_name: str) -> str:
 # ==========================================
 
 RUN_3CLASS_BEST = BASE_DIR / "runs" / "sortix_med_3class" / "weights" / "best.pt"
-DEPLOY_BEST = BASE_DIR / "weights" / "best.pt"
+DEPLOY_BEST = AI_SERVER_DIR / "weights" / "best.pt"
 
 if RUN_3CLASS_BEST.exists() and (
     not DEPLOY_BEST.exists() or RUN_3CLASS_BEST.stat().st_mtime >= DEPLOY_BEST.stat().st_mtime
@@ -90,7 +105,7 @@ else:
 if not MODEL_PATH.exists():
 
     models = [
-        p for p in BASE_DIR.rglob("best.pt")
+        p for p in AI_SERVER_DIR.rglob("best.pt")
         if ".venv" not in p.parts
     ]
 
@@ -148,6 +163,8 @@ _client_kwargs = {
 if hasattr(mqtt_client, "CallbackAPIVersion"):
     _client_kwargs["callback_api_version"] = mqtt_client.CallbackAPIVersion.VERSION1
 mqtt_cli = mqtt_client.Client(**_client_kwargs)
+if MQTT_BROKER.strip().lower().startswith("mqtts://") or MQTT_PORT == 8883:
+    mqtt_cli.tls_set()
 
 if MQTT_USERNAME:
     mqtt_cli.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD or None)
@@ -222,6 +239,7 @@ def publish_vision(detections: list[dict]):
         "catalog_version": "catalog_01",
         "timestamp": now_iso,
         "source": "ai_server",
+        "auth_token": SORTIX_CONTROL_SECRET,
         "count": len(detections),
         "detections": detections,
         "top": top,

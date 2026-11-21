@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { VisualItem, TelemetryData, SorterConfig, CATALOG_BRANDS, JamDetectedPayload } from "@/lib/types";
 import { determineTargetBin } from "@/lib/dataProcessor";
+import { filterTodayRecords } from "@/lib/history";
 import { industrialAudio } from "@/lib/audioService";
 import { updateSyncState, syncSpawnItemToServer } from "@/services/apiSyncClient";
 
@@ -100,9 +101,8 @@ export function useConveyorPhysics({
 
       const brands = Object.keys(CATALOG_BRANDS);
       const chosenBrand = brandKey || brands[Math.floor(Math.random() * brands.length)];
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const todaySimRecords = (simRecordsRef.current as { timestamp?: string }[]).filter(
-        (r) => r.timestamp && r.timestamp.slice(0, 10) === todayStr
+      const todaySimRecords = filterTodayRecords(
+        simRecordsRef.current as Parameters<typeof filterTodayRecords>[0]
       );
       const currentSeq = todaySimRecords.length + visualItemsRef.current.length + 1;
       const chosenId = productId || `#${currentSeq}`;

@@ -1,8 +1,8 @@
 """
 SortiX-Med - Script huan luyen mo hinh YOLO11 voi 3 lop:
-  0: syringe (Bom kim tiem)
+  0: cotton  (Bong gon / Gac y te)
   1: scissor (Keo phau thuat)
-  2: cotton  (Bong gon / Gac y te)
+  2: syringe (Bom kim tiem)
 """
 
 from pathlib import Path
@@ -11,6 +11,7 @@ import torch
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
+AI_SERVER_DIR = BASE_DIR.parent
 DATASET_DIR = BASE_DIR / "dataset"
 RUN_NAME = "sortix_med_3class"
 
@@ -66,7 +67,7 @@ def main():
     # Khoi tao model tu pretrained yolo11n.pt
     model = YOLO(str(base_model_file))
 
-    # Huan luyen model 3 lop SortiX-Med (syringe, scissor, cotton)
+    # Huan luyen model 3 lop SortiX-Med (cotton, scissor, syringe)
     # Tang cuong hsv_v, scale, flipud giup chiu nguoc sang va nhan dien da khoang cach tot hon
     model.train(
         data=str(data_file),
@@ -85,7 +86,7 @@ def main():
     )
 
     best_weight = BASE_DIR / "runs" / RUN_NAME / "weights" / "best.pt"
-    deploy_weight = BASE_DIR / "weights" / "best.pt"
+    deploy_weight = AI_SERVER_DIR / "weights" / "best.pt"
     if best_weight.exists():
         deploy_weight.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(best_weight, deploy_weight)

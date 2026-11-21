@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/app/api/auth/session";
 
 interface GeminiPart {
   text: string;
-}
-
-interface GeminiContent {
-  role?: string;
-  parts: GeminiPart[];
 }
 
 interface GeminiResponse {
@@ -98,6 +94,14 @@ async function queryGemini(
 
 export async function POST(req: NextRequest) {
   try {
+    const authUser = getAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, output: "401 Unauthorized: Vui lòng đăng nhập để sử dụng AI Copilot." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const chatInput =
       typeof body.chatInput === "string"

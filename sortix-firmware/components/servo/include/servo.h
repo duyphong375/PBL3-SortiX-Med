@@ -38,6 +38,11 @@ esp_err_t servo_init(void);
 esp_err_t servo_trigger(servo_id_t id);
 
 /**
+ * @brief Buộc một servo chỉ định lập tức quay về vị trí nghỉ IDLE.
+ */
+void servo_reset(servo_id_t id);
+
+/**
  * @brief Buộc tất cả các servo lập tức quay về vị trí nghỉ IDLE.
  */
 void servo_reset_all(void);

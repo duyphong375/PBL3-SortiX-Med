@@ -11,7 +11,6 @@ import {
   HeartbeatPayloadSchema,
   JamDetectedPayloadSchema,
   TemperatureWarningPayloadSchema,
-  TelemetrySchema,
 } from "@shared/schemas";
 import { DEFAULT_MQTT_TOPICS } from "@shared/constants";
 import { cleanVisionPayload } from "@/lib/dataProcessor";
@@ -37,6 +36,7 @@ export interface UseMQTTOptions {
   onMqttDisconnected?: (payload: MqttDisconnectedPayload) => void;
   onMqttReconnected?: () => void;
   onEstopAck?: (payload: unknown) => void;
+  onMultiItemStop?: (payload: { count: number; timestamp: string }) => void;
 }
 
 export function useMQTT({
@@ -56,6 +56,7 @@ export function useMQTT({
   onMqttDisconnected,
   onMqttReconnected,
   onEstopAck,
+  onMultiItemStop,
 }: UseMQTTOptions) {
   const [mqttStatus, setMqttStatus] = useState<"connected" | "disconnected" | "error">("disconnected");
   const [pingMs, setPingMs] = useState<number>(24);
@@ -87,6 +88,7 @@ export function useMQTT({
     onMqttDisconnected,
     onMqttReconnected,
     onEstopAck,
+    onMultiItemStop,
   });
   callbacksRef.current = {
     onVisionDetection,
@@ -103,6 +105,7 @@ export function useMQTT({
     onMqttDisconnected,
     onMqttReconnected,
     onEstopAck,
+    onMultiItemStop,
   };
 
   // Coalesce bursty telemetry packets into one React update per frame.
@@ -271,6 +274,13 @@ export function useMQTT({
       const estopAckTopic = DEFAULT_MQTT_TOPICS.ESTOP_ACK || "conveyor/safety/estop/ack";
       if (topic === estopAckTopic || data.event === "estop_ack") {
         callbacksRef.current.onEstopAck?.(data);
+      }
+
+      // 10. AI Server Multi-Item in ROI Auto-Stop Event
+      if (data.event === "multi_item_roi_stop") {
+        const count = Number.isFinite(Number(data.count)) ? Math.max(2, Math.floor(Number(data.count))) : 2;
+        const ts = typeof data.timestamp === "string" ? data.timestamp : new Date().toISOString();
+        callbacksRef.current.onMultiItemStop?.({ count, timestamp: ts });
       }
     } catch (e) {
       console.warn("Lỗi phân tích JSON MQTT:", e);

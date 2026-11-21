@@ -6,7 +6,7 @@
  * =============================================================================
  * Định nghĩa sơ đồ chân phần cứng (Pinout) SortiX
  * Bo mạch mục tiêu: WeAct Studio ESP32-C5-A-N8R8 (ESP32-C5-WROOM-1-N8R8)
- * Tài liệu tham chiếu BOM linh kiện: danh-sach-linh-kien.md
+ * Tài liệu tham chiếu BOM linh kiện: docs/danh-sach-linh-kien.md
  * =============================================================================
  *
  * ⚠ CÁC CHÂN CẤM SỬ DỤNG (TUYỆT ĐỐI KHÔNG DÙNG TRONG MỌI TRƯỜNG HỢP):

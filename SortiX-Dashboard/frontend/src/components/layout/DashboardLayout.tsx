@@ -5,7 +5,6 @@ import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { Sidebar } from "./Sidebar";
 import { TopHeader } from "./TopHeader";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useToast } from "@/components/ui/Toast";
 import {
   TelemetryData,
@@ -21,7 +20,6 @@ import {
   TemperatureWarningPayload,
   DeviceOfflinePayload,
   ShiftSummaryPayload,
-  MqttDisconnectedPayload,
   BinCapacities,
 } from "@/lib/types";
 import { cleanTelemetryPayload, detectAnomalies } from "@/lib/dataProcessor";
@@ -30,7 +28,7 @@ import {
   saveSorterConfigLocal,
   resetSorterConfigLocal,
   filterTodayRecords,
-  calculateDailyTotalProduction,
+  filterCountableTodayRecords,
   getBusinessDateKey,
   formatVietnameseDate,
 } from "@/lib/history";
@@ -39,15 +37,6 @@ import { triggerAlertDispatch, sendTelegramAlert, sendEmailAlert } from "@/lib/a
 import { industrialAudio } from "@/lib/audioService";
 import { EmergencyStopBanner } from "./EmergencyStopBanner";
 import { BinFullIncidentBanner } from "./BinFullIncidentBanner";
-import { EmergencyUnlockToast } from "@/components/ui/EmergencyUnlockToast";
-import { JamUnlockToast } from "@/components/ui/JamUnlockToast";
-import { BinFullToast } from "@/components/ui/BinFullToast";
-import { TemperatureWarningToast } from "@/components/ui/TemperatureWarningToast";
-import { DeviceOfflineToast } from "@/components/ui/DeviceOfflineToast";
-import { ShiftSummaryToast } from "@/components/ui/ShiftSummaryToast";
-import { ShiftSummaryModal } from "@/components/ui/ShiftSummaryModal";
-import { MqttDisconnectedToast } from "@/components/ui/MqttDisconnectedToast";
-import { EmergencyConfirmModal } from "@/components/ui/EmergencyConfirmModal";
 import { DashboardIncidentLayer } from "./DashboardIncidentLayer";
 import { AiCopilot } from "@/components/AiCopilot";
 import { ApiSafetyClient } from "@/services/apiSafetyClient";
@@ -709,6 +698,29 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       }
       setHardwareEstopAcked(false);
     },
+    onMultiItemStop: ({ count, timestamp }) => {
+      if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
+      lastUserCommandTimeRef.current = Date.now();
+      conveyor.isRunningRef.current = false;
+      conveyor.setIsRunning(false);
+      setTelemetry((prev) => ({ ...prev, conveyor_running: false }));
+      void updateSyncState({ isRunning: false });
+
+      const alertItem: AlertEvent = {
+        event_id: `multi_roi_${Date.now()}`,
+        event_type: "sensor_fault",
+        severity: "warning",
+        device_id: "AI_CAM_ROI",
+        description: `[TỰ ĐỘNG DỪNG ROI] Phát hiện ${count} sản phẩm đi sát nhau qua khung ROI. Băng tải đã tự dừng sau khi qua ROI để người vận hành tách vật.`,
+        timestamp: timestamp || new Date().toISOString(),
+        resolved: true,
+        mode: sorterData.isSimulation ? "simulation" : "realtime",
+      };
+      sorterData.setAlerts((prev) => [alertItem, ...prev.filter((a) => a.event_id !== alertItem.event_id)].slice(0, 100));
+      toastRef.current.warning(
+        `Phát hiện ${count} sản phẩm quá sát qua khung ROI — Băng tải đã tự dừng để tách vật!`
+      );
+    },
   });
   publishCommandRef.current = mqtt.publishCommand;
 
@@ -1314,20 +1326,23 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       const bin3 = Number.isFinite(liveBinCounts?.bin3) ? liveBinCounts.bin3 : 0;
       const totalFromBins = bin1 + bin2 + bin3;
       const records = sorterData.records || [];
-      const totalFromRecords = records.length;
 
       // Tính tổng sản lượng tích lũy thực tế trong 1 ngày làm việc:
-      // Lọc các bản ghi hôm nay (múi giờ Việt Nam Asia/Ho_Chi_Minh).
-      // Khi công nhân dọn khay (thay khay mới, binCounts về 0), tổng sản lượng cả ngày
-      // KHÔNG bao giờ bị sụt giảm hay mất mát, đảm bảo báo cáo ngày phản ánh đúng 100% sản lượng thực tế.
-      const todayRecords = filterTodayRecords(records);
-      const computedTotal = Math.max(
-        todayRecords.length,
-        totalFromBins,
-        totalFromRecords > 0 && todayRecords.length === 0 ? totalFromRecords : 0
-      );
+      // - Khi chuyển sang ngày mới (00:00), tổng kết đúng ngày vừa kết thúc (hôm qua).
+      // - Khi hết ca 17:00 hoặc bấm xem thủ công, tổng kết đúng ngày hôm nay (Asia/Ho_Chi_Minh).
+      // - Khi công nhân dọn khay (binCounts về 0), tổng sản lượng ngày vẫn giữ nguyên 100%.
+      const targetDateKey =
+        source === "new_day_transition"
+          ? getBusinessDateKey(Date.now() - 12 * 60 * 60 * 1000)
+          : getBusinessDateKey();
+      const dayRecords =
+        source === "new_day_transition"
+          ? filterTodayRecords(records, targetDateKey)
+          : filterTodayRecords(records);
+      const validDayRecords = filterCountableTodayRecords(dayRecords, targetDateKey);
+      const computedTotal = Math.max(validDayRecords.length, totalFromBins);
       const computedGood = computedTotal;
-      const computedDefect = 0;
+      const computedDefect = dayRecords.length - validDayRecords.length;
 
       // Tính tỷ lệ đạt phần trăm thực tế (toàn bộ đạt chuẩn -> 100.0%)
       const computedAccuracy = computedTotal > 0
@@ -2305,8 +2320,8 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
 
   if (!sorterData.isClient) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b14] text-cyan-400 font-mono">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-cyan-500 border-t-transparent mr-3" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FBFAF6] text-[#127F84] dark:bg-[#0D0F12] dark:text-[#8CC0BE] font-sans font-semibold">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#1A8084] border-t-transparent mr-3" />
         Đang khởi động hệ thống IoT Dashboard...
       </div>
     );
@@ -2317,7 +2332,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       <div
         className={`flex h-[100dvh] w-screen overflow-hidden transition-colors duration-300 ${
           themeMode === "light"
-            ? "light bg-slate-50 text-slate-900"
+            ? "light bg-[#FBFAF6] text-[#191814]"
             : "dark bg-[#0D0F12] text-slate-100"
         } ${displayDensity === "compact" ? "density-compact" : "density-comfortable"}`}
       >
@@ -2402,7 +2417,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
         </div>
       </div>
 
-      {/* Tầng hiển thị tập trung các Cảnh báo, Toasts, Modals và Dialogs */}
+      {/* Tầng hiển thị tập trung các Cảnh báo, Toasts (bao gồm JamUnlockToast), Modals và Dialogs */}
       <DashboardIncidentLayer
         isSystemLocked={isSystemLocked}
         estopIncident={estopIncident}

@@ -62,29 +62,26 @@ export const ShiftSummaryToast: React.FC<ShiftSummaryToastProps> = ({
   return (
     <div
       role="alert"
-      className={`fixed right-6 z-50 max-w-md w-full rounded-2xl border-2 border-emerald-500/80 bg-[#091b15]/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${bottomClass}`}
-      style={{
-        boxShadow: "0 10px 40px rgba(16, 185, 129, 0.35), 0 0 25px rgba(5, 150, 105, 0.25)",
-      }}
+      className={`fixed right-6 z-50 max-w-md w-full rounded-2xl border border-[#519294]/70 bg-[#0d191b]/95 p-4 text-white shadow-xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${bottomClass}`}
     >
       <div className="flex items-start gap-3">
-        {/* Icon chuông thông báo màu xanh ngọc nhấp nháy nhẹ */}
-        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600/30 text-emerald-400 border border-emerald-500/40 shadow-md">
+        {/* Icon chuông thông báo */}
+        <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1A8084]/35 text-[#8CC0BE] border border-[#519294]/40 shadow-sm">
           <Bell className="h-5 w-5 animate-bounce-subtle" />
           <span className="absolute -top-1 -right-1 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8CC0BE] opacity-75" />
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#519294]" />
           </span>
         </div>
 
         <div className="flex-1">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <span className="text-xs font-black uppercase tracking-wider text-[#8CC0BE] flex items-center gap-1.5">
               <ClipboardCheck className="h-3.5 w-3.5" />
               BÁO CÁO 1 NGÀY LÀM VIỆC
             </span>
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/40">
+              <span className="rounded-full bg-[#1A8084]/30 px-2 py-0.5 text-[10px] font-bold text-[#8CC0BE] border border-[#519294]/40">
                 INFO
               </span>
               <button
@@ -103,9 +100,9 @@ export const ShiftSummaryToast: React.FC<ShiftSummaryToastProps> = ({
           </p>
 
           {/* Chi tiết nhanh */}
-          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-emerald-500/20 bg-emerald-950/30 px-3 py-1.5 text-[11px] font-mono text-emerald-200">
-            <span>Đạt: <strong className="text-emerald-300 font-bold">{incident.sorted_good.toLocaleString("vi-VN")}</strong></span>
-            <span>Lỗi: <strong className={incident.sorted_defect > 0 ? "text-rose-400 font-bold" : "text-emerald-300 font-bold"}>{incident.sorted_defect.toLocaleString("vi-VN")}</strong></span>
+          <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[#519294]/25 bg-[#1A8084]/20 px-3 py-1.5 text-[11px] font-mono text-[#D8EAEC]">
+            <span>Đạt: <strong className="text-[#8CC0BE] font-bold">{incident.sorted_good.toLocaleString("vi-VN")}</strong></span>
+            <span>Lỗi: <strong className={incident.sorted_defect > 0 ? "text-rose-400 font-bold" : "text-[#8CC0BE] font-bold"}>{incident.sorted_defect.toLocaleString("vi-VN")}</strong></span>
             <span>Thời gian: <strong className="text-white font-bold">{incident.operating_hours}</strong></span>
           </div>
 
@@ -114,9 +111,9 @@ export const ShiftSummaryToast: React.FC<ShiftSummaryToastProps> = ({
             <button
               type="button"
               onClick={onOpenDetails}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white py-2 px-3 text-xs font-bold transition-all shadow-xs active:scale-95 border border-emerald-400/40"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#519294] text-white py-2 px-3 text-xs font-bold transition-all shadow-xs active:scale-95 border border-[#519294]/50"
             >
-              <BarChart2 className="h-3.5 w-3.5 text-emerald-100" />
+              <BarChart2 className="h-3.5 w-3.5 text-[#D8EAEC]" />
               <span>Xem chi tiết & biểu đồ</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </button>

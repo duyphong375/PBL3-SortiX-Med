@@ -128,7 +128,7 @@ export const JamUnlockToast: React.FC<JamUnlockToastProps> = ({
                 className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
                   isSirenSilenced
                     ? "border border-amber-400/50 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
-                    : "border border-amber-400/50 bg-amber-600/80 hover:bg-amber-600 text-white shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+                    : "border border-amber-400/50 bg-amber-600/80 hover:bg-amber-600 text-white shadow-sm"
                 }`}
                 title={isSirenSilenced ? "Bật lại còi kẹt phôi" : "Tắt còi báo để đỡ ồn trong lúc gỡ kẹt"}
               >
@@ -182,8 +182,8 @@ export const JamUnlockToast: React.FC<JamUnlockToastProps> = ({
                 </span>
               </div>
 
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-[11px] text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+              <div className="rounded-xl border border-[#519294]/30 bg-[#1A8084]/15 p-3 text-[11px] text-[#8CC0BE] flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-[#519294] shrink-0" />
                 <span>Sau khi xác nhận, còi cảnh báo sẽ tự động tắt và băng tải sẽ tiếp tục vận hành bình thường.</span>
               </div>
             </div>
@@ -201,7 +201,7 @@ export const JamUnlockToast: React.FC<JamUnlockToastProps> = ({
                 type="button"
                 onClick={handleConfirmClear}
                 disabled={isClearing}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 px-4 py-2 text-xs font-bold text-white shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-2 rounded-xl bg-[#1A8084] hover:bg-[#519294] px-4 py-2 text-xs font-bold text-white shadow-md active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>{isClearing ? "Đang xử lý..." : "Xác nhận & khởi động lại"}</span>

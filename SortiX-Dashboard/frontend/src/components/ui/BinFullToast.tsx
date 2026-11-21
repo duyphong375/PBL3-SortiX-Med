@@ -91,7 +91,7 @@ export const BinFullToast: React.FC<BinFullToastProps> = ({
             </div>
             <div className="h-2 w-full rounded-full bg-slate-800 border border-amber-500/30 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 animate-pulse shadow-[0_0_10px_#f59e0b]"
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 animate-pulse"
                 style={{ width: "100%" }}
               />
             </div>

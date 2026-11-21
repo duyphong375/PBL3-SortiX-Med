@@ -72,7 +72,8 @@ pnpm-debug.log*
 runs/
 **/runs/
 
-# Local raw capture zip archives
+# Local raw capture & dataset zip archives
 raw_captures*.zip
+SortiX-Med-*.zip
 
 .vercel

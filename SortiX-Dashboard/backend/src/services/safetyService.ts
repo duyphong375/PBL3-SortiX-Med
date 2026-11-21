@@ -85,6 +85,14 @@ export const SafetyService = {
 
     currentStatus = "SYSTEM_LOCKED";
     activeIncident = { ...payload, timestamp: eventTime(payload.timestamp) };
+    latestTelemetry = {
+      ...latestTelemetry,
+      estop_pressed: true,
+      is_running: false,
+      status: "EMERGENCY_STOP",
+      safety_conclusion: "HỆ THỐNG ĐANG BỊ DỪNG KHẨN CẤP (E-STOP)",
+      updated_at: new Date().toISOString(),
+    };
 
     payload = { ...payload, timestamp: eventTime(payload.timestamp) };
     const station = payload.station_id || "STATION_01";
@@ -143,6 +151,15 @@ export const SafetyService = {
     });
 
     lastNotification = record;
+    latestTelemetry = {
+      ...latestTelemetry,
+      jam_detected: true,
+      is_running: false,
+      optical_sensor_02: "BLOCKED",
+      status: "JAM_DETECTED",
+      safety_conclusion: "CẢNH BÁO KẸT PHÔI: Dây chuyền đã dừng khẩn cấp tại trạm kiểm tra.",
+      updated_at: new Date().toISOString(),
+    };
 
     console.warn(`[JAM ALERT] ⚠️ KẸT PHÔI TẠI ${section} (${sensorId}) trong ${duration}s!`);
 
@@ -448,6 +465,17 @@ export const SafetyService = {
     lastUnlockedAt = Date.now();
     currentStatus = "OPERATIONAL";
     activeIncident = null;
+    latestTelemetry = {
+      ...latestTelemetry,
+      estop_pressed: false,
+      jam_detected: false,
+      optical_sensor_02: "CLEAR",
+      status: latestTelemetry.is_overheat ? "OVERHEAT_WARNING" : "NORMAL",
+      safety_conclusion: latestTelemetry.is_overheat
+        ? "CẢNH BÁO: Nhiệt độ vượt ngưỡng an toàn 75°C!"
+        : "Hệ thống ĐỦ ĐIỀU KIỆN an toàn để tiếp tục vận hành.",
+      updated_at: new Date().toISOString(),
+    };
 
     const resolvedCount = NotificationModel.resolveAllActive(adminUsername, "emergency_stop");
 

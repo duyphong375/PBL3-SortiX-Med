@@ -2,13 +2,24 @@
   {
     "event": "temperature_warning",
     "severity": "warning",
+    "station_id": "Main_Drive_Motor / Edge_AI_Box",
+    "triggered_by": "TEMP_SENSOR_TELEMETRY",
+    "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 79.2°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
+    "timestamp": "2026-11-21T02:35:23.328Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1795228523328_v9wc7"
+  },
+  {
+    "event": "temperature_warning",
+    "severity": "warning",
     "station_id": "Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] CPU máy chủ Edge AI đang ở mức 82°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-20T07:34:56.575Z",
+    "timestamp": "2026-11-21T02:35:23.313Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795160096575_tjxef"
+    "id": "notif_1795228523313_gov4q"
   },
   {
     "event": "temperature_warning",
@@ -16,45 +27,10 @@
     "station_id": "Main_Drive_Motor / Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 78.5°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-20T07:34:56.574Z",
+    "timestamp": "2026-11-21T02:35:23.310Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795160096574_wwhnr"
-  },
-  {
-    "event": "mqtt_connected",
-    "severity": "info",
-    "station_id": "MQTT_BROKER",
-    "triggered_by": "AUTO_RECONNECT_SERVICE",
-    "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
-    "timestamp": "2026-11-20T07:34:56.540Z",
-    "mode": "realtime",
-    "status": "resolved",
-    "id": "notif_1795160096540_mfcuh"
-  },
-  {
-    "event": "mqtt_disconnected",
-    "severity": "critical",
-    "station_id": "MQTT_BROKER",
-    "triggered_by": "TCP_SOCKET_WATCHDOG",
-    "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 2 (Reconnecting...)",
-    "timestamp": "2026-11-20T07:34:56.538Z",
-    "mode": "realtime",
-    "status": "resolved",
-    "id": "notif_1795160096538_clb79",
-    "resolved_at": "2026-11-20T07:34:56.540Z",
-    "resolved_by": "MQTT_RECOVERY"
-  },
-  {
-    "event": "mqtt_connected",
-    "severity": "info",
-    "station_id": "MQTT_BROKER",
-    "triggered_by": "AUTO_RECONNECT_SERVICE",
-    "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
-    "timestamp": "2026-11-20T07:34:56.537Z",
-    "mode": "realtime",
-    "status": "resolved",
-    "id": "notif_1795160096537_wv417"
+    "id": "notif_1795228523310_q97vd"
   },
   {
     "event": "mqtt_disconnected",
@@ -62,34 +38,10 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "TCP_SOCKET_WATCHDOG",
     "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 3 (Reconnecting...)",
-    "timestamp": "2026-11-20T07:34:56.535Z",
-    "mode": "realtime",
-    "status": "resolved",
-    "id": "notif_1795160096535_y3ovb",
-    "resolved_at": "2026-11-20T07:34:56.538Z",
-    "resolved_by": "MQTT_RECOVERY"
-  },
-  {
-    "event": "jam_detected",
-    "severity": "critical",
-    "station_id": "Conveyor_Belt_Zone_A",
-    "triggered_by": "OPTICAL_JAM_02",
-    "description": "[CẢNH BÁO KẸT PHÔI] Phát hiện tắc nghẽn sản phẩm tại Khu vực Conveyor_Belt_Zone_A (Cảm biến OPTICAL_JAM_02 che khuất liên tục 5s). Băng tải đã tự động giảm tốc/dừng.",
-    "timestamp": "2026-11-20T07:34:56.506Z",
+    "timestamp": "2026-11-21T02:35:23.309Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795160096506_k5ifm"
-  },
-  {
-    "event": "shift_summary",
-    "severity": "info",
-    "station_id": "SHIFT_SUPERVISOR",
-    "triggered_by": "SHIFT_END_TRIGGER",
-    "description": "[BÁO CÁO 1 NGÀY LÀM VIỆC] Ca 1 - Buổi sáng: Tổng 1.250 sản phẩm (Đạt 94.4%). Nhấn để xem chi tiết",
-    "timestamp": "2026-09-18T17:00:00.000Z",
-    "mode": "realtime",
-    "status": "unprocessed",
-    "id": "notif_1795160096588_9eovx"
+    "id": "notif_1795228523309_lttv8"
   },
   {
     "event": "emergency_stop",
@@ -100,21 +52,8 @@
     "timestamp": "2026-09-18T10:15:30.000Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795160096476_axh40",
-    "resolved_at": "2026-11-20T07:34:56.478Z",
-    "resolved_by": "admin1"
-  },
-  {
-    "event": "emergency_stop",
-    "severity": "critical",
-    "station_id": "STATION_01",
-    "triggered_by": "Physical E-Stop Button #1",
-    "description": "[NGUY HIỂM] NÚT DỪNG KHẨN CẤP ĐÃ ĐƯỢC KÍCH HOẠT TẠI TRẠM 01! BĂNG CHUYỀN ĐÃ NGẮT TOÀN BỘ.",
-    "timestamp": "2026-09-18T10:15:30.000Z",
-    "mode": "realtime",
-    "status": "resolved",
-    "id": "notif_1795160096458_6lxyp",
-    "resolved_at": "2026-11-20T07:34:56.475Z",
+    "id": "notif_1795228523260_m80zi",
+    "resolved_at": "2026-11-21T02:35:23.286Z",
     "resolved_by": "admin1"
   }
 ]

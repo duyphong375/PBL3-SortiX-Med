@@ -26,7 +26,7 @@ from ultralytics import YOLO
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_SOURCE = BASE_DIR / "raw_captures_bo_sung"
 DEFAULT_OUTPUT = BASE_DIR / "auto_labeled_bo_sung_for_review"
-DEFAULT_WEIGHTS = BASE_DIR / "weights" / "best.pt"
+DEFAULT_WEIGHTS = BASE_DIR.parent / "weights" / "best.pt"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png"}
 
 

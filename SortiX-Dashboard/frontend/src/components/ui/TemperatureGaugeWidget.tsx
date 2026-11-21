@@ -59,7 +59,6 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
   onSimulateTempChange,
   onCoolDown,
   hardwareDevices,
-  onToggleHardwareDevice,
 }) => {
   const defaultHardwareList: HardwareDeviceStatus[] = [
     {
@@ -161,18 +160,18 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
   const statusColor = !isOnline
     ? "#94a3b8" // Xám khi mất tín hiệu
     : isOverheat
-    ? "#ef4444" // Đỏ nguy hiểm
+    ? "#dc2626" // Đỏ nguy hiểm
     : isWarningZone
-    ? "#f59e0b" // Vàng/Cam cận ngưỡng
-    : "#3b82f6"; // Xanh an toàn
+    ? "#d97706" // Vàng/Cam cận ngưỡng
+    : "#1A8084"; // Teal an toàn
 
   const statusBg = !isOnline
     ? "bg-slate-500/10 border-slate-500/25 text-slate-600 dark:text-slate-400"
     : isOverheat
     ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
     : isWarningZone
-    ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400"
-    : "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400";
+    ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400"
+    : "bg-[#D8EAEC] border-[#B5D9DC] text-[#127F84] dark:bg-[#1A8084]/25 dark:border-[#519294]/30 dark:text-[#8CC0BE]";
 
   const statusText = !isOnline
     ? "Mất tín hiệu cảm biến"
@@ -270,14 +269,14 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
         isOverheat
           ? "border-rose-500 bg-rose-50/80 shadow-[0_0_24px_rgba(239,68,68,0.25)] dark:border-rose-500/50 dark:bg-rose-950/20 animate-bounce-subtle"
           : isWarningZone
-          ? "border-amber-500/60 bg-amber-50/40 shadow-sm dark:border-amber-500/30 dark:bg-amber-950/15"
-          : "border-slate-200/80 bg-white/95 shadow-sm dark:border-white/[0.07] dark:bg-[#161822]"
+          ? "border-[#D9A43E]/60 bg-[#FCF4E4]/40 shadow-sm dark:border-amber-500/30 dark:bg-amber-950/15"
+          : "border-[#E5E3DC] bg-white shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.07] dark:bg-[#161822]"
       } ${className}`}
     >
       {/* KHỐI TRÊN: HEADER + ĐỒNG HỒ NHIỆT ĐỘ THU NHỎ + CHẾ ĐỘ HOẠT ĐỘNG */}
       <div className="w-full flex flex-col items-center">
         {/* Header Widget */}
-        <div className="flex w-full items-center justify-between border-b border-slate-100 pb-2 dark:border-white/[0.06]">
+        <div className="flex w-full items-center justify-between border-b border-[#E5E3DC]/80 pb-2 dark:border-white/[0.06]">
           <div className="flex items-center gap-2">
             <div
               className={`flex h-6 w-6 items-center justify-center rounded-lg border shrink-0 ${
@@ -285,7 +284,7 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
                   ? "bg-rose-500 text-white border-rose-600 animate-pulse"
                   : isWarningZone
                   ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                  : "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20"
+                  : "bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border-[#B5D9DC]/75"
               }`}
             >
               {isOverheat ? (
@@ -316,7 +315,7 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
             ) : isOverheat ? (
               <AlertTriangle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
             ) : (
-              <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              <ShieldCheck className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
             )}
             {statusText}
           </span>
@@ -329,22 +328,22 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
             className="w-full h-auto overflow-visible select-none drop-shadow-xs"
           >
             <defs>
-              {/* Gradient cho cung an toàn (Xanh) */}
+              {/* Gradient cho cung an toàn (Teal tối giản) */}
               <linearGradient id="gaugeSafeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#2563eb" />
-                <stop offset="100%" stopColor="#3b82f6" />
+                <stop offset="0%" stopColor="#1A8084" />
+                <stop offset="100%" stopColor="#519294" />
               </linearGradient>
 
               {/* Gradient cho cung cảnh báo (Vàng/Cam) */}
               <linearGradient id="gaugeWarnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#f59e0b" />
-                <stop offset="100%" stopColor="#f97316" />
+                <stop offset="0%" stopColor="#D9A43E" />
+                <stop offset="100%" stopColor="#E08B35" />
               </linearGradient>
 
               {/* Gradient cho cung quá nhiệt (Đỏ) */}
               <linearGradient id="gaugeDangerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#f43f5e" />
-                <stop offset="100%" stopColor="#dc2626" />
+                <stop offset="0%" stopColor="#CC2632" />
+                <stop offset="100%" stopColor="#B41D28" />
               </linearGradient>
 
               {/* Filter phát sáng khi quá nhiệt */}
@@ -469,7 +468,7 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
               <span
                 className={`font-mono text-2xl font-black tracking-tight transition-all duration-300 ${
                   isOverheat
-                    ? "text-rose-600 dark:text-rose-400 scale-105 drop-shadow-[0_0_8px_rgba(239,68,68,0.5)] animate-pulse"
+                    ? "text-rose-600 dark:text-rose-400 scale-105 animate-pulse"
                     : isWarningZone
                     ? "text-amber-600 dark:text-amber-400"
                     : "text-slate-900 dark:text-white"
@@ -592,61 +591,67 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
           </div>
         ) : (
           /* 3. CHẾ ĐỘ THỰC TẾ: THÔNG TIN CẢM BIẾN NỘI VI TRÊN CHIP ESP32-C5 */
-          <div className="mt-1.5 w-full rounded-lg border border-emerald-500/20 bg-emerald-50/50 p-2 dark:border-emerald-500/15 dark:bg-emerald-950/15 transition-all">
+          <div className="mt-1.5 w-full rounded-lg border border-[#E5E3DC] bg-[#FBFAF6] p-2 dark:border-[#519294]/25 dark:bg-[#1A8084]/15 transition-all">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <Radio className="h-3 w-3 text-emerald-500 animate-pulse" />
-                <span className="text-[11px] font-bold text-slate-800 dark:text-slate-200">
+                <Radio className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
+                <span className="text-[11px] font-bold text-[#191814] dark:text-slate-200">
                   Đo thực tế từ cảm biến
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.2 text-[9px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                <span className="h-1 w-1 rounded-full bg-emerald-500 animate-ping" />
+              <span className="inline-flex items-center gap-1 rounded bg-[#D8EAEC] dark:bg-[#1A8084]/35 px-1.5 py-0.2 text-[9px] font-bold uppercase text-[#127F84] dark:text-[#8CC0BE] border border-[#B5D9DC]">
+                <span className="h-1 w-1 rounded-full bg-[#1A8084]" />
                 Thực Tế
               </span>
             </div>
 
-            <div className="mt-1 flex items-center justify-between text-[10px] text-slate-600 dark:text-slate-400">
+            <div className="mt-1 flex items-center justify-between text-[10px] text-[#78766E] dark:text-slate-400">
               <span>Trạng thái:</span>
-              <span className={`font-semibold flex items-center gap-1 ${isOnline ? "text-emerald-600 dark:text-emerald-400" : "text-amber-500"}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${isOnline ? "bg-emerald-500" : "bg-amber-500"}`} />
+              <span className={`font-semibold flex items-center gap-1 ${isOnline ? "text-[#127F84] dark:text-[#8CC0BE]" : "text-[#A47218]"}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${isOnline ? "bg-[#1A8084]" : "bg-[#D9A43E]"}`} />
                 {isOnline ? "Trực tuyến (Live Telemetry)" : "Mất tín hiệu"}
               </span>
             </div>
 
-            <p className="mt-1 border-t border-emerald-500/10 dark:border-emerald-500/15 pt-1 text-[9px] text-slate-400 dark:text-slate-500 leading-tight">
-              🔒 Chế độ đo thực tế: Nhiệt độ được đo đạc liên tục từ cảm biến.
-            </p>
+            <span className="sr-only">
+              Chế độ đo thực tế: Nhiệt độ được đo đạc liên tục từ cảm biến.
+            </span>
           </div>
         )}
       </div>
 
       {/* KHỐI DƯỚI: TRẠNG THÁI CẢM BIẾN & CƠ CẤU CHẤP HÀNH (ON / OFF) */}
-      <div className="mt-2 w-full pt-2 border-t border-slate-100 dark:border-white/[0.06]">
+      <div className="mt-2 w-full pt-2 border-t border-[#E5E3DC]/80 dark:border-white/[0.06]">
         <div className="flex items-center justify-between mb-1.5">
           <div className="flex items-center gap-1.5">
-            <Zap className="h-3.5 w-3.5 text-cyan-500" />
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              Trạng thái Cảm biến & Servo
+            <Zap className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
+            <span className="text-xs font-bold text-[#191814] dark:text-slate-200">
+              Thiết bị vận hành
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-white/[0.06] px-1.5 py-0.5 text-[10px] font-mono font-bold text-slate-600 dark:text-slate-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span
+            className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-bold border ${
+              onCount > 0
+                ? "border-[#B5D9DC] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/25 dark:text-[#8CC0BE]"
+                : "border-[#E5E3DC] bg-[#F3F1EA] text-[#4A4943] dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${onCount > 0 ? "bg-[#1A8084]" : "bg-[#78766E]/60"}`} />
             {onCount}/{activeDevices.length} ON
           </span>
         </div>
 
         {/* Lưới 2 cột hiển thị các cảm biến, servo, còi báo dạng ON/OFF (Chế độ chỉ xem - Read-only) */}
-        <div className="grid grid-cols-2 gap-1 w-full">
+        <div className="grid grid-cols-2 gap-1.5 w-full">
           {activeDevices.map((device) => {
             const isDeviceOn = device.isOn;
             return (
               <div
                 key={device.id}
-                className={`flex items-center justify-between gap-1 rounded-lg border px-2 py-1 select-none transition-all ${
+                className={`flex items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 select-none transition-all ${
                   isDeviceOn
-                    ? "border-emerald-500/30 bg-emerald-50/60 dark:border-emerald-500/25 dark:bg-emerald-950/20 shadow-2xs"
-                    : "border-slate-100 bg-slate-50/60 dark:border-white/[0.04] dark:bg-white/[0.02]"
+                    ? "border-[#B5D9DC] bg-[#D8EAEC]/75 dark:border-[#519294]/30 dark:bg-[#1A8084]/20 shadow-2xs"
+                    : "border-[#E5E3DC]/80 bg-[#FBFAF6]/80 dark:border-white/[0.04] dark:bg-white/[0.02]"
                 }`}
                 title={device.description ? `${device.name} (${device.pin}): ${device.description}` : device.name}
               >
@@ -654,60 +659,44 @@ export const TemperatureGaugeWidget: React.FC<TemperatureGaugeWidgetProps> = ({
                   <div
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border text-[9px] ${
                       isDeviceOn
-                        ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                        : "border-slate-200 bg-white text-slate-400 dark:border-white/[0.06] dark:bg-white/[0.04] dark:text-slate-500"
+                        ? "border-[#B5D9DC] bg-white text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/30 dark:text-[#8CC0BE]"
+                        : "border-[#E5E3DC] bg-white text-[#78766E] dark:border-white/[0.06] dark:bg-white/[0.04] dark:text-slate-500"
                     }`}
                   >
                     {device.type === "servo" ? (
-                      <RotateCw className={`h-2.5 w-2.5 ${isDeviceOn ? "animate-spin text-emerald-500" : ""}`} />
+                      <RotateCw className={`h-2.5 w-2.5 ${isDeviceOn ? "animate-spin text-[#127F84] dark:text-[#8CC0BE]" : ""}`} />
                     ) : device.type === "sensor" ? (
-                      <Eye className={`h-2.5 w-2.5 ${isDeviceOn ? "text-emerald-500" : ""}`} />
+                      <Eye className={`h-2.5 w-2.5 ${isDeviceOn ? "text-[#127F84] dark:text-[#8CC0BE]" : ""}`} />
                     ) : device.type === "led" || device.id === "led_status" ? (
-                      <Zap className={`h-2.5 w-2.5 ${isDeviceOn ? "animate-pulse text-emerald-500" : ""}`} />
+                      <Zap className={`h-2.5 w-2.5 ${isDeviceOn ? "text-[#127F84] dark:text-[#8CC0BE]" : ""}`} />
                     ) : device.type === "buzzer" ? (
                       <Volume2 className={`h-2.5 w-2.5 ${isDeviceOn ? "animate-bounce text-rose-500" : ""}`} />
                     ) : device.type === "estop" ? (
                       <AlertOctagon className={`h-2.5 w-2.5 ${isDeviceOn ? "text-rose-500" : ""}`} />
                     ) : (
-                      <Activity className={`h-2.5 w-2.5 ${isDeviceOn ? "animate-pulse text-emerald-500" : ""}`} />
+                      <Activity className={`h-2.5 w-2.5 ${isDeviceOn ? "text-[#127F84] dark:text-[#8CC0BE]" : ""}`} />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-bold text-slate-800 dark:text-slate-200 leading-tight">
+                    <p className="truncate text-[11px] font-semibold text-[#191814] dark:text-slate-200 leading-tight">
                       {device.name}
                     </p>
-                    <span className="font-mono text-[8px] text-slate-400 dark:text-slate-500">
-                      {device.pin}
-                    </span>
                   </div>
                 </div>
 
                 {/* Badge Trạng thái ON / OFF */}
                 <span
-                  className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.2 font-mono text-[9px] font-black uppercase transition-all ${
+                  className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.2 font-mono text-[9px] font-bold uppercase transition-all ${
                     isDeviceOn
-                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.25)]"
-                      : "border-slate-200/80 bg-slate-100 text-slate-400 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-500"
+                      ? "border-[#B5D9DC] bg-white text-[#127F84] dark:border-[#519294]/40 dark:bg-[#1A8084]/35 dark:text-[#8CC0BE]"
+                      : "border-[#E5E3DC] bg-[#F3F1EA] text-[#78766E] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-500"
                   }`}
                 >
-                  <span
-                    className={`h-1 w-1 rounded-full ${
-                      isDeviceOn
-                        ? "bg-emerald-500 animate-pulse shadow-[0_0_6px_#3b82f6]"
-                        : "bg-slate-300 dark:bg-slate-600"
-                    }`}
-                  />
                   {isDeviceOn ? "ON" : "OFF"}
                 </span>
               </div>
             );
           })}
-        </div>
-
-        {/* Ghi chú chân trang */}
-        <div className="mt-1.5 flex items-center justify-between text-[9px] text-slate-400 dark:text-slate-500">
-          <span>• 3 Tải: 2 Servo gạt, 1 Còi báo</span>
-          <span className="font-medium text-slate-400 dark:text-slate-500">Chỉ xem (Read-only)</span>
         </div>
       </div>
     </div>

@@ -1,18 +1,29 @@
 import { NextResponse } from "next/server";
 import { AdminUpdateUserSchema } from "@shared/schemas";
 import { NextUsersStore, toSafeUser } from "../store";
-import { getAdminUser } from "../../auth/session";
+import { getAdminUser, getAuthenticatedUser } from "../../auth/session";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   props: { params: Promise<{ id: string }> | { id: string } }
 ) {
+  const auth = getAuthenticatedUser(request);
+  if (!auth) {
+    return NextResponse.json({ success: false, message: "401 Unauthorized: Vui lòng đăng nhập" }, { status: 401 });
+  }
+
   try {
     const params = await props.params;
     const targetId = params.id;
     const user = NextUsersStore.findById(targetId) || NextUsersStore.findByUsername(targetId);
     if (!user) {
       return NextResponse.json({ success: false, message: "Tài khoản không tồn tại" }, { status: 404 });
+    }
+    if (auth.role !== "admin" && auth.id !== user.id) {
+      return NextResponse.json(
+        { success: false, message: "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên (Admin)" },
+        { status: 403 }
+      );
     }
     return NextResponse.json({ success: true, data: toSafeUser(user) });
   } catch (err: unknown) {

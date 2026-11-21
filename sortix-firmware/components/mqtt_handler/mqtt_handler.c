@@ -28,6 +28,7 @@ static const char *TAG = "MQTT_HANDLER";
 
 static esp_mqtt_client_handle_t s_mqtt_client = NULL;
 static bool s_is_connected = false;
+static int s_target_speed_pct = CONVEYOR_NOMINAL_SPEED_PCT;
 #define MQTT_MAX_INCOMING_PAYLOAD 4096
 static char *s_rx_payload = NULL;
 static int s_rx_total_len = 0;
@@ -167,16 +168,16 @@ static void handle_incoming_control(const char *data, int data_len)
             }
         } else if (strcmp(cmd_str, "trigger_servo_1") == 0) {
             if (val_int == 0) {
-                servo_reset_all();
-                ESP_LOGI(TAG, "Manual test: Servo 1 retracted to 0 deg");
+                servo_reset(SERVO_ID_1);
+                ESP_LOGI(TAG, "Manual test: Servo 1 retracted to rest");
             } else {
                 esp_err_t s_ret = servo_trigger(SERVO_ID_1);
                 ESP_LOGI(TAG, "Manual test: Servo 1 triggered (ret=%s)", esp_err_to_name(s_ret));
             }
         } else if (strcmp(cmd_str, "trigger_servo_2") == 0) {
             if (val_int == 0) {
-                servo_reset_all();
-                ESP_LOGI(TAG, "Manual test: Servo 2 retracted to 0 deg");
+                servo_reset(SERVO_ID_2);
+                ESP_LOGI(TAG, "Manual test: Servo 2 retracted to rest");
             } else {
                 esp_err_t s_ret = servo_trigger(SERVO_ID_2);
                 ESP_LOGI(TAG, "Manual test: Servo 2 triggered (ret=%s)", esp_err_to_name(s_ret));
@@ -194,6 +195,21 @@ static void handle_incoming_control(const char *data, int data_len)
             servo_reset_all();
             led_indicator_set_mode(LED_MODE_IDLE);
             ESP_LOGI(TAG, "Manual test: Reset all actuators to safe rest state");
+        } else if (strcmp(cmd_str, "SET_SPEED") == 0) {
+            if (val_int < 0) val_int = 0;
+            if (val_int > 100) val_int = 100;
+            s_target_speed_pct = val_int;
+            ESP_LOGI(TAG, "Target speed updated via MQTT SET_SPEED: %d%%", s_target_speed_pct);
+            if (s_target_speed_pct == 0 && state_machine_get_state() == SYSTEM_STATE_RUNNING) {
+                state_machine_process_event(SYSTEM_EVENT_STOP);
+            }
+            (void)mqtt_handler_publish_telemetry();
+        } else if (strcmp(cmd_str, "reset_bin") == 0 || strcmp(cmd_str, "RESET_BINS") == 0) {
+            ESP_LOGI(TAG, "Bin counter reset command received for bin=%d", val_int);
+            if (val_int == 0 && state_machine_get_state() != SYSTEM_STATE_RUNNING) {
+                sorting_engine_clear_unresolved();
+            }
+            (void)mqtt_handler_publish_telemetry();
         } else {
             ESP_LOGW(TAG, "Unknown control command: '%s'", cmd_str);
         }
@@ -485,15 +501,20 @@ esp_err_t mqtt_handler_publish_telemetry(void)
 
     system_state_t state = state_machine_get_state();
     bool is_running = (state == SYSTEM_STATE_RUNNING);
-    int speed_val = is_running ? 100 : 0; // Trạng thái điều khiển động cơ; tốc độ đo đạc thực tế tách riêng bên dưới.
+    int speed_val = is_running ? s_target_speed_pct : 0;
     float cpu_temp_c = 0.0f;
     if (!safety_monitor_get_cpu_temp(&cpu_temp_c)) return ESP_ERR_INVALID_STATE;
     float measured_speed_mm_s = 0.0f;
     bool measured_speed_valid = safety_monitor_get_conveyor_speed_mm_s(&measured_speed_mm_s);
+    char ip_buf[24] = {0};
+    wifi_manager_get_ip_str(ip_buf, sizeof(ip_buf));
 
     cJSON *root = cJSON_CreateObject();
     cJSON_AddStringToObject(root, "device_id", SORTIX_DEVICE_ID);
     cJSON_AddBoolToObject(root, "online", true);
+    if (ip_buf[0] != '\0' && strcmp(ip_buf, "0.0.0.0") != 0) {
+        cJSON_AddStringToObject(root, "ip_address", ip_buf);
+    }
     cJSON_AddNumberToObject(root, "uptime", (double)(esp_timer_get_time() / 1000000));
     cJSON_AddNumberToObject(root, "cpu_temp", (double)cpu_temp_c);
     cJSON_AddNumberToObject(root, "wifi_rssi", (double)wifi_manager_get_rssi());
@@ -591,6 +612,8 @@ esp_err_t mqtt_handler_publish_classification(const tracked_item_t *item)
         reported_brand_name = "Kéo phẫu thuật";
     } else if (strcmp(reported_brand_id, "brand_c") == 0 || strcmp(reported_brand_id, "med_syringe") == 0) {
         reported_brand_name = "Bơm kim tiêm / Dao mổ";
+    } else if (strcmp(reported_brand_id, "med_cotton") == 0) {
+        reported_brand_name = "Bông y tế";
     } else if (strcmp(reported_brand_id, "brand_d") == 0 || strcmp(reported_brand_id, "med_vial") == 0) {
         reported_brand_name = "Lọ thuốc / Ống nghiệm";
     }

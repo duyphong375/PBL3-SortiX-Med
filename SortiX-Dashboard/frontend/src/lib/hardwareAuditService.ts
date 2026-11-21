@@ -29,7 +29,7 @@ export const DEFAULT_HARDWARE_AUDIT_LOGS: HardwareAuditEntry[] = [
     timestamp: "09:00:15",
     actor: "Hệ thống tự động",
     action: "Hiệu chuẩn góc ban đầu Servo MG996R 1 & 2",
-    target: "GPIO 6, 24 (LEDC PWM)",
+    target: "GPIO 6, 7 (LEDC PWM)",
     category: "actuator",
     status: "success",
     details: "Tự động thiết lập góc gốc 0° (trả về) khi khởi động line",
@@ -42,7 +42,7 @@ export const DEFAULT_HARDWARE_AUDIT_LOGS: HardwareAuditEntry[] = [
     target: "GPIO 3 (IR S1), GPIO 1 & 4 (Encoder A/B)",
     category: "sensor",
     status: "success",
-    details: "Đo độ trễ phản hồi IR < 2.0ms, hệ số Encoder 31.5 xung/mm",
+    details: "Đo độ trễ phản hồi IR < 2.0ms, hệ số Encoder 63.0 xung/mm",
   },
   {
     id: "hw-log-4",

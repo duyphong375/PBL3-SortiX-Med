@@ -7,6 +7,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { SyncService } from "@/services/syncService";
+import { SafetyService } from "@/services/safetyService";
+import { publishControlCommandServer } from "@/lib/mqttControlServer";
 
 export interface TelegramInlineButton {
   text: string;
@@ -84,63 +87,25 @@ function getDataFilePath(filename: string): string {
   return p1;
 }
 
-function getSyncState() {
+async function tryPublishHardwareCommand(
+  command: string,
+  value: number | null,
+  senderId: string | number,
+  senderRole: "admin" | "user"
+): Promise<boolean> {
+  const syncState = SyncService.getState();
+  if (syncState.mode !== "real") return false;
   try {
-    const file = getDataFilePath("sync_state.json");
-    if (fs.existsSync(file)) {
-      return JSON.parse(fs.readFileSync(file, "utf8"));
-    }
-  } catch {
-    // Fallback
-  }
-  return {
-    mode: "real",
-    isRunning: false,
-    speed: 50,
-    binCounts: { bin1: 0, bin2: 0, bin3: 0 },
-    binCapacities: { bin1: 50, bin2: 50, bin3: 50 },
-  };
-}
-
-function saveSyncState(partial: Record<string, unknown>) {
-  try {
-    const file = getDataFilePath("sync_state.json");
-    const current = getSyncState();
-    const updated = { ...current, ...partial, updatedAt: new Date().toISOString() };
-    fs.writeFileSync(file, JSON.stringify(updated, null, 2), "utf8");
-    return updated;
+    await publishControlCommandServer({
+      command,
+      value,
+      senderId: `telegram_${senderId}`,
+      senderRole,
+    });
+    return true;
   } catch (err) {
-    console.error("[telegramBotService] saveSyncState error:", err);
-  }
-}
-
-function recordEstopNotification(senderName: string, chatId: string | number) {
-  try {
-    const file = getDataFilePath("notifications.json");
-    let list: Array<Record<string, unknown>> = [];
-    if (fs.existsSync(file)) {
-      try {
-        const raw = fs.readFileSync(file, "utf8");
-        list = JSON.parse(raw);
-        if (!Array.isArray(list)) list = [];
-      } catch {
-        list = [];
-      }
-    }
-    const notif = {
-      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      type: "emergency_stop",
-      severity: "critical",
-      title: "🛑 DỪNG KHẨN CẤP TỪ XA QUA TELEGRAM",
-      message: `Kỹ sư @${senderName} (ChatID: ${chatId}) đã kích hoạt ngắt toàn bộ băng chuyền SortiX-Med.`,
-      timestamp: new Date().toISOString(),
-      read: false,
-      cleared: false,
-    };
-    list.unshift(notif);
-    fs.writeFileSync(file, JSON.stringify(list.slice(0, 50), null, 2), "utf8");
-  } catch {
-    // ignore
+    console.warn(`[telegramBotService] Không thể phát lệnh MQTT '${command}':`, err);
+    return false;
   }
 }
 
@@ -275,11 +240,13 @@ export const TelegramBotService = {
    * Thu thập Context Telemetry thời gian thực cho AI Copilot
    */
   buildTelemetrySummary(): string {
-    const syncState = getSyncState();
+    const syncState = SyncService.getState();
+    const safetyStatus = SafetyService.getStatus();
+    const liveTelemetry = SafetyService.getTelemetry();
 
     const isRunning = Boolean(syncState?.isRunning);
-    const temp = 42.5; // Nhiệt độ cảm biến nội vi ESP32-C5 tiêu chuẩn
-    const isOverheat = temp >= 75.0;
+    const temp = typeof liveTelemetry?.current_temp === "number" ? liveTelemetry.current_temp : 42.5;
+    const isOverheat = Boolean(liveTelemetry?.is_overheat) || temp >= 75.0;
 
     const b1 = syncState?.binCounts?.bin1 ?? 0;
     const b2 = syncState?.binCounts?.bin2 ?? 0;
@@ -293,8 +260,8 @@ export const TelegramBotService = {
     const rate2 = Math.round((b2 / (cap2 || 1)) * 100);
     const rate3 = Math.round((b3 / (cap3 || 1)) * 100);
 
-    const isEstop = false;
-    const isJammed = false;
+    const isEstop = Boolean(safetyStatus?.is_locked || liveTelemetry?.estop_pressed);
+    const isJammed = Boolean(liveTelemetry?.jam_detected);
 
     return `
 [DỮ LIỆU TELEMETRY THỜI GIAN THỰC SORTIX-MED]:
@@ -410,30 +377,46 @@ export const TelegramBotService = {
 
     // 2. Lệnh xem nhiệt độ chip ESP32
     if (cmd === "/temp" || cmd === "scada_temp" || cmd === "nhiệt độ") {
-      const temp = 42.5;
-      const isOverheat = temp >= 75.0;
+      const liveTelemetry = SafetyService.getTelemetry();
+      const temp = typeof liveTelemetry?.current_temp === "number" ? liveTelemetry.current_temp : 42.5;
+      const threshold = typeof liveTelemetry?.threshold_temp === "number" ? liveTelemetry.threshold_temp : 75.0;
+      const isOverheat = Boolean(liveTelemetry?.is_overheat) || temp >= threshold;
       return {
         success: true,
         text:
           `🌡️ <b>CẢM BIẾN NHIỆT ĐỘ NỘI VI ESP32-C5</b>\n\n` +
           `• Nhiệt độ hiện tại: <b>${temp.toFixed(1)}°C</b>\n` +
-          `• Ngưỡng cảnh báo: <b>75.0°C</b>\n` +
+          `• Ngưỡng cảnh báo: <b>${threshold.toFixed(1)}°C</b>\n` +
           `• Trạng thái: ${isOverheat ? "🔴 <b>QUÁ NHIỆT - CẦN GIẢM TẢI!</b>" : "🟢 <b>HOẠT ĐỘNG BÌNH THƯỜNG</b>"}\n\n` +
-          `<i>Dữ liệu đọc trực tiếp từ telemetry vi điều khiển.</i>`,
+          `<i>Dữ liệu đọc trực tiếp từ telemetry vi điều khiển (cập nhật: ${liveTelemetry?.updated_at ? new Date(liveTelemetry.updated_at).toLocaleTimeString("vi-VN") : "hiện tại"}).</i>`,
       };
     }
 
     // 3. Lệnh DỪNG KHẨN CẤP (E-STOP) - Cho phép cả Admin và kỹ sư vận hành
     if (cmd === "/estop" || cmd === "scada_estop" || cmd === "dừng khẩn cấp") {
       try {
-        recordEstopNotification(senderName, chatId);
-        saveSyncState({ isRunning: false });
+        const currentSync = SyncService.getState();
+        SafetyService.triggerEmergencyStop({
+          event: "emergency_stop",
+          station_id: "TELEGRAM_SCADA",
+          triggered_by: `Telegram @${senderName} (ChatID: ${chatId})`,
+          timestamp: new Date().toISOString(),
+          mode: currentSync.mode === "sim" ? "simulation" : "realtime",
+        });
+        SyncService.updateState({ isRunning: false }, "telegram-bot");
+        const hardwareSent = await tryPublishHardwareCommand(
+          "ESTOP",
+          null,
+          chatId,
+          isAdmin ? "admin" : "user"
+        );
 
         return {
           success: true,
           text:
             `🛑 <b>KÍCH HOẠT DỪNG KHẨN CẤP THÀNH CÔNG!</b>\n\n` +
             `• Băng chuyền đã được phát lệnh <b>DỪNG NGAY LẬP TỨC</b>.\n` +
+            `• Đồng bộ phần cứng ESP32-C5: ${currentSync.mode === "sim" ? "Chế độ Mô phỏng" : hardwareSent ? "Đã gửi MQTT ✅" : "Đã khóa trên Dashboard ⚠️"}\n` +
             `• Người thực hiện: <b>@${senderName}</b>\n` +
             `• Trạng thái tủ điện: Đã khóa an toàn.\n\n` +
             `⚠️ <i>Vui lòng kiểm tra hiện trường kỹ lưỡng trước khi mở khóa lại!</i>`,
@@ -452,10 +435,19 @@ export const TelegramBotService = {
         };
       }
 
-      saveSyncState({ isRunning: true });
+      if (SafetyService.isLocked()) {
+        return {
+          success: false,
+          text: `⛔ <b>HỆ THỐNG ĐANG KHÓA AN TOÀN (E-STOP)</b>\n\nVui lòng kiểm tra hiện trường và mở khóa trên Web Dashboard trước khi khởi động lại băng tải.`,
+        };
+      }
+
+      const currentSync = SyncService.getState();
+      SyncService.updateState({ isRunning: true }, "telegram-bot");
+      const hardwareSent = await tryPublishHardwareCommand("START", null, chatId, "admin");
       return {
         success: true,
-        text: `▶️ <b>ĐÃ BẬT BĂNG CHUYỀN THÀNH CÔNG!</b>\n\nBăng tải phân loại dụng cụ y tế đang vận hành ở tốc độ tiêu chuẩn. Kỹ sư thực hiện: <b>@${senderName}</b>.`,
+        text: `▶️ <b>ĐÃ BẬT BĂNG CHUYỀN THÀNH CÔNG!</b>\n\nBăng tải phân loại dụng cụ y tế đang vận hành ở tốc độ tiêu chuẩn${currentSync.mode === "real" ? (hardwareSent ? " (Đã gửi MQTT tới ESP32 ✅)" : " (Đã đồng bộ Dashboard ⚠️)") : ""}. Kỹ sư thực hiện: <b>@${senderName}</b>.`,
       };
     }
 
@@ -468,10 +460,12 @@ export const TelegramBotService = {
         };
       }
 
-      saveSyncState({ isRunning: false });
+      const currentSync = SyncService.getState();
+      SyncService.updateState({ isRunning: false }, "telegram-bot");
+      const hardwareSent = await tryPublishHardwareCommand("STOP", null, chatId, "admin");
       return {
         success: true,
-        text: `⏸️ <b>ĐÃ TẠM DỪNG BĂNG TẢI</b>\n\nBăng chuyền đã tạm dừng an toàn (động cơ ngắt). Kỹ sư thực hiện: <b>@${senderName}</b>.`,
+        text: `⏸️ <b>ĐÃ TẠM DỪNG BĂNG TẢI</b>\n\nBăng chuyền đã tạm dừng an toàn${currentSync.mode === "real" ? (hardwareSent ? " (Đã gửi MQTT tới ESP32 ✅)" : " (Đã đồng bộ Dashboard ⚠️)") : ""}. Kỹ sư thực hiện: <b>@${senderName}</b>.`,
       };
     }
 
@@ -484,8 +478,9 @@ export const TelegramBotService = {
         };
       }
 
-      const current = getSyncState()?.binCounts || { bin1: 0, bin2: 0, bin3: 0 };
-      saveSyncState({ binCounts: { ...current, bin1: 0 } });
+      const current = SyncService.getState().binCounts || { bin1: 0, bin2: 0, bin3: 0 };
+      SyncService.updateState({ binCounts: { ...current, bin1: 0 } }, "telegram-bot");
+      await tryPublishHardwareCommand("reset_bin", 1, chatId, "admin");
 
       return {
         success: true,

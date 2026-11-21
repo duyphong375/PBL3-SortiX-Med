@@ -35,6 +35,8 @@ static bool s_encoder_sample_valid = false;
 static int64_t s_last_entry_encoder = 0;
 static int64_t s_last_entry_timestamp_us = 0;
 static bool s_has_previous_entry = false;
+static int64_t s_last_vision_timeout_us = 0;
+static char s_last_assigned_product_id[64] = {0};
 
 static classification_cb_t s_classification_cb = NULL;
 static void *s_classification_user_ctx = NULL;
@@ -82,6 +84,8 @@ esp_err_t sorting_engine_init(void)
     s_last_encoder_sample = encoder_get_count();
     s_encoder_sample_valid = true;
     s_has_previous_entry = false;
+    s_last_vision_timeout_us = 0;
+    s_last_assigned_product_id[0] = '\0';
     for (int i = 0; i < SORTING_MAX_TRACKED_ITEMS; i++) {
         s_items[i].state = ITEM_STATE_FREE;
     }
@@ -89,7 +93,7 @@ esp_err_t sorting_engine_init(void)
     // Cấu hình phân loại mặc định (hỗ trợ cả med_* mới lẫn brand_* tương thích ngược):
     // Khay 1: Vật sắc nhọn ("med_syringe", "brand_b", "brand_c")
     // Khay 2: Dụng cụ phẫu thuật ("med_scissors", "med_forceps", "brand_a")
-    // Khay 3: Vật tư y tế / Mặc định ("med_vial" / chưa nhận diện)
+    // Khay 3: Vật tư y tế / Mặc định ("med_cotton", "med_vial" / chưa nhận diện)
     s_active_config.config_version = 1;
     s_active_config.bin_rule_count = 2;
     s_active_config.default_bin = 3;
@@ -231,16 +235,35 @@ esp_err_t sorting_engine_on_vision_result(const char *product_id, const char *br
     if (s_sorting_mutex == NULL) return ESP_ERR_INVALID_STATE;
 
     esp_err_t ret = ESP_ERR_NOT_FOUND;
+    const sortix_sys_config_t *sys_cfg = nvs_config_get();
+    float dist_s1_servo1 = (sys_cfg != NULL && sys_cfg->dist_s1_servo1_mm > 0.0f)
+                           ? sys_cfg->dist_s1_servo1_mm
+                           : DIST_S1_TO_SERVO1_MM;
+    int64_t now_us = esp_timer_get_time();
+
     xSemaphoreTake(s_sorting_mutex, portMAX_DELAY);
 
+    if (product_id != NULL && product_id[0] != '\0' &&
+        strncmp(s_last_assigned_product_id, product_id, sizeof(s_last_assigned_product_id)) == 0) {
+        ESP_LOGD(TAG, "Ignored duplicate Vision payload for product_id='%s'", product_id);
+        xSemaphoreGive(s_sorting_mutex);
+        return ESP_OK;
+    }
+
     // Tìm vật thể cũ nhất chưa được gán nhãn Vision (theo thứ tự FIFO - vào trước ra trước)
+    // và vẫn đang nằm trong vùng hợp lệ trước Servo 1.
     tracked_item_t *oldest_new_item = NULL;
     int64_t oldest_time = INT64_MAX;
 
     for (int i = 0; i < SORTING_MAX_TRACKED_ITEMS; i++) {
         if (s_items[i].state != ITEM_STATE_FREE &&
             s_items[i].state != ITEM_STATE_COMPLETED &&
+            s_items[i].state != ITEM_STATE_TIMEOUT &&
             !s_items[i].vision_assigned) {
+            float item_dist_mm = encoder_counts_to_mm(s_items[i].travelled_counts);
+            if (item_dist_mm >= (dist_s1_servo1 - 15.0f)) {
+                continue;
+            }
             if (s_items[i].entry_timestamp_us < oldest_time) {
                 oldest_time = s_items[i].entry_timestamp_us;
                 oldest_new_item = &s_items[i];
@@ -249,11 +272,28 @@ esp_err_t sorting_engine_on_vision_result(const char *product_id, const char *br
     }
 
     if (oldest_new_item != NULL) {
+        // Chống gán nhầm gói Vision đến trễ của vật trước vừa bị fallback sang Khay 3
+        // cho vật mới vừa bước qua S1 (< 60mm) trong vòng 1.0s sau khi fallback.
+        float candidate_dist_mm = encoder_counts_to_mm(oldest_new_item->travelled_counts);
+        if (s_last_vision_timeout_us > 0 &&
+            (now_us - s_last_vision_timeout_us) < 1000000LL &&
+            oldest_new_item->entry_timestamp_us > (s_last_vision_timeout_us - 1000000LL) &&
+            candidate_dist_mm < 60.0f) {
+            ESP_LOGW(TAG, "Discarded likely late Vision result ('%s') right after fallback while Item #%lu is at %.1f mm",
+                     brand_id ? brand_id : "unknown", oldest_new_item->id, candidate_dist_mm);
+            xSemaphoreGive(s_sorting_mutex);
+            return ESP_ERR_NOT_FOUND;
+        }
+
         if (product_id && strlen(product_id) > 0) {
             strncpy(oldest_new_item->product_id, product_id, sizeof(oldest_new_item->product_id) - 1);
+            oldest_new_item->product_id[sizeof(oldest_new_item->product_id) - 1] = '\0';
+            strncpy(s_last_assigned_product_id, product_id, sizeof(s_last_assigned_product_id) - 1);
+            s_last_assigned_product_id[sizeof(s_last_assigned_product_id) - 1] = '\0';
         }
         if (brand_id && strlen(brand_id) > 0) {
             strncpy(oldest_new_item->brand_id, brand_id, sizeof(oldest_new_item->brand_id) - 1);
+            oldest_new_item->brand_id[sizeof(oldest_new_item->brand_id) - 1] = '\0';
         }
         oldest_new_item->confidence = confidence;
         oldest_new_item->target_bin = lookup_target_bin(&s_active_config, brand_id);
@@ -358,7 +398,7 @@ void sorting_engine_update(void)
     // BƯỚC 2: Cập nhật vị trí encoder cho các vật thể trên băng tải
     // BĂNG TẢI CHẠY LIÊN TỤC:
     // - Vật trôi qua buồng DroidCam (10cm) KHÔNG DỪNG (AI quét on-the-fly).
-    // - Chỉ dừng băng tải khi vật tới Ô chứa 1 (25cm) hoặc Ô chứa 2 (45cm) để Servo gạt hàng.
+    // - Chỉ dừng băng tải khi vật tới Ô chứa 1 (25cm) hoặc Ô chứa 2 (40cm) để Servo gạt hàng.
     // -------------------------------------------------------------------------
     bool is_conveyor_stopped_by_actuator = any_actuating_now ||
                                           servo_is_busy(SERVO_ID_1) ||
@@ -384,6 +424,7 @@ void sorting_engine_update(void)
 
         // Nếu vật sắp tới vị trí Servo 1 (25cm) mà AI chưa gửi kết quả qua MQTT -> Đẩy thẳng về Khay mặc định (Khay 3), KHÔNG xoay vòng 1-2-3
         if (!item->vision_assigned && dist_mm >= (dist_s1_servo1 - 15.0f)) {
+            s_last_vision_timeout_us = now_us;
 #if SORTIX_FALLBACK_POLICY == FALLBACK_POLICY_PAUSE_AND_HOLD
             if (!item->reported_error) {
                 item->reported_error = true;

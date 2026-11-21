@@ -64,8 +64,8 @@ export function ConfirmDialog({
     },
     info: {
       icon: Info,
-      iconBg: "bg-cyan-500/10 text-cyan-500 border border-cyan-500/20",
-      confirmBtn: "bg-cyan-600 hover:bg-cyan-500 text-white shadow-cyan-900/30",
+      iconBg: "bg-[#D8EAEC] text-[#127F84] border border-[#B5D9DC]/70 dark:bg-[#1A8084]/15 dark:text-[#8CC0BE] dark:border-[#519294]/30",
+      confirmBtn: "bg-[#1A8084] hover:bg-[#14686B] text-white shadow-xs dark:hover:bg-[#519294]",
     },
   }[type];
 

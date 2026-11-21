@@ -45,7 +45,7 @@ export const UserTable: React.FC<UserTableProps> = ({
       <div className="overflow-x-auto">
         <table className="w-full text-xs table-fixed">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-white/[0.06] dark:bg-[#111319] dark:text-slate-400">
+            <tr className="border-b border-slate-200/80 bg-[#D8EAEC]/75 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-white/[0.06] dark:bg-[#111319] dark:text-slate-400">
               <th className="w-[220px] px-3.5 py-2.5 text-left">Tài khoản</th>
               <th className="w-[180px] px-3.5 py-2.5 text-left">Họ và tên</th>
               <th className="w-[200px] px-3.5 py-2.5 text-left">Email</th>
@@ -61,7 +61,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               <tr>
                 <td colSpan={7} className="py-10 text-center text-slate-400">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <RefreshCw className="h-5 w-5 animate-spin text-cyan-500" />
+                    <RefreshCw className="h-5 w-5 animate-spin text-[#127F84] dark:text-[#8CC0BE]" />
                     <span className="text-xs">Đang tải danh sách người dùng...</span>
                   </div>
                 </td>
@@ -93,7 +93,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                   <tr
                     key={userItem.id}
                     className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-[#1E212D]/60 ${
-                      isSelf ? "bg-cyan-500/[0.03] dark:bg-cyan-500/[0.06]" : ""
+                      isSelf ? "bg-[#D8EAEC]/45 dark:bg-[#1A8084]/15" : ""
                     }`}
                   >
                     {/* Tên đăng nhập & Avatar */}
@@ -102,8 +102,8 @@ export const UserTable: React.FC<UserTableProps> = ({
                         <div
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-2xs ${
                             userItem.role === "admin"
-                              ? "bg-gradient-to-br from-indigo-500 to-purple-600"
-                              : "bg-gradient-to-br from-teal-500 to-emerald-600"
+                              ? "bg-[#1A8084]"
+                              : "bg-[#519294]"
                           }`}
                         >
                           {userItem.username.substring(0, 2).toUpperCase()}
@@ -114,7 +114,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                               {userItem.username}
                             </span>
                             {isSelf && (
-                              <span className="rounded bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25 text-[9px] px-1.5 py-0.5 font-bold shrink-0 whitespace-nowrap">
+                              <span className="rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/30 dark:text-[#8CC0BE] border border-[#B5D9DC] text-[9px] px-1.5 py-0.5 font-bold shrink-0 whitespace-nowrap">
                                 Bạn (Đang đăng nhập)
                               </span>
                             )}
@@ -141,14 +141,14 @@ export const UserTable: React.FC<UserTableProps> = ({
                       <span
                         className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold ${
                           userItem.role === "admin"
-                            ? "border-purple-500/30 bg-purple-500/15 text-purple-700 dark:text-purple-300"
-                            : "border-teal-500/30 bg-teal-500/15 text-teal-700 dark:text-teal-300"
+                            ? "border-[#B5D9DC] bg-[#D8EAEC] text-[#127F84] dark:border-[#519294]/30 dark:bg-[#1A8084]/25 dark:text-[#8CC0BE]"
+                            : "border-[#B5D9DC]/60 bg-[#8CC0BE]/15 text-[#127F84] dark:border-[#519294]/25 dark:bg-[#519294]/15 dark:text-[#8CC0BE]"
                         }`}
                       >
                         {userItem.role === "admin" ? (
-                          <Shield className="h-3 w-3 text-purple-600 dark:text-purple-400" />
+                          <Shield className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
                         ) : (
-                          <SingleUserIcon className="h-3 w-3 text-teal-600 dark:text-teal-400" />
+                          <SingleUserIcon className="h-3 w-3 text-[#519294]" />
                         )}
                         <span>{userItem.role === "admin" ? "Quản Trị Viên" : "Người Dùng"}</span>
                       </span>
@@ -229,7 +229,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                             type="button"
                             onClick={() => onEdit(userItem)}
                             title="Chỉnh sửa thông tin / Đổi mật khẩu"
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-cyan-600 dark:hover:bg-[#1E212D] dark:text-slate-400 transition-colors"
+                            className="rounded-lg p-1.5 text-slate-500 hover:bg-[#D8EAEC] hover:text-[#127F84] dark:hover:bg-[#1E212D] dark:text-slate-400 dark:hover:text-[#8CC0BE] transition-colors"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>

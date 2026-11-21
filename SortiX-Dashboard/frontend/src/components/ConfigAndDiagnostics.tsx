@@ -60,7 +60,7 @@ interface ConfigAndDiagnosticsProps {
 export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
   config,
   telemetry,
-  alerts,
+  alerts: _alerts,
   pingMs: _pingMs,
   onSaveConfig,
   applyStatusText,
@@ -210,29 +210,29 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
   return (
     <div className="w-full flex flex-col gap-6">
       {/* TIÊU ĐỀ TRANG CẤU HÌNH PHÂN LOẠI */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#E5E3DC] pb-4 dark:border-white/[0.06]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2.5">
-            <SlidersHorizontal className="h-6 w-6 text-cyan-500" />
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[#191814] dark:text-white flex items-center gap-2.5">
+            <SlidersHorizontal className="h-6 w-6 text-[#127F84] dark:text-[#8CC0BE]" />
             Cấu hình phân loại
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Thiết lập danh mục khay hứng phôi y tế, định mức sức chứa và kịch bản cảnh báo vận hành
+          <p className="text-xs text-[#78766E] dark:text-slate-400 mt-1">
+            Phân luồng khay hứng, sức chứa và cảnh báo vận hành
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 font-mono">
-            Phiên bản: v{config.config_version}
+          <span className="rounded-full bg-[#D8EAEC] px-3 py-1 text-xs font-bold text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC] dark:border-[#519294]/30 font-mono">
+            v{config.config_version}
           </span>
           <span
             className={`rounded-full px-3 py-1 text-xs font-bold border ${
               isSimulation
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
-                : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                ? "bg-[#FCF4E4] text-[#A47218] border-[#D9A43E]/40 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30"
+                : "bg-[#D8EAEC] text-[#127F84] border-[#B5D9DC] dark:bg-[#1A8084]/20 dark:text-[#8CC0BE] dark:border-[#519294]/30"
             }`}
           >
-            {isSimulation ? "Chế độ Mô phỏng" : "Chế độ Thực tế"}
+            {isSimulation ? "Mô phỏng" : "Thực tế"}
           </span>
         </div>
       </div>
@@ -242,30 +242,30 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
         {/* ========================================================================= */}
         {/* KHỐI 1: CẤU HÌNH PHÂN LUỒNG KHAY (TRAY ALLOCATION) */}
         {/* ========================================================================= */}
-        <div className="flex flex-col rounded-2xl p-5 shadow-sm border border-slate-200/80 bg-white/95 dark:border-white/[0.07] dark:bg-[#161822]">
-          <div className="flex items-center justify-between border-b border-slate-200/80 pb-3 dark:border-white/[0.06]">
+        <div className="flex flex-col rounded-2xl p-5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] border border-[#E5E3DC] bg-white dark:border-white/[0.07] dark:bg-[#161822]">
+          <div className="flex items-center justify-between border-b border-[#E5E3DC]/80 pb-3 dark:border-white/[0.06]">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30 shadow-xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30 shadow-2xs">
                 <Layers className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-                  Cấu hình phân luồng khay
+                <h2 className="text-base font-bold tracking-tight text-[#191814] dark:text-white">
+                  Phân luồng khay
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Gán chủng loại dụng cụ y tế cho từng khay thu gom
+                <p className="text-[11px] text-[#78766E] dark:text-slate-400">
+                  Gán loại dụng cụ y tế cho từng khay
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 border border-slate-200 dark:bg-white/[0.08] dark:text-slate-300 dark:border-white/[0.05] font-mono">
+            <span className="rounded-full bg-[#F3F1EA] px-2.5 py-0.5 text-xs font-medium text-[#78766E] border border-[#E5E3DC] dark:bg-white/[0.08] dark:text-slate-300 dark:border-white/[0.05] font-mono">
               v{config.config_version}
             </span>
           </div>
 
           {/* Cụm nút lưu và áp dụng */}
-          <div className="mt-3.5 space-y-2 pb-3.5 border-b border-slate-200/80 dark:border-white/[0.06]">
+          <div className="mt-3.5 space-y-2 pb-3.5 border-b border-[#E5E3DC]/80 dark:border-white/[0.06]">
             {statusMsg && (
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2 text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400 animate-in fade-in">
+              <div className="rounded-xl border border-[#B5D9DC] bg-[#D8EAEC]/70 p-2 text-center text-xs font-semibold text-[#127F84] dark:text-[#8CC0BE] animate-in fade-in">
                 {statusMsg}
               </div>
             )}
@@ -275,7 +275,7 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isApplying}
-                className="flex items-center justify-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-600 hover:bg-cyan-700 text-white dark:border-cyan-500/40 dark:bg-cyan-500/25 py-2 text-xs font-bold uppercase tracking-wider dark:text-cyan-300 dark:hover:bg-cyan-500/35 transition-all disabled:opacity-40 shadow-sm cursor-pointer active:scale-95"
+                className="flex items-center justify-center gap-2 rounded-xl border border-[#1A8084] bg-[#1A8084] hover:bg-[#14686B] text-white dark:border-[#519294]/40 dark:bg-[#1A8084] py-2 text-xs font-bold uppercase tracking-wider dark:hover:bg-[#519294] transition-all disabled:opacity-40 shadow-2xs cursor-pointer active:scale-95"
               >
                 <Save className="h-4 w-4" />
                 {isApplying ? "Đang lưu..." : `Lưu & áp dụng (v${nextVersion})`}
@@ -288,7 +288,7 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                   className="flex items-center justify-center gap-1.5 border border-rose-500/30 text-rose-600 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-400 dark:hover:bg-rose-500/10 px-3 py-2 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Khôi phục mặc định v1</span>
+                  <span>Mặc định v1</span>
                 </button>
               )}
             </div>
@@ -301,14 +301,14 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
               <label className={`text-xs font-bold flex items-center justify-between ${bin1ConfigTheme.widgetTitleText}`}>
                 <span className="flex items-center gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${bin1ConfigTheme.dotClass}`} />
-                  KHAY 1 (Gạt Servo 1 - GPIO 6):
+                  Khay 1 • Servo 1 (GPIO 6)
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">45% vị trí băng tải</span>
+                <span className="text-[11px] font-mono text-[#78766E] dark:text-slate-400">45% băng tải</span>
               </label>
               <select
                 value={bin1Brand}
                 onChange={(e) => setBin1Brand(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-200 outline-none shadow-xs cursor-pointer focus:border-cyan-500"
+                className="mt-2 w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs font-semibold text-[#191814] dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-200 outline-none shadow-xs cursor-pointer focus:border-[#1A8084]"
               >
                 {Object.keys(CATALOG_BRANDS).map((k) => (
                   <option key={k} value={k}>
@@ -323,10 +323,10 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
               <button
                 type="button"
                 onClick={handleSwap}
-                className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-1 text-[11px] font-bold text-slate-700 dark:border-white/[0.1] dark:bg-[#111319] dark:hover:bg-[#1E212D] dark:text-slate-200 hover:scale-105 transition-all shadow-xs cursor-pointer"
+                className="flex items-center gap-1.5 rounded-full border border-[#E5E3DC] bg-white hover:bg-[#FBFAF6] px-3.5 py-1 text-[11px] font-bold text-[#191814] dark:border-white/[0.1] dark:bg-[#111319] dark:hover:bg-[#1E212D] dark:text-slate-200 hover:scale-105 transition-all shadow-xs cursor-pointer"
               >
-                <ArrowLeftRight className="h-3 w-3 text-cyan-600 dark:text-cyan-400" />
-                <span>Hoán đổi Khay 1 ⇄ Khay 2</span>
+                <ArrowLeftRight className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
+                <span>Hoán đổi K1 ⇄ K2</span>
               </button>
             </div>
 
@@ -335,14 +335,14 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
               <label className={`text-xs font-bold flex items-center justify-between ${bin2ConfigTheme.widgetTitleText}`}>
                 <span className="flex items-center gap-2">
                   <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${bin2ConfigTheme.dotClass}`} />
-                  KHAY 2 (Gạt Servo 2 - GPIO 7):
+                  Khay 2 • Servo 2 (GPIO 7)
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">72% vị trí băng tải</span>
+                <span className="text-[11px] font-mono text-[#78766E] dark:text-slate-400">72% băng tải</span>
               </label>
               <select
                 value={bin2Brand}
                 onChange={(e) => setBin2Brand(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-200 outline-none shadow-xs cursor-pointer focus:border-indigo-500"
+                className="mt-2 w-full rounded-xl border border-[#E5E3DC] bg-white px-3 py-2 text-xs font-semibold text-[#191814] dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-200 outline-none shadow-2xs cursor-pointer focus:border-[#1A8084]"
               >
                 {Object.keys(CATALOG_BRANDS).map((k) => (
                   <option key={k} value={k}>
@@ -353,27 +353,27 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
             </div>
 
             {/* Khay 3 Mặc định */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-50/50 dark:bg-[#111319] dark:border-white/[0.06] p-3 shadow-2xs">
-              <label className="text-xs font-bold text-amber-800 dark:text-amber-400 flex items-center justify-between">
+            <div className="rounded-xl border border-[#E5E3DC] bg-[#FBFAF6] dark:bg-[#111319] dark:border-white/[0.06] p-3 shadow-2xs">
+              <label className="text-xs font-bold text-[#A47218] dark:text-amber-400 flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500 shrink-0" />
-                  KHAY 3 (Mặc định cuối băng - 100% vị trí):
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#D9A43E] shrink-0" />
+                  Khay 3 • Mặc định
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">Cuối băng tải</span>
+                <span className="text-[11px] font-mono text-[#78766E] dark:text-slate-400">100% cuối băng tải</span>
               </label>
-              <p className="mt-1.5 text-xs font-normal text-slate-600 dark:text-slate-400 leading-relaxed">
-                Tất cả các loại vật tư y tế không thuộc Khay 1 và Khay 2 sẽ trượt thẳng tự nhiên vào Khay 3 ở điểm cuối băng tải (60cm).
+              <p className="mt-1.5 text-xs font-normal text-[#78766E] dark:text-slate-400 leading-relaxed">
+                Vật tư không thuộc Khay 1–2 sẽ đi thẳng vào Khay 3 tại cuối băng tải (60cm).
               </p>
             </div>
 
             {/* Hướng dẫn nguyên lý SCADA */}
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-white/[0.06] dark:bg-[#111319]/70 text-slate-600 dark:text-slate-400 mt-1.5">
-              <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mb-1 flex items-center gap-1.5">
-                <Info className="h-3.5 w-3.5 text-cyan-500" />
-                Nguyên lý định tuyến chấp hành SortiX-Med:
+            <div className="rounded-xl border border-[#B5D9DC]/55 bg-[#D8EAEC]/50 p-3 dark:border-white/[0.06] dark:bg-[#111319]/70 text-[#5C6668] dark:text-slate-400 mt-1.5">
+              <div className="text-xs font-bold text-[#191814] dark:text-slate-200 mb-1 flex items-center gap-1.5">
+                <Info className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
+                Nguyên lý định tuyến
               </div>
               <p className="text-[11px] leading-relaxed">
-                Khi Camera AI nhận diện vật thể tại cổng vào S1, bộ điều khiển ESP32 tính toán quãng đường dịch chuyển của băng tải và kích hoạt servo gạt tương ứng theo cấu hình khay đã lưu.
+                Camera AI nhận diện tại S1, ESP32 tính quãng đường băng tải và kích hoạt servo gạt tương ứng.
               </p>
             </div>
           </div>
@@ -382,22 +382,22 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
         {/* ========================================================================= */}
         {/* KHỐI 2: CẤU HÌNH SỐ LƯỢNG KHAY (TRAY CAPACITIES & ALARM/TEST CONTROLS) */}
         {/* ========================================================================= */}
-        <div className="flex flex-col rounded-2xl p-6 shadow-sm border border-slate-200/80 bg-white/95 dark:border-white/[0.07] dark:bg-[#161822]">
-          <div className="flex items-center justify-between border-b border-slate-200/80 pb-3 dark:border-white/[0.06]">
+        <div className="flex flex-col rounded-2xl p-6 shadow-[0_1px_2px_rgba(25,24,20,0.03)] border border-[#E5E3DC] bg-white dark:border-white/[0.07] dark:bg-[#161822]">
+          <div className="flex items-center justify-between border-b border-[#E5E3DC]/80 pb-3 dark:border-white/[0.06]">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 shadow-xs">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30 shadow-2xs">
                 <Boxes className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-                  Cấu hình số lượng khay
+                <h2 className="text-base font-bold tracking-tight text-[#191814] dark:text-white">
+                  Sức chứa & Cảnh báo
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Định mức sức chứa tối đa và cấu hình cảnh báo kiểm thử
+                <p className="text-[11px] text-[#78766E] dark:text-slate-400">
+                  Giới hạn sức chứa khay và mô phỏng sự cố
                 </p>
               </div>
             </div>
-            <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-500/10 px-2.5 py-0.5 rounded-full border border-indigo-500/20">
+            <span className="text-[11px] font-mono text-[#127F84] dark:text-[#8CC0BE] font-bold bg-[#D8EAEC] dark:bg-[#1A8084]/25 px-2.5 py-0.5 rounded-full border border-[#B5D9DC]">
               5 - 50 SP/khay
             </span>
           </div>
@@ -406,18 +406,18 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
             {/* 1. SỨC CHỨA ĐỊNH MỨC TỪNG KHAY (Áp dụng cho cả Mô phỏng & Thực tế) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#127F84] dark:text-[#8CC0BE] flex items-center gap-1.5">
                   <SlidersHorizontal className="h-3.5 w-3.5" />
                   <span className="sr-only">Độ Rộng / Sức Chứa Định Mức Khay:</span>
-                  Sức chứa định mức từng khay:
+                  Sức chứa tối đa:
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-[#78766E]">
                   Chuẩn: 50 SP
                 </span>
               </div>
 
               {onSetBinCapacity && (
-                <div className="rounded-xl border border-indigo-500/30 bg-indigo-50/20 p-4 dark:border-indigo-500/20 dark:bg-indigo-950/10 space-y-4">
+                <div className="rounded-xl border border-[#B5D9DC]/70 bg-[#D8EAEC]/45 p-4 dark:border-[#519294]/25 dark:bg-[#1A8084]/10 space-y-4">
                   {/* Sức chứa Khay 1 */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
@@ -511,22 +511,22 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                 <div className="flex items-center justify-between pb-1 border-b border-amber-500/20">
                   <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <FlaskConical className="h-4 w-4" />
-                    Cấu hình cảnh báo & kiểm thử (Mô phỏng):
+                    Mô phỏng sự cố & cảnh báo
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                    Simulation Active
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FCF4E4] text-[#A47218] border border-[#D9A43E]/40 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30">
+                    Mô phỏng
                   </span>
                 </div>
 
                 {/* Thanh trượt điều chỉnh mức số lượng hiện tại (Simulation) */}
                 {onSetBinCount && (
-                  <div className="rounded-xl border border-slate-300/60 bg-slate-50/50 p-3.5 dark:border-white/10 dark:bg-white/[0.02] space-y-3">
+                  <div className="rounded-xl border border-[#E5E3DC] bg-[#FBFAF6] p-3.5 dark:border-white/10 dark:bg-white/[0.02] space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-                        <Boxes className="h-4 w-4 text-cyan-500" />
-                        Số lượng phôi hiện tại trong khay (Ảo):
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#191814] dark:text-slate-200">
+                        <Boxes className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
+                        Số lượng trong khay (Ảo):
                       </span>
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-[#78766E]">
                         {binCounts.bin1}/{cap1} • {binCounts.bin2}/{cap2} • {binCounts.bin3}/{cap3} SP
                       </span>
                     </div>
@@ -534,8 +534,8 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                     {/* Slider Khay 1 */}
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-rose-600 dark:text-rose-400">Khay 1:</span>
-                        <span className="font-mono font-bold text-rose-600 dark:text-rose-400">{binCounts?.bin1 ?? 0}/{cap1} SP</span>
+                        <span className="font-semibold text-amber-700 dark:text-amber-400">Khay 1:</span>
+                        <span className="font-mono font-bold text-amber-700 dark:text-amber-400">{binCounts?.bin1 ?? 0}/{cap1} SP</span>
                       </div>
                       <input
                         type="range"
@@ -544,11 +544,11 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                         step="1"
                         value={binCounts?.bin1 ?? 0}
                         onChange={(e) => onSetBinCount(1, parseInt(e.target.value, 10))}
-                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer bg-slate-200 dark:bg-slate-700 accent-rose-500"
+                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer bg-slate-200 dark:bg-slate-700 accent-amber-600"
                       />
                       <div className="flex justify-between text-[9px] font-mono text-slate-400">
-                        <button type="button" onClick={() => onSetBinCount(1, 0)} className="hover:text-rose-600 cursor-pointer">0 SP</button>
-                        <button type="button" onClick={() => onSetBinCount(1, Math.round(cap1 / 2))} className="hover:text-rose-600 cursor-pointer">{Math.round(cap1 / 2)} SP (50%)</button>
+                        <button type="button" onClick={() => onSetBinCount(1, 0)} className="hover:text-amber-600 cursor-pointer">0 SP</button>
+                        <button type="button" onClick={() => onSetBinCount(1, Math.round(cap1 / 2))} className="hover:text-amber-600 cursor-pointer">{Math.round(cap1 / 2)} SP (50%)</button>
                         <button type="button" onClick={() => onSetBinCount(1, cap1)} className="hover:text-amber-500 font-bold cursor-pointer">{cap1} SP (Đầy ⚠️)</button>
                       </div>
                     </div>
@@ -556,8 +556,8 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                     {/* Slider Khay 2 */}
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-blue-600 dark:text-blue-400">Khay 2:</span>
-                        <span className="font-mono font-bold text-blue-600 dark:text-blue-400">{binCounts?.bin2 ?? 0}/{cap2} SP</span>
+                        <span className="font-semibold text-[#127F84] dark:text-[#8CC0BE]">Khay 2:</span>
+                        <span className="font-mono font-bold text-[#127F84] dark:text-[#8CC0BE]">{binCounts?.bin2 ?? 0}/{cap2} SP</span>
                       </div>
                       <input
                         type="range"
@@ -566,12 +566,12 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                         step="1"
                         value={binCounts?.bin2 ?? 0}
                         onChange={(e) => onSetBinCount(2, parseInt(e.target.value, 10))}
-                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer bg-slate-200 dark:bg-slate-700 accent-blue-500"
+                        className="w-full h-1.5 rounded-lg appearance-none cursor-pointer bg-slate-200 dark:bg-slate-700 accent-[#1A8084]"
                       />
                       <div className="flex justify-between text-[9px] font-mono text-slate-400">
-                        <button type="button" onClick={() => onSetBinCount(2, 0)} className="hover:text-blue-600 cursor-pointer">0 SP</button>
-                        <button type="button" onClick={() => onSetBinCount(2, Math.round(cap2 / 2))} className="hover:text-blue-600 cursor-pointer">{Math.round(cap2 / 2)} SP (50%)</button>
-                        <button type="button" onClick={() => onSetBinCount(2, cap2)} className="hover:text-blue-500 font-bold cursor-pointer">{cap2} SP (Đầy ⚠️)</button>
+                        <button type="button" onClick={() => onSetBinCount(2, 0)} className="hover:text-[#127F84] cursor-pointer">0 SP</button>
+                        <button type="button" onClick={() => onSetBinCount(2, Math.round(cap2 / 2))} className="hover:text-[#127F84] cursor-pointer">{Math.round(cap2 / 2)} SP (50%)</button>
+                        <button type="button" onClick={() => onSetBinCount(2, cap2)} className="hover:text-[#519294] font-bold cursor-pointer">{cap2} SP (Đầy ⚠️)</button>
                       </div>
                     </div>
 
@@ -610,7 +610,7 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                       className="flex items-center justify-center gap-2 rounded-xl border-2 border-rose-500/50 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25 py-2.5 px-3 text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       <OctagonAlert className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 animate-pulse" />
-                      <span>{telemetry.estop_pressed ? "E-Stop đang kích hoạt" : "Giả lập dừng khẩn E-Stop"}</span>
+                      <span>{telemetry.estop_pressed ? "E-Stop đang bật" : "Giả lập E-Stop"}</span>
                     </button>
                   )}
 
@@ -698,9 +698,9 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                 {onSimulateTemperatureChange && isSimulation && (
                   <div className="rounded-xl border border-orange-500/40 bg-orange-50/10 p-3.5 dark:border-orange-500/30 dark:bg-orange-950/15">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <span className="flex items-center gap-1.5 text-xs font-bold text-[#191814] dark:text-slate-200">
                         <Thermometer className="h-4 w-4 text-orange-500" />
-                        Nhiệt độ động cơ / CPU (Mô phỏng):
+                        Nhiệt độ CPU (Ảo):
                       </span>
                       <span
                         className={`font-mono text-xs font-black px-2 py-0.5 rounded-md border ${
@@ -735,25 +735,25 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
                 )}
 
                 {/* Kiểm tra kênh thông báo */}
-                <div className="space-y-2 pt-2 border-t border-slate-200/80 dark:border-white/[0.06]">
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-300 block">
-                    Kiểm tra gửi thông báo tức thời:
+                <div className="space-y-2 pt-2 border-t border-[#E5E3DC] dark:border-white/[0.06]">
+                  <span className="text-xs font-semibold text-[#191814] dark:text-slate-300 block">
+                    Thử gửi thông báo:
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={handleTestTelegram}
                       disabled={isSendingAlert}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1E212D] transition-all disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-[#B5D9DC]/70 bg-white py-2 text-xs font-bold text-slate-700 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 hover:bg-[#D8EAEC] dark:hover:bg-[#1E212D] transition-all disabled:opacity-40"
                     >
-                      <Send className="h-3.5 w-3.5 text-blue-500" />
+                      <Send className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
                       Bot Telegram
                     </button>
                     <button
                       onClick={handleTestEmail}
                       disabled={isSendingAlert}
-                      className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1E212D] transition-all disabled:opacity-40"
+                      className="flex items-center justify-center gap-1.5 rounded-xl border border-[#B5D9DC]/70 bg-white py-2 text-xs font-bold text-slate-700 dark:border-white/[0.07] dark:bg-[#111319] dark:text-slate-300 hover:bg-[#D8EAEC] dark:hover:bg-[#1E212D] transition-all disabled:opacity-40"
                     >
-                      <Mail className="h-3.5 w-3.5 text-purple-500" />
+                      <Mail className="h-3.5 w-3.5 text-[#519294]" />
                       Email SMTP
                     </button>
                   </div>
@@ -773,26 +773,26 @@ export const ConfigAndDiagnostics: React.FC<ConfigAndDiagnosticsProps> = ({
               </div>
             ) : (
               /* Ở CHẾ ĐỘ THỰC TẾ: KHÔNG HIỆN CẤU HÌNH CẢNH BÁO VÀ KIỂM THỬ */
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 p-4 dark:border-emerald-500/15 dark:bg-emerald-950/15 space-y-2 animate-in fade-in">
+              <div className="rounded-xl border border-[#B5D9DC] bg-[#FBFAF6] p-4 dark:border-[#519294]/25 dark:bg-[#1A8084]/10 space-y-2 animate-in fade-in">
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                    <ShieldAlert className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    Chế độ vận hành thực tế (Production):
+                  <span className="flex items-center gap-2 text-xs font-bold text-[#127F84] dark:text-[#8CC0BE]">
+                    <ShieldAlert className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
+                    Chế độ Thực tế:
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold">
-                    Hardware Linked
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] font-bold">
+                    ESP32 Live
                   </span>
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+                  <span className="text-xs text-[#191814] dark:text-slate-300 font-medium">
                     Nhiệt Độ Cảm Biến Thực Tế:
                   </span>
-                  <span className="font-mono text-xs font-black text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-xs font-black text-[#127F84] dark:text-[#8CC0BE]">
                     {telemetry?.cpu_temp ? telemetry.cpu_temp.toFixed(1) : "38.5"}°C
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Ở chế độ thực tế, các nút giả lập sự cố được ẩn để đảm bảo an toàn tuyệt đối cho dây chuyền. Dữ liệu đếm và nhiệt độ cập nhật trực tiếp từ cảm biến vi điều khiển ESP32 qua MQTT.
+                <p className="text-[11px] text-[#78766E] dark:text-slate-400 leading-relaxed">
+                  Ẩn các nút giả lập sự cố để đảm bảo an toàn; nhiệt độ và sản lượng đọc trực tiếp từ ESP32 qua MQTT.
                 </p>
               </div>
             )}

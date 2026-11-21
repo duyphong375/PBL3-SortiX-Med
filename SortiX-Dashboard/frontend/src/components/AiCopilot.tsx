@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useDashboardSafe } from "@/components/layout/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
+import { calculateDailyTotalProduction } from "@/lib/history";
 import {
   Bot,
   Terminal,
@@ -17,15 +18,12 @@ import {
   Thermometer,
   Layers,
   ShieldAlert,
-  BarChart3,
   Stethoscope,
   SendHorizontal,
   Copy,
   Check,
-  Network,
   ChevronRight,
   ChevronLeft,
-  ListPlus,
   ArrowUpRight,
   Edit3,
   Activity,
@@ -297,19 +295,6 @@ Dây chuyền phân loại dụng cụ y tế SortiX-Med vừa phát tín hiệu
   },
 ];
 
-// DANH SÁCH TOÀN BỘ CÂU HỎI (TƯƠNG THÍCH LÙI)
-const SUGGESTED_PROMPTS: SuggestedPrompt[] = PROMPT_TOPICS.flatMap((topic) =>
-  topic.questions.map((q) => ({
-    id: q.id,
-    category: topic.shortTitle,
-    categoryColor: topic.categoryColor,
-    title: q.title,
-    summary: q.summary || q.prompt.slice(0, 100) + "...",
-    prompt: q.prompt,
-    icon: topic.icon,
-  }))
-);
-
 // THANH GỢI Ý CƠ BẢN (QUICK CHIPS) HIỂN THỊ TRÊN KHUNG NHẬP
 const QUICK_SUGGESTIONS = [
   {
@@ -538,8 +523,7 @@ const generateOfflineFallbackResponse = (
     q.includes("sản lượng") ||
     q.includes("tổng số")
   ) {
-    const totalInBins = b1 + b2 + b3;
-    const totalSorted = Math.max(dashboard.records?.length || 0, totalInBins);
+    const totalSorted = calculateDailyTotalProduction(dashboard.records || [], dashboard.binCounts);
     return `${modeTag}
 
 ### 🏥 Báo cáo ca trực - Khoa Kiểm soát Nhiễm khuẩn (CSSD):
@@ -752,8 +736,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
         const cap2 = binCapacities?.bin2 || 50;
         const cap3 = binCapacities?.bin3 || 50;
         const totalInBins = b1 + b2 + b3;
-        const todayRecords = records || [];
-        const totalSorted = Math.max(todayRecords.length, totalInBins);
+        const totalSorted = calculateDailyTotalProduction(records || [], binCounts);
 
         const t1 = getTrayColorStatus(b1, cap1);
         const t2 = getTrayColorStatus(b2, cap2);
@@ -820,9 +803,14 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
 
       const chatInputToSend = realTimeContext ? `${realTimeContext}${query}` : query;
 
+      const copilotHeaders: Record<string, string> = { "Content-Type": "application/json" };
+      if (webhookUrl.startsWith("/api/") && user?.sessionToken) {
+        copilotHeaders.Authorization = `Bearer ${user.sessionToken}`;
+      }
+
       const response = await fetch(webhookUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: copilotHeaders,
         body: JSON.stringify({
           action: "sendMessage",
           sessionId: sessionId || "sortix_default_session",
@@ -909,9 +897,13 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
     );
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (user?.sessionToken) {
+        headers.Authorization = `Bearer ${user.sessionToken}`;
+      }
       const res = await fetch("/api/chat/telegram", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           title: "Báo cáo giám sát SortiX-Med",
           text: textContent,
@@ -1555,11 +1547,11 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
       case "rose":
         return "bg-rose-950 text-rose-300 border-rose-800";
       case "emerald":
-        return "bg-emerald-950 text-emerald-300 border-emerald-800";
+        return "bg-[#1A8084]/25 text-[#8CC0BE] border-[#519294]/40";
       case "cyan":
-        return "bg-cyan-950 text-cyan-300 border-cyan-800";
+        return "bg-[#519294]/20 text-[#8CC0BE] border-[#B5D9DC]/40";
       case "blue":
-        return "bg-blue-950 text-blue-300 border-blue-800";
+        return "bg-[#1A8084]/20 text-[#8CC0BE] border-[#519294]/35";
       case "amber":
         return "bg-amber-950 text-amber-300 border-amber-800";
       default:
@@ -1594,12 +1586,12 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-lg shadow-emerald-900/40 hover:shadow-emerald-600/60 hover:scale-110 active:scale-95 transition-all duration-200 border border-emerald-400/40"
+            className="group relative flex h-11 w-11 items-center justify-center rounded-full bg-[#1A8084] hover:bg-[#519294] text-white shadow-md hover:scale-105 active:scale-95 transition-all duration-200 border border-[#B5D9DC]/40"
             title="Mở SortiX-Med AI Copilot (Gemini 2.5/3.x)"
             aria-label="Mở trợ lý ảo AI Copilot"
           >
             <Bot className="w-5 h-5 text-white transition-transform group-hover:rotate-6" />
-            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-emerald-400 rounded-full border-2 border-slate-900 animate-pulse" />
+            <span className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#8CC0BE] rounded-full border-2 border-slate-900 animate-pulse" />
           </button>
         </div>
       )}
@@ -1633,13 +1625,13 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
             }`}
           >
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-500 p-0.5 shadow-md shadow-emerald-600/20">
+              <div className="w-8 h-8 rounded-xl bg-[#1A8084] p-0.5 shadow-xs">
                 <div
                   className={`w-full h-full rounded-[10px] flex items-center justify-center ${
                     isLight ? "bg-white" : "bg-[#0b0f19]"
                   }`}
                 >
-                  <Stethoscope className={`w-4 h-4 ${isLight ? "text-teal-600" : "text-emerald-400"}`} />
+                  <Stethoscope className={`w-4 h-4 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                 </div>
               </div>
               <div>
@@ -1650,12 +1642,12 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium border ${
                       isLight
-                        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        : "bg-emerald-950/70 text-emerald-300 border-emerald-800/60"
+                        ? "bg-[#D8EAEC] text-[#127F84] border-[#B5D9DC]"
+                        : "bg-[#1A8084]/25 text-[#8CC0BE] border-[#519294]/40"
                     }`}
                     title={dashboard?.isSimulation ? "Chế độ Mô phỏng dữ liệu" : "Chế độ Phần cứng Thực tế"}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#519294] animate-pulse" />
                     {dashboard?.isSimulation ? "MÔ PHỎNG" : "TRỰC TUYẾN"}
                   </span>
                 </div>
@@ -1689,8 +1681,8 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 className={`p-1.5 rounded-lg transition ${
                   showSettings
                     ? isLight
-                      ? "text-teal-700 bg-teal-50 border border-teal-300"
-                      : "text-emerald-300 bg-emerald-950/80 border border-emerald-800"
+                      ? "text-[#127F84] bg-[#D8EAEC] border border-[#B5D9DC]"
+                      : "text-[#8CC0BE] bg-[#1A8084]/25 border border-[#519294]/40"
                     : isLight
                     ? "hover:text-slate-800 hover:bg-slate-100"
                     : "hover:text-slate-200 hover:bg-slate-800/60"
@@ -1764,9 +1756,9 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
           >
             <div className="flex items-center gap-2 shrink-0">
               <span className={`font-sans text-[10px] uppercase font-semibold flex items-center gap-1 ${
-                isLight ? "text-teal-700" : "text-slate-400"
+                isLight ? "text-[#127F84]" : "text-slate-400"
               }`}>
-                <Activity className={`w-3 h-3 ${isLight ? "text-teal-600" : "text-teal-400"}`} />
+                <Activity className={`w-3 h-3 ${isLight ? "text-[#127F84]" : "text-[#519294]"}`} />
                 <span className="hidden sm:inline">Sync:</span>
               </span>
               {/* Khay 1 */}
@@ -1871,13 +1863,13 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 placeholder="/api/chat/copilot hoặc http://localhost:5678/.../chat"
                 className={`w-full px-2.5 py-1.5 rounded border font-mono text-xs focus:outline-none ${
                   isLight
-                    ? "bg-slate-50 border-slate-300 text-slate-900 focus:bg-white focus:border-teal-500"
-                    : "bg-[#131b2e] border-slate-700 text-slate-100 focus:border-emerald-500"
+                    ? "bg-[#D8EAEC]/75 border-slate-300 text-slate-900 focus:bg-white focus:border-[#1A8084]"
+                    : "bg-[#131b2e] border-slate-700 text-slate-100 focus:border-[#519294]"
                 }`}
               />
               <div className="flex justify-between items-center pt-1 gap-2 flex-wrap">
                 <span className={`text-[11px] ${isLight ? "text-slate-500" : "text-slate-400"}`}>
-                  Mặc định: <code className={isLight ? "text-teal-700 font-semibold" : "text-emerald-400"}>/api/chat/copilot</code> (Gemini Direct)
+                  Mặc định: <code className={isLight ? "text-[#127F84] font-semibold" : "text-[#8CC0BE]"}>/api/chat/copilot</code> (Gemini Direct)
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -1898,7 +1890,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                   <button
                     type="button"
                     onClick={() => handleSaveWebhook(webhookUrl)}
-                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-medium text-xs transition"
+                    className="px-3 py-1 bg-[#1A8084] hover:bg-[#519294] text-white rounded font-medium text-xs transition"
                   >
                     Lưu
                   </button>
@@ -2006,17 +1998,17 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                   <div className={`flex items-center justify-between border-b pb-2 mb-2.5 ${isLight ? "border-slate-200" : "border-slate-800"}`}>
                     <div className="flex items-center gap-2">
                       <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
-                        isLight ? "bg-teal-50 border-teal-200" : "bg-emerald-950 border-emerald-700"
+                        isLight ? "bg-[#D8EAEC] border-[#B5D9DC]" : "bg-[#1A8084]/25 border-[#519294]/40"
                       }`}>
-                        <Terminal className={`w-4 h-4 ${isLight ? "text-teal-700" : "text-emerald-400"}`} />
+                        <Terminal className={`w-4 h-4 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                       </div>
                       <div>
                         <h4 className={`font-bold text-xs uppercase tracking-wide flex items-center gap-2 ${isLight ? "text-slate-800" : "text-slate-100"}`}>
                           <span>Danh Mục Khảo Sát & Chẩn Đoán SCADA</span>
                           <span className={`text-[10px] font-normal px-2 py-0.2 rounded-full border ${
                             isLight
-                              ? "bg-teal-50 text-teal-800 border-teal-200"
-                              : "bg-emerald-900/60 text-emerald-300 border-emerald-700"
+                              ? "bg-[#D8EAEC] text-[#127F84] border-[#B5D9DC]"
+                              : "bg-[#1A8084]/25 text-[#8CC0BE] border-[#519294]/40"
                           }`}>
                             4 Chủ Đề
                           </span>
@@ -2048,8 +2040,8 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                           onClick={() => setSelectedTopicId(topic.id)}
                           className={`p-3 rounded-xl border cursor-pointer transition-all duration-200 group flex flex-col justify-between space-y-2 shadow-2xs ${
                             isLight
-                              ? "bg-slate-50 hover:bg-teal-50/60 border-slate-200 hover:border-teal-400 text-slate-800"
-                              : "bg-[#121927] hover:bg-[#182338] border-slate-750 hover:border-emerald-500/70"
+                              ? "bg-[#D8EAEC]/60 hover:bg-[#D8EAEC] border-slate-200 hover:border-[#B5D9DC] text-slate-800"
+                              : "bg-[#121927] hover:bg-[#182338] border-slate-750 hover:border-[#519294]/70"
                           }`}
                         >
                           <div>
@@ -2057,15 +2049,15 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               <div className="flex items-center gap-2">
                                 <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition ${
                                   isLight
-                                    ? "bg-white border-slate-200 group-hover:border-teal-400"
-                                    : "bg-[#0b0f19] border-slate-700 group-hover:border-emerald-500"
+                                    ? "bg-white border-slate-200 group-hover:border-[#B5D9DC]"
+                                    : "bg-[#0b0f19] border-slate-700 group-hover:border-[#519294]"
                                 }`}>
-                                  <Icon className={`w-4 h-4 ${isLight ? "text-teal-700" : "text-emerald-400"}`} />
+                                  <Icon className={`w-4 h-4 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                                 </div>
                                 <span className={`font-bold text-xs transition ${
                                   isLight
-                                    ? "text-slate-800 group-hover:text-teal-800"
-                                    : "text-slate-200 group-hover:text-emerald-300"
+                                    ? "text-slate-800 group-hover:text-[#127F84]"
+                                    : "text-slate-200 group-hover:text-[#8CC0BE]"
                                 }`}>
                                   {topic.shortTitle}
                                 </span>
@@ -2090,7 +2082,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               {topic.questions.length} câu hỏi gợi ý
                             </span>
                             <span className={`font-semibold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform ${
-                              isLight ? "text-teal-700" : "text-emerald-400"
+                              isLight ? "text-[#127F84]" : "text-[#8CC0BE]"
                             }`}>
                               <span>Xem danh sách</span>
                               <ChevronRight className="w-3 h-3" />
@@ -2119,16 +2111,16 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               onClick={() => setSelectedTopicId(null)}
                               className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
                                 isLight
-                                  ? "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-teal-800 border-slate-200"
-                                  : "bg-[#131b2e] hover:bg-slate-800 text-slate-200 hover:text-emerald-300 border-slate-700/80 hover:border-emerald-500/50"
+                                  ? "bg-[#D8EAEC] hover:bg-[#8CC0BE]/30 text-slate-700 hover:text-[#127F84] border-slate-200"
+                                  : "bg-[#131b2e] hover:bg-slate-800 text-slate-200 hover:text-[#8CC0BE] border-slate-700/80 hover:border-[#519294]/50"
                               }`}
                               title="Quay lại danh sách 4 mục"
                             >
-                              <ChevronLeft className={`w-3.5 h-3.5 ${isLight ? "text-teal-700" : "text-emerald-400"}`} />
+                              <ChevronLeft className={`w-3.5 h-3.5 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                               <span>← Quay lại 4 chủ đề</span>
                             </button>
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <TopicIcon className={`w-4 h-4 shrink-0 ${isLight ? "text-teal-700" : "text-emerald-400"}`} />
+                              <TopicIcon className={`w-4 h-4 shrink-0 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                               <h4 className={`font-bold text-xs truncate ${isLight ? "text-slate-800" : "text-slate-100"}`}>
                                 {currentTopic.title}
                               </h4>
@@ -2170,23 +2162,23 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               key={q.id}
                               className={`p-2.5 rounded-xl border transition group space-y-1.5 shadow-2xs ${
                                 isLight
-                                  ? "bg-white border-slate-200 hover:border-teal-400"
-                                  : "bg-[#121927] border-slate-750 hover:border-emerald-500/50"
+                                  ? "bg-white border-slate-200 hover:border-[#B5D9DC]"
+                                  : "bg-[#121927] border-slate-750 hover:border-[#519294]/50"
                               }`}
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2">
                                   <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] font-bold shrink-0 ${
                                     isLight
-                                      ? "bg-teal-50 border-teal-200 text-teal-800"
-                                      : "bg-[#0b0f19] border-slate-700 text-emerald-400"
+                                      ? "bg-[#D8EAEC] border-[#B5D9DC] text-[#127F84]"
+                                      : "bg-[#0b0f19] border-slate-700 text-[#8CC0BE]"
                                   }`}>
                                     {qIdx + 1}
                                   </span>
                                   <span className={`font-bold text-xs transition ${
                                     isLight
-                                      ? "text-slate-800 group-hover:text-teal-800"
-                                      : "text-slate-200 group-hover:text-emerald-300"
+                                      ? "text-slate-800 group-hover:text-[#127F84]"
+                                      : "text-slate-200 group-hover:text-[#8CC0BE]"
                                   }`}>
                                     {q.title}
                                   </span>
@@ -2229,7 +2221,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                                   }`}
                                   title="Dán câu hỏi vào ô nhập để xem lại hoặc bổ sung"
                                 >
-                                  <Edit3 className={`w-3 h-3 ${isLight ? "text-teal-600" : "text-cyan-400"}`} />
+                                  <Edit3 className={`w-3 h-3 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                                   <span>Dán vào ô nhập</span>
                                 </button>
 
@@ -2237,7 +2229,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                                   type="button"
                                   onClick={() => handleSendMessage(q.prompt)}
                                   disabled={isLoading}
-                                  className="flex items-center gap-1 px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-[11px] font-semibold shadow-sm transition active:scale-95 disabled:opacity-40"
+                                  className="flex items-center gap-1 px-3 py-1 rounded-lg bg-[#1A8084] hover:bg-[#519294] text-white text-[11px] font-semibold shadow-sm transition active:scale-95 disabled:opacity-40"
                                   title="Gửi trực tiếp câu hỏi cho AI Agent"
                                 >
                                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -2268,7 +2260,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 className={`flex gap-3 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
               >
                 {msg.sender === "bot" && (
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-teal-600 to-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+                  <div className="w-7 h-7 rounded-lg bg-[#1A8084] flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
                     <Bot className="w-4 h-4 text-white" />
                   </div>
                 )}
@@ -2304,7 +2296,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                       className={`mt-3 pt-3 border-t ${isLight ? "border-slate-100" : "border-slate-800"}`}
                     >
                       <div className="text-[11px] font-semibold mb-2 flex items-center justify-between">
-                        <span className={`flex items-center gap-1 ${isLight ? "text-teal-700" : "text-teal-400"}`}>
+                        <span className={`flex items-center gap-1 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`}>
                           <Terminal className="w-3.5 h-3.5" />
                           4 Chuyên mục giám sát kỹ thuật:
                         </span>
@@ -2315,7 +2307,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                             setSelectedTopicId(null);
                           }}
                           className={`text-[10px] underline font-medium ${
-                            isLight ? "text-teal-700 hover:text-teal-800" : "text-teal-400 hover:text-teal-300"
+                            isLight ? "text-[#127F84] hover:text-[#14686B]" : "text-[#8CC0BE] hover:text-[#519294]"
                           }`}
                         >
                           Mở danh mục (4)
@@ -2335,26 +2327,26 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               }}
                               className={`p-2.5 rounded-xl border transition group text-left flex items-center justify-between gap-2 shadow-2xs ${
                                 isLight
-                                  ? "bg-slate-50 hover:bg-teal-50/60 border-slate-200 hover:border-teal-400 text-slate-800"
-                                  : "bg-[#090e1a] hover:bg-[#131d32] border-slate-800 hover:border-teal-500/60 text-slate-200"
+                                  ? "bg-[#D8EAEC]/60 hover:bg-[#D8EAEC] border-slate-200 hover:border-[#B5D9DC] text-slate-800"
+                                  : "bg-[#090e1a] hover:bg-[#131d32] border-slate-800 hover:border-[#519294]/60 text-slate-200"
                               }`}
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <div
                                   className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
                                     isLight
-                                      ? "bg-teal-50 border-teal-200"
-                                      : "bg-teal-950/80 border-teal-800/80"
+                                      ? "bg-white border-[#B5D9DC]"
+                                      : "bg-[#1A8084]/25 border-[#519294]/40"
                                   }`}
                                 >
-                                  <Icon className={`w-3.5 h-3.5 ${isLight ? "text-teal-700" : "text-teal-400"}`} />
+                                  <Icon className={`w-3.5 h-3.5 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                                 </div>
                                 <div className="min-w-0">
                                   <div
                                     className={`font-semibold text-xs transition truncate ${
                                       isLight
-                                        ? "text-slate-800 group-hover:text-teal-800"
-                                        : "text-slate-200 group-hover:text-teal-300"
+                                        ? "text-slate-800 group-hover:text-[#127F84]"
+                                        : "text-slate-200 group-hover:text-[#8CC0BE]"
                                     }`}
                                   >
                                     {topic.shortTitle}
@@ -2371,8 +2363,8 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                               <ChevronRight
                                 className={`w-3.5 h-3.5 group-hover:translate-x-0.5 transition shrink-0 ${
                                   isLight
-                                    ? "text-slate-400 group-hover:text-teal-600"
-                                    : "text-slate-500 group-hover:text-teal-400"
+                                    ? "text-slate-400 group-hover:text-[#127F84]"
+                                    : "text-slate-500 group-hover:text-[#8CC0BE]"
                                 }`}
                               />
                             </button>
@@ -2417,18 +2409,18 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                           className={`flex items-center gap-1 px-2 py-1 rounded transition text-[11px] ${
                             msg.telegramSent
                               ? isLight
-                                ? "text-emerald-700 bg-emerald-50 border border-emerald-200"
-                                : "text-emerald-400 bg-emerald-950/60"
+                                ? "text-[#127F84] bg-[#D8EAEC] border border-[#B5D9DC]"
+                                : "text-[#8CC0BE] bg-[#1A8084]/25"
                               : isLight
-                              ? "text-slate-600 hover:text-teal-700 hover:bg-slate-100 border border-slate-200/80 shadow-2xs"
-                              : "text-slate-400 hover:text-cyan-300 hover:bg-slate-800/70"
+                              ? "text-slate-600 hover:text-[#127F84] hover:bg-[#D8EAEC] border border-slate-200/80 shadow-2xs"
+                              : "text-slate-400 hover:text-[#8CC0BE] hover:bg-slate-800/70"
                           } disabled:opacity-50`}
                           title="Gửi báo cáo này vào Telegram nhóm phòng mổ"
                         >
                           {msg.isSendingTelegram ? (
-                            <span className="w-3 h-3 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+                            <span className="w-3 h-3 border-2 border-[#519294] border-t-transparent rounded-full animate-spin" />
                           ) : msg.telegramSent ? (
-                            <Check className="w-3 h-3 text-emerald-600" />
+                            <Check className="w-3 h-3 text-[#127F84] dark:text-[#8CC0BE]" />
                           ) : (
                             <SendHorizontal className="w-3 h-3" />
                           )}
@@ -2497,7 +2489,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
             {/* Hiệu ứng đang suy nghĩ tự nhiên chuẩn AI Assistant */}
             {isLoading && (
               <div className="flex gap-2.5 justify-start items-center animate-fadeIn">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-teal-600 to-emerald-600 flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-7 h-7 rounded-lg bg-[#1A8084] flex items-center justify-center shrink-0 shadow-xs">
                   <Bot className="w-4 h-4 text-white" />
                 </div>
                 <div
@@ -2513,9 +2505,9 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                   }
                 >
                   <div className="flex items-center gap-1.5 py-0.5">
-                    <span className="w-2 h-2 rounded-full bg-teal-500 animate-bounce [animation-duration:900ms]" />
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-duration:900ms] [animation-delay:150ms]" />
-                    <span className="w-2 h-2 rounded-full bg-cyan-500 animate-bounce [animation-duration:900ms] [animation-delay:300ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[#1A8084] animate-bounce [animation-duration:900ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[#519294] animate-bounce [animation-duration:900ms] [animation-delay:150ms]" />
+                    <span className="w-2 h-2 rounded-full bg-[#8CC0BE] animate-bounce [animation-duration:900ms] [animation-delay:300ms]" />
                   </div>
                   <span
                     className={`text-xs font-medium tracking-wide transition-all duration-300 select-none ${
@@ -2548,12 +2540,12 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                     disabled={isLoading}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-normal transition shrink-0 flex items-center gap-1.5 whitespace-nowrap active:scale-95 disabled:opacity-50 shadow-2xs ${
                       isLight
-                        ? "bg-slate-50 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200 hover:border-teal-300"
-                        : "bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-teal-200 border border-slate-700/50 hover:border-teal-500/40"
+                        ? "bg-[#D8EAEC]/75 hover:bg-[#D8EAEC] text-slate-700 hover:text-[#127F84] border border-slate-200 hover:border-[#B5D9DC]"
+                        : "bg-slate-800/60 hover:bg-slate-800 text-slate-300 hover:text-[#8CC0BE] border border-slate-700/50 hover:border-[#519294]/40"
                     }`}
                     title={`Gửi nhanh: ${item.query}`}
                   >
-                    <Icon className={`w-3.5 h-3.5 ${isLight ? "text-teal-600" : "text-teal-400"}`} />
+                    <Icon className={`w-3.5 h-3.5 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                     <span>{item.label}</span>
                   </button>
                 );
@@ -2568,15 +2560,15 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition shrink-0 flex items-center gap-1.5 whitespace-nowrap ${
                   showPromptList
                     ? isLight
-                      ? "bg-teal-50 text-teal-800 border-teal-300"
-                      : "bg-teal-950/80 text-teal-300 border-teal-600"
+                      ? "bg-[#D8EAEC] text-[#127F84] border-[#B5D9DC]"
+                      : "bg-[#1A8084]/25 text-[#8CC0BE] border-[#519294]/50"
                     : isLight
-                    ? "bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border-slate-200"
+                    ? "bg-[#D8EAEC]/75 text-slate-600 hover:text-slate-900 hover:bg-[#D8EAEC] border-slate-200"
                     : "bg-slate-800/40 text-slate-400 hover:text-slate-200 hover:bg-slate-800 border-slate-700/40"
                 }`}
                 title="Xem toàn bộ 4 danh mục câu hỏi chuyên môn"
               >
-                <Terminal className={`w-3.5 h-3.5 ${isLight ? "text-teal-600" : "text-teal-400"}`} />
+                <Terminal className={`w-3.5 h-3.5 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
                 <span>Mở menu lệnh SCADA</span>
               </button>
             </div>
@@ -2600,15 +2592,15 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 className={`p-2.5 rounded-xl transition border shrink-0 flex items-center justify-center ${
                   showPromptList
                     ? isLight
-                      ? "bg-teal-50 text-teal-800 border-teal-300"
-                      : "bg-teal-950/80 text-teal-300 border-teal-600"
+                      ? "bg-[#D8EAEC] text-[#127F84] border-[#B5D9DC]"
+                      : "bg-[#1A8084]/25 text-[#8CC0BE] border-[#519294]/50"
                     : isLight
-                    ? "bg-slate-50 text-slate-600 hover:text-teal-700 hover:bg-slate-100 border-slate-200"
-                    : "bg-slate-800/60 text-slate-400 hover:text-teal-300 hover:bg-slate-800 border-slate-700/50"
+                    ? "bg-[#D8EAEC]/75 text-slate-600 hover:text-[#127F84] hover:bg-[#D8EAEC] border-slate-200"
+                    : "bg-slate-800/60 text-slate-400 hover:text-[#8CC0BE] hover:bg-slate-800 border-slate-700/50"
                 }`}
                 title="Mở menu lệnh chẩn đoán & truy vấn SCADA (4 chuyên mục)"
               >
-                <Terminal className={`w-4 h-4 ${isLight ? "text-teal-600" : "text-teal-400"}`} />
+                <Terminal className={`w-4 h-4 ${isLight ? "text-[#127F84]" : "text-[#8CC0BE]"}`} />
               </button>
 
               {/* Ô nhập văn bản sạch - không gợi ý, không dropdown lịch sử */}
@@ -2630,8 +2622,8 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                 disabled={isLoading}
                 className={`flex-1 border rounded-xl px-4 py-2.5 text-xs sm:text-sm placeholder-slate-400 focus:outline-none transition disabled:opacity-50 ${
                   isLight
-                    ? "bg-slate-50 focus:bg-white border-slate-200 focus:border-teal-500 text-slate-900 focus:ring-1 focus:ring-teal-500/30"
-                    : "bg-slate-800/60 focus:bg-slate-800/90 border-slate-700/60 focus:border-teal-500/70 text-slate-100 focus:ring-1 focus:ring-teal-500/40"
+                    ? "bg-[#D8EAEC]/60 focus:bg-white border-slate-200 focus:border-[#1A8084] text-slate-900 focus:ring-1 focus:ring-[#8CC0BE]/40"
+                    : "bg-slate-800/60 focus:bg-slate-800/90 border-slate-700/60 focus:border-[#519294] text-slate-100 focus:ring-1 focus:ring-[#519294]/40"
                 }`}
               />
 
@@ -2639,7 +2631,7 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
               <button
                 type="submit"
                 disabled={!inputValue.trim() || isLoading}
-                className="p-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 disabled:opacity-30 text-white rounded-xl shadow-md transition active:scale-95 shrink-0"
+                className="p-2.5 bg-[#1A8084] hover:bg-[#519294] disabled:opacity-30 text-white rounded-xl shadow-sm transition active:scale-95 shrink-0"
                 title="Gửi tin nhắn (Enter)"
               >
                 <Send className="w-4 h-4" />

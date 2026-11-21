@@ -4,6 +4,24 @@ import { fetchWithTimeout } from "./apiFetch";
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/$/, "");
 const endpoint = (path: string) => `${API_BASE_URL}${path}`;
 
+function buildJsonAuthHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (typeof window !== "undefined") {
+    try {
+      const raw = localStorage.getItem("pbl3_auth_user");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { sessionToken?: string };
+        if (parsed.sessionToken) {
+          headers.Authorization = `Bearer ${parsed.sessionToken}`;
+        }
+      }
+    } catch {
+      // Ignore malformed storage entry
+    }
+  }
+  return headers;
+}
+
 export const ApiSafetyClient = {
   async getStatus(): Promise<SafetyStatusResponse> {
     try {
@@ -37,7 +55,7 @@ export const ApiSafetyClient = {
     try {
       const res = await fetchWithTimeout(endpoint("/api/safety/estop"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildJsonAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -52,7 +70,7 @@ export const ApiSafetyClient = {
     try {
       const res = await fetchWithTimeout(endpoint("/api/safety/jam"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: buildJsonAuthHeaders(),
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -143,18 +161,9 @@ export const ApiSafetyClient = {
     input?: UnlockSystemInput
   ): Promise<{ success: boolean; message: string; data?: unknown }> {
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (typeof window !== "undefined") {
-        const raw = localStorage.getItem("pbl3_auth_user");
-        if (raw) {
-          const parsed = JSON.parse(raw) as { sessionToken?: string };
-          if (parsed.sessionToken) headers.Authorization = `Bearer ${parsed.sessionToken}`;
-        }
-      }
-
       const res = await fetchWithTimeout(endpoint("/api/safety/unlock"), {
         method: "POST",
-        headers,
+        headers: buildJsonAuthHeaders(),
         body: JSON.stringify(input || {}),
       });
 

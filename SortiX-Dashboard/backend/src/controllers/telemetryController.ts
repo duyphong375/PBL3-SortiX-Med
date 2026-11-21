@@ -1,4 +1,4 @@
-import { TelemetryModel, TelemetryRecord } from "../models/telemetryModel";
+import { TelemetryModel } from "../models/telemetryModel";
 import { SafetyService } from "../services/safetyService";
 import { SSEService } from "../services/sseService";
 import { TelemetryIngestionSchema } from "@shared/schemas";

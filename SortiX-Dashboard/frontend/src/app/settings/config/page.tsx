@@ -32,7 +32,6 @@ export default function SettingsConfigPage() {
     isDeviceOffline,
     handleTriggerDeviceOffline,
     handleReconnectDevice,
-    handleTriggerShiftSummary,
     isMqttAlertActive,
     handleSimulateMqttDisconnect,
     handleReconnectMqtt,

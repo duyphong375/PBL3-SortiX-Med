@@ -13,7 +13,6 @@ const isServerless = Boolean(
   process.env.NOW_REGION
 );
 
-const isProduction = process.env.NODE_ENV === "production";
 const inMemoryCache = new Map<string, unknown>();
 let warnedServerless = false;
 

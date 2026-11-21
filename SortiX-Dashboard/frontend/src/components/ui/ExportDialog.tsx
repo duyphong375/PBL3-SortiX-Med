@@ -104,7 +104,7 @@ export function ExportDialog({
         </button>
 
         <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl shrink-0 bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
+          <div className="p-3 rounded-xl shrink-0 bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75">
             <FileSpreadsheet className="h-6 w-6" />
           </div>
           <div className="flex-1 min-w-0 pr-4">
@@ -119,7 +119,7 @@ export function ExportDialog({
 
         <div className="mt-5 space-y-3">
           {/* Lựa chọn ngày */}
-          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "day" ? "border-cyan-500 bg-cyan-50/50 dark:bg-cyan-500/10" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
+          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "day" ? "border-[#1A8084] bg-[#D8EAEC]/75 dark:border-[#519294] dark:bg-[#1A8084]/20" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
             <div className="flex items-center gap-3">
               <input
                 type="radio"
@@ -127,9 +127,9 @@ export function ExportDialog({
                 name="exportType"
                 checked={exportType === "day"}
                 onChange={() => setExportType("day")}
-                className="w-4 h-4 text-cyan-600 bg-slate-100 border-slate-300 focus:ring-cyan-500 dark:focus:ring-cyan-600 dark:ring-offset-slate-800 dark:bg-slate-700 dark:border-slate-600"
+                className="w-4 h-4 accent-[#1A8084]"
               />
-              <Calendar className="h-4 w-4 text-cyan-500" />
+              <Calendar className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
               <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Xuất theo ngày
               </span>
@@ -141,7 +141,7 @@ export function ExportDialog({
                     aria-label="Chọn ngày xuất dữ liệu"
                     value={selectedDay}
                     onChange={(e) => setSelectedDay(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-cyan-500 dark:border-white/10 dark:bg-[#111319] dark:text-white"
+                    className="w-full rounded-lg border border-[#B5D9DC]/75 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-[#1A8084] dark:border-white/10 dark:bg-[#111319] dark:text-white"
                   >
                     {availableDates.map((dateKey) => {
                       const [y, m, d] = dateKey.split("-");
@@ -160,7 +160,7 @@ export function ExportDialog({
           </label>
 
           {/* Lựa chọn tháng */}
-          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "month" ? "border-cyan-500 bg-cyan-50/50 dark:bg-cyan-500/10" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
+          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "month" ? "border-[#1A8084] bg-[#D8EAEC]/75 dark:border-[#519294] dark:bg-[#1A8084]/20" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
             <div className="flex items-center gap-3">
               <input
                 type="radio"
@@ -168,9 +168,9 @@ export function ExportDialog({
                 name="exportType"
                 checked={exportType === "month"}
                 onChange={() => setExportType("month")}
-                className="w-4 h-4 text-cyan-600 bg-slate-100 border-slate-300 focus:ring-cyan-500 dark:focus:ring-cyan-600 dark:ring-offset-slate-800 dark:bg-slate-700 dark:border-slate-600"
+                className="w-4 h-4 accent-[#1A8084]"
               />
-              <CalendarDays className="h-4 w-4 text-cyan-500" />
+              <CalendarDays className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
               <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Xuất theo tháng
               </span>
@@ -182,7 +182,7 @@ export function ExportDialog({
                     aria-label="Chọn tháng xuất dữ liệu"
                     value={selectedMonth}
                     onChange={(e) => setSelectedMonth(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-cyan-500 dark:border-white/10 dark:bg-[#111319] dark:text-white"
+                    className="w-full rounded-lg border border-[#B5D9DC]/75 bg-white px-3 py-1.5 text-xs font-medium outline-none focus:border-[#1A8084] dark:border-white/10 dark:bg-[#111319] dark:text-white"
                   >
                     {availableMonths.map((monthKey) => {
                       const [y, m] = monthKey.split("-");
@@ -201,7 +201,7 @@ export function ExportDialog({
           </label>
 
           {/* Lựa chọn tất cả */}
-          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "all" ? "border-cyan-500 bg-cyan-50/50 dark:bg-cyan-500/10" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
+          <label className={`flex flex-col gap-2 rounded-xl border p-3 cursor-pointer transition-colors ${exportType === "all" ? "border-[#1A8084] bg-[#D8EAEC]/75 dark:border-[#519294] dark:bg-[#1A8084]/20" : "border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"}`}>
             <div className="flex items-center gap-3">
               <input
                 type="radio"
@@ -209,9 +209,9 @@ export function ExportDialog({
                 name="exportType"
                 checked={exportType === "all"}
                 onChange={() => setExportType("all")}
-                className="w-4 h-4 text-cyan-600 bg-slate-100 border-slate-300 focus:ring-cyan-500 dark:focus:ring-cyan-600 dark:ring-offset-slate-800 dark:bg-slate-700 dark:border-slate-600"
+                className="w-4 h-4 accent-[#1A8084]"
               />
-              <Layers className="h-4 w-4 text-cyan-500" />
+              <Layers className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
               <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Xuất tất cả
               </span>
@@ -231,7 +231,7 @@ export function ExportDialog({
             type="button"
             onClick={handleConfirm}
             disabled={(exportType === "day" && !selectedDay) || (exportType === "month" && !selectedMonth)}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg shadow-cyan-900/30 transition-all transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#1A8084] hover:bg-[#14686B] text-white shadow-2xs transition-all transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" />
             Xuất CSV

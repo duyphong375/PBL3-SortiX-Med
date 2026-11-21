@@ -28,13 +28,22 @@
 static const char *TAG = "MAIN_APP";
 
 static QueueHandle_t s_s1_queue = NULL;
+static QueueHandle_t s_button_queue = NULL;
 
-// Hàm Callback: Nút nhấn vật lý GPIO23 được bấm (Cơ chế Toggle đa năng: Bấm 1 = CHẠY, Bấm 2 = DỪNG)
-// Phần mềm lọc rung debounce 30ms, không cần mạch lọc RC phần cứng
+// Callback nút nhấn từ esp_timer: chỉ đẩy sự kiện vào queue (không block/delay hay publish MQTT trong esp_timer)
 static void on_start_button_pressed(void *user_ctx)
 {
-    static int64_t s_last_toggle_us = 0;
+    (void)user_ctx;
     int64_t now_us = esp_timer_get_time();
+    if (s_button_queue != NULL) {
+        (void)xQueueSend(s_button_queue, &now_us, 0);
+    }
+}
+
+// Xử lý Toggle nút nhấn vật lý GPIO23 trong ngữ cảnh FreeRTOS task (Bấm 1 = CHẠY, Bấm 2 = DỪNG)
+static void handle_start_button_toggle(int64_t now_us)
+{
+    static int64_t s_last_toggle_us = 0;
     const int64_t toggle_cooldown_us = 300000; // Khóa 300ms chống nảy kép
 
     if ((now_us - s_last_toggle_us) < toggle_cooldown_us) {
@@ -113,6 +122,11 @@ static void task_sorting(void *pvParameters)
     system_state_t prev_state = SYSTEM_STATE_IDLE;
 
     while (1) {
+        int64_t btn_ts_us = 0;
+        while (s_button_queue != NULL && xQueueReceive(s_button_queue, &btn_ts_us, 0) == pdTRUE) {
+            handle_start_button_toggle(btn_ts_us);
+        }
+
         system_state_t cur_state = state_machine_get_state();
 
         // Nếu vừa chuyển sang RUNNING từ trạng thái khác -> Reset mốc thời gian hoạt động
@@ -305,10 +319,11 @@ void app_main(void)
         ESP_LOGI(TAG, "Applied calibrated encoder resolution: %.2f counts/mm", sys_cfg->counts_per_mm);
     }
 
-    // 7. Tạo hàng đợi FreeRTOS cho sự kiện cảm biến quang S1
+    // 7. Tạo hàng đợi FreeRTOS cho sự kiện cảm biến quang S1 và nút bấm GPIO23
     s_s1_queue = xQueueCreate(16, sizeof(s1_event_t));
-    if (s_s1_queue == NULL) {
-        ESP_LOGE(TAG, "Failed to create S1 event queue!");
+    s_button_queue = xQueueCreate(8, sizeof(int64_t));
+    if (s_s1_queue == NULL || s_button_queue == NULL) {
+        ESP_LOGE(TAG, "Failed to create event queues!");
         return;
     }
 

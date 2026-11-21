@@ -29,7 +29,6 @@ import {
   clearAlertHistory,
 } from "@/lib/history";
 import { industrialAudio } from "@/lib/audioService";
-import { triggerAlertDispatch } from "@/lib/alertService";
 import { useToast } from "@/components/ui/Toast";
 import {
   fetchSyncData,
@@ -181,12 +180,29 @@ export function useSorterData({ configRef, onSpawnRealVisualItem, onPublishComma
           }
         }
       }
+      const serverIsSim = s?.mode === "sim";
       if (syncRes.history && syncRes.history.length > 0) {
-        setSimRecords(syncRes.history);
-        simRecordsRef.current = syncRes.history;
-        saveClassificationRecordsLocal(syncRes.history, true);
-      } else if (loadedSimRecords.length > 0) {
+        const mergeUnique = (incoming: ClassificationRecord[], existing: ClassificationRecord[]) => {
+          const seen = new Set(incoming.map((r) => r.id));
+          return [...incoming, ...existing.filter((r) => !seen.has(r.id))].slice(0, 500);
+        };
+        if (serverIsSim) {
+          const merged = mergeUnique(syncRes.history, loadedSimRecords);
+          setSimRecords(merged);
+          simRecordsRef.current = merged;
+          saveClassificationRecordsLocal(syncRes.history, true);
+          setSimBrandCounts(loadBrandCountsLocal(true));
+        } else {
+          const merged = mergeUnique(syncRes.history, loadedRealRecords);
+          setRealRecords(merged);
+          realRecordsRef.current = merged;
+          saveClassificationRecordsLocal(syncRes.history, false);
+          setRealBrandCounts(loadBrandCountsLocal(false));
+        }
+      } else if (serverIsSim && loadedSimRecords.length > 0) {
         void syncRecordsToServer(loadedSimRecords, loadedSimCounts);
+      } else if (!serverIsSim && loadedRealRecords.length > 0) {
+        void syncRecordsToServer(loadedRealRecords, loadedRealCounts);
       }
     });
   }, []);
@@ -396,7 +412,7 @@ export function useSorterData({ configRef, onSpawnRealVisualItem, onPublishComma
       const key = `bin${actualBin}` as keyof BinCounts;
       const capacities = realBinCapacitiesRef.current;
       const targetCapacity = capacities[key] || 50;
-      const newCount = realBinCountsRef.current[key] + 1;
+      const newCount = Math.min(realBinCountsRef.current[key] + 1, 50);
       const nextCounts = { ...realBinCountsRef.current, [key]: newCount };
       realBinCountsRef.current = nextCounts;
       setRealBinCounts(nextCounts);

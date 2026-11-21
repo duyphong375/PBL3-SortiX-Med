@@ -74,35 +74,32 @@ export const MqttDisconnectedToast: React.FC<MqttDisconnectedToastProps> = ({
     bottomClass = "bottom-[160px]";
   }
 
-  // Giao diện đã phục hồi xanh lá
+  // Giao diện đã phục hồi
   if (showRestored && !isOpen) {
     return (
       <div
         role="status"
         aria-live="polite"
         data-testid="mqtt-restored-toast"
-        className={`fixed right-6 z-50 max-w-md w-full rounded-2xl border-2 border-emerald-500 bg-[#0c1a14]/95 p-4 text-white shadow-2xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${bottomClass}`}
-        style={{
-          boxShadow: "0 10px 40px rgba(16, 185, 129, 0.45), 0 0 25px rgba(5, 150, 105, 0.35)",
-        }}
+        className={`fixed right-6 z-50 max-w-md w-full rounded-2xl border border-[#519294] bg-[#0d191b]/95 p-4 text-white shadow-xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${bottomClass}`}
       >
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg">
-            <CheckCircle2 className="h-6 w-6 text-emerald-100 animate-bounce" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1A8084] text-white shadow-sm">
+            <CheckCircle2 className="h-6 w-6 text-[#D8EAEC]" />
           </div>
 
           <div className="flex-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+              <span className="text-xs font-black uppercase tracking-wider text-[#8CC0BE] flex items-center gap-1.5">
                 <Radio className="h-3.5 w-3.5" />
                 MẠNG TIN NHẮN TRỰC TUYẾN
               </span>
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/40">
+              <span className="rounded-full bg-[#1A8084]/30 px-2 py-0.5 text-[10px] font-bold text-[#8CC0BE] border border-[#519294]/40">
                 RESTORED
               </span>
             </div>
 
-            <p className="mt-1.5 text-xs font-bold text-emerald-200 leading-snug">
+            <p className="mt-1.5 text-xs font-bold text-[#D8EAEC] leading-snug">
               [ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công
             </p>
 
@@ -114,7 +111,7 @@ export const MqttDisconnectedToast: React.FC<MqttDisconnectedToastProps> = ({
           <button
             type="button"
             onClick={() => setShowRestored(false)}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-emerald-900/30 transition-colors"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#1A8084]/30 transition-colors"
             title="Đóng thông báo"
           >
             <X className="h-4 w-4" />

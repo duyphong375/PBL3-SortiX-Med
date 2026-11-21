@@ -47,8 +47,8 @@
 
 // Thông tin Wi-Fi Station (Kết nối vào Hotspot phát từ Laptop / Điện thoại 4G)
 // ESP32-C5 chỉ hoạt động ở chế độ Station (STA)
-#define DEFAULT_WIFI_SSID                   "HIHI"            // Tên điểm phát sóng Wi-Fi (SSID)
-#define DEFAULT_WIFI_PASS                   "hocdegiau"                  // Mật khẩu Wi-Fi (để trống "" nếu không cài mật khẩu)
+#define DEFAULT_WIFI_SSID                   "PBL3_NHOM5"      // Tên điểm phát sóng Wi-Fi (SSID)
+#define DEFAULT_WIFI_PASS                   "12345678"                   // Mật khẩu Wi-Fi (để trống "" nếu không cài mật khẩu)
 #define DEFAULT_MQTT_BROKER_URI             "mqtts://broker.emqx.io:8883"                // Địa chỉ máy chủ MQTT Broker
 #define DEFAULT_HTTP_TELEMETRY_URL          "http://192.168.137.1:5000/api/telemetry"    // IP mặc định của Laptop khi bật Windows Mobile Hotspot
 

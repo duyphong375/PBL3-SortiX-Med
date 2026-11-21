@@ -3,119 +3,100 @@
 @tailwind utilities;
 
 :root {
-  --background: 222 47% 7%;
-  --foreground: 210 40% 98%;
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
+  --background: 48 33% 97%;
+  --foreground: 48 11% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 48 11% 9%;
+  --brand-canvas: #FBFAF6;
+  --brand-cream: #F3F1EA;
+  --brand-aqua: #D8EAEC;
+  --brand-border: #E5E3DC;
+  --brand-teal: #1A8084;
+  --brand-deep: #127F84;
+  --brand-blue: #287AA0;
 }
 
 * {
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+html,
+body,
+button,
+input,
+select,
+textarea,
+code,
+kbd,
+pre {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ========================================================
-   CHẾ ĐỘ TỐI (DARK MODE - RELATE STUDIO / MICRODOSE DASHBOARD)
+   CHẾ ĐỘ TỐI (DARK MODE - HIỆN ĐẠI TỐI GIẢN)
    ======================================================== */
 .dark body,
 html.dark {
   color: #f8fafc;
   background-color: #0D0F12;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.02) 0px, transparent 40%),
-    radial-gradient(at 100% 100%, rgba(255, 255, 255, 0.015) 0px, transparent 40%);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(26, 128, 132, 0.04) 0px, transparent 42%),
+    radial-gradient(at 100% 100%, rgba(40, 122, 160, 0.03) 0px, transparent 42%);
   background-attachment: fixed;
 }
 
 /* ========================================================
-   CHẾ ĐỘ SÁNG (LIGHT MODE - SAAS CLEAN PORCELAIN)
+   CHẾ ĐỘ SÁNG (LIGHT MODE - CLINOVA ALABASTER #FBFAF6)
    ======================================================== */
 .light body,
 html.light {
-  color: #0f172a;
-  background-color: #f8fafc;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.03) 0px, transparent 45%),
-    radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.02) 0px, transparent 45%);
-  background-attachment: fixed;
+  color: #191814;
+  background-color: #FBFAF6;
+  background-image: none;
 }
 
 /* ========================================================
-   HIỆU ỨNG GƯƠNG KÍNH RELATE STUDIO (.relate-card & .glass-mirror-card)
+   THẺ HIỆN ĐẠI TỐI GIẢN (.relate-card)
    ======================================================== */
 .relate-card {
   position: relative;
   overflow: hidden;
-  border-radius: 1rem; /* rounded-2xl (16px) */
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.28s ease;
+  border-radius: 0.875rem; /* rounded-[14px] crisp card corners */
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s ease;
 }
 
-/* Lớp phủ phản quang chéo mờ ảo (specular reflection sheen) */
-.relate-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(
-    115deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.04) 45%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0.04) 55%,
-    transparent 100%
-  );
-  transform: skewX(-20deg);
-  pointer-events: none;
-  z-index: 10;
-  transition: none;
-}
-
-.light .relate-card::before {
-  background: linear-gradient(
-    115deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.4) 45%,
-    rgba(255, 255, 255, 0.8) 50%,
-    rgba(255, 255, 255, 0.4) 55%,
-    transparent 100%
-  );
-}
-
-.relate-card:hover::before {
-  left: 170%;
-  transition: left 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Dark Mode Thẻ Relate */
+/* Dark Mode Thẻ tối giản */
 .dark .relate-card {
   background-color: #161822;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(181, 217, 220, 0.12);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .dark .relate-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(255, 255, 255, 0.25);
-  background: linear-gradient(115deg, #161822 0%, #1c1f2e 50%, #161822 100%);
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+  border-color: rgba(81, 146, 148, 0.4);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.5);
 }
 
-/* Light Mode Thẻ Relate */
+/* Light Mode Thẻ tối giản */
 .light .relate-card {
   background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border: 1px solid #E5E3DC;
+  box-shadow: 0 1px 2px rgba(25, 24, 20, 0.03);
 }
 
 .light .relate-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(148, 163, 184, 0.6);
-  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  transform: translateY(-1px);
+  border-color: #B5D9DC;
+  box-shadow: 0 8px 20px -6px rgba(26, 128, 132, 0.08), 0 2px 4px -1px rgba(25, 24, 20, 0.03);
 }
 
 /* ========================================================
@@ -125,14 +106,14 @@ html.light {
 /* Khung bệ đỡ cơ khí hợp kim nhôm định hình (Chassis & Rails) */
 .dark .conveyor-chassis {
   background: linear-gradient(180deg, #141622 0%, #0d0f17 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 2px 12px rgba(0, 0, 0, 0.7), 0 8px 32px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(181, 217, 220, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 .light .conveyor-chassis {
-  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 1px solid #cbd5e1;
-  box-shadow: inset 0 1px 0 #ffffff, inset 0 2px 6px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.06);
+  background: linear-gradient(180deg, #FBFAF6 0%, #F3F1EA 100%);
+  border: 1px solid #E5E3DC;
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 16px rgba(26, 128, 132, 0.05);
 }
 
 /* Thanh ray trượt mạ crom sáng bóng có thước đo milimet công nghiệp */
@@ -150,7 +131,7 @@ html.light {
   );
   border-top: 1px solid rgba(255, 255, 255, 0.8);
   border-bottom: 1px solid #475569;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), 0 2px 4px rgba(0, 0, 0, 0.15);
   overflow: hidden;
 }
 
@@ -163,17 +144,17 @@ html.light {
     #64748b 65%,
     #0f172a 100%
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
   border-bottom: 1px solid #0f172a;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 2px 6px rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
 /* Vạch đo milimet công nghiệp sắc nét */
 .ruler-ticks {
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(15, 23, 42, 0.7) 0px,
-    rgba(15, 23, 42, 0.7) 1px,
+    rgba(15, 23, 42, 0.65) 0px,
+    rgba(15, 23, 42, 0.65) 1px,
     transparent 1px,
     transparent 10px
   );
@@ -182,8 +163,8 @@ html.light {
 .dark .ruler-ticks {
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.4) 0px,
-    rgba(255, 255, 255, 0.4) 1px,
+    rgba(255, 255, 255, 0.35) 0px,
+    rgba(255, 255, 255, 0.35) 1px,
     transparent 1px,
     transparent 10px
   );
@@ -255,73 +236,32 @@ html.light {
   pointer-events: none;
 }
 
-/* Bơm kim tiêm / Dao mổ */
 .sample-syringe {
-  filter: drop-shadow(0 6px 12px rgba(234, 179, 8, 0.35));
+  filter: drop-shadow(0 4px 8px rgba(217, 119, 6, 0.25));
 }
 
-/* Kẹp phẫu thuật (Pean) */
 .sample-forceps {
-  filter: drop-shadow(0 6px 12px rgba(2, 132, 199, 0.35));
+  filter: drop-shadow(0 4px 8px rgba(0, 106, 113, 0.25));
 }
 
-/* Kéo phẫu thuật */
 .sample-scissors {
-  filter: drop-shadow(0 6px 12px rgba(99, 102, 241, 0.35));
+  filter: drop-shadow(0 4px 8px rgba(72, 166, 167, 0.25));
 }
 
-/* Lọ thuốc / Ống nghiệm */
 .sample-vial {
-  filter: drop-shadow(0 6px 12px rgba(16, 185, 129, 0.35));
+  filter: drop-shadow(0 4px 8px rgba(154, 203, 208, 0.25));
 }
 
-/* Lon Coca-Cola: Đỏ ruby ánh kim */
-.sample-coca {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 35%, #991b1b 75%, #7f1d1d 100%);
-  border: 1px solid rgba(254, 202, 202, 0.6);
-  box-shadow: 0 8px 18px -2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(220, 38, 38, 0.45);
-}
-
-/* Lon Pepsi: Xanh cobalt ánh kim */
-.sample-pepsi {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 35%, #1d4ed8 75%, #172554 100%);
-  border: 1px solid rgba(191, 219, 254, 0.6);
-  box-shadow: 0 8px 18px -2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(37, 99, 235, 0.45);
-}
-
-/* Lon Red Bull: Phối vàng gold & xanh navy */
-.sample-redbull {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 45%, #1e3a8a 52%, #172554 100%);
-  border: 1px solid rgba(253, 230, 138, 0.7);
-  box-shadow: 0 8px 18px -2px rgba(0, 0, 0, 0.6), 0 0 14px rgba(217, 119, 6, 0.45);
-}
-
-/* Chai Aquafina: Nhựa trong suốt có khúc xạ */
-.sample-aquafina {
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.9) 0%, rgba(186, 230, 253, 0.75) 40%, rgba(56, 189, 248, 0.7) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 8px 18px -2px rgba(0, 0, 0, 0.5), 0 0 14px rgba(2, 132, 199, 0.35);
-  backdrop-filter: blur(4px);
-}
-
-/* Nắp kim loại dập nổi lon nước ngọt */
-.can-top-rim {
-  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 40%, #94a3b8 100%);
-  border-radius: 9999px;
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-/* Chùm tia Laser Ma Trận Hình Nón Ngược (Holographic Cone) */
+/* Chùm tia Laser quét tối giản */
 .holographic-scan-cone {
   background: linear-gradient(
     180deg,
-    rgba(6, 182, 212, 0) 0%,
-    rgba(6, 182, 212, 0.15) 20%,
-    rgba(14, 165, 233, 0.35) 70%,
-    rgba(6, 182, 212, 0.85) 100%
+    rgba(72, 166, 167, 0) 0%,
+    rgba(72, 166, 167, 0.14) 20%,
+    rgba(0, 106, 113, 0.28) 70%,
+    rgba(72, 166, 167, 0.65) 100%
   );
   clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
-  box-shadow: 0 0 24px rgba(6, 182, 212, 0.5);
 }
 
 .laser-scan-line {
@@ -335,7 +275,7 @@ html.light {
     transform: scaleX(0.7);
   }
   50% {
-    opacity: 0.95;
+    opacity: 0.9;
   }
   100% {
     top: 92%;
@@ -389,15 +329,15 @@ html.light {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0ea5e9;
+  background: #1A8084;
 }
 
 .light ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #B5D9DC;
 }
 
 .light ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #1A8084;
 }
 
 .scrollbar-thin::-webkit-scrollbar {
@@ -421,5 +361,5 @@ html.light {
 /* Đảm bảo độ tương phản cao cho chữ phụ trong chế độ sáng */
 .light .text-muted-foreground,
 .light .text-slate-400 {
-  color: #64748b;
+  color: #78766E;
 }

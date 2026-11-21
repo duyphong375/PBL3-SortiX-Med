@@ -13,7 +13,6 @@ import {
   Clock,
   CheckCircle2,
   Download,
-  Filter,
 } from "lucide-react";
 import { exportAlertsToCSV } from "@/lib/exportCsv";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -37,25 +36,25 @@ const SEVERITY_CONFIG: Record<
   critical: {
     icon: Zap,
     badgeVariant: "destructive",
-    borderClass: "border-rose-500/40 dark:border-rose-500/30",
-    bgClass: "bg-rose-500/[0.04] dark:bg-rose-950/[0.15]",
-    textClass: "text-rose-600 dark:text-rose-400",
+    borderClass: "border-[#E5E3DC] border-l-4 border-l-rose-500 dark:border-white/[0.08] dark:border-l-rose-500",
+    bgClass: "bg-white dark:bg-[#161822]",
+    textClass: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/15 border-rose-200/80 dark:border-rose-500/25",
     label: "Nghiêm trọng",
   },
   warning: {
     icon: AlertTriangle,
     badgeVariant: "warning",
-    borderClass: "border-amber-500/40 dark:border-amber-500/30",
-    bgClass: "bg-amber-500/[0.04] dark:bg-amber-950/[0.15]",
-    textClass: "text-amber-600 dark:text-amber-400",
+    borderClass: "border-[#E5E3DC] border-l-4 border-l-amber-500 dark:border-white/[0.08] dark:border-l-amber-500",
+    bgClass: "bg-white dark:bg-[#161822]",
+    textClass: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/15 border-amber-200/80 dark:border-amber-500/25",
     label: "Cảnh báo",
   },
   info: {
     icon: Info,
     badgeVariant: "default",
-    borderClass: "border-cyan-500/30 dark:border-cyan-500/20",
-    bgClass: "bg-cyan-500/[0.03] dark:bg-cyan-950/[0.10]",
-    textClass: "text-cyan-600 dark:text-cyan-400",
+    borderClass: "border-[#E5E3DC] border-l-4 border-l-[#1A8084] dark:border-white/[0.08] dark:border-l-[#519294]",
+    bgClass: "bg-white dark:bg-[#161822]",
+    textClass: "text-[#127F84] dark:text-[#8CC0BE] bg-[#D8EAEC] dark:bg-[#1A8084]/25 border-[#B5D9DC]/75 dark:border-[#519294]/30",
     label: "Thông tin",
   },
 };
@@ -131,28 +130,28 @@ export default function AlertsPage() {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-            <span>Trung tâm Cảnh báo & Sự cố</span>
+          <h2 className="text-xl font-black tracking-tight text-[#191814] dark:text-white flex items-center gap-2">
+            <span>Cảnh báo & Sự cố</span>
             <Badge variant="outline" className="font-mono text-xs">
-              {alerts.length} Sự kiện
+              {alerts.length} sự kiện
             </Badge>
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Giám sát cảnh báo quá nhiệt, kẹt phôi, dừng khẩn cấp và lỗi kết nối vi điều khiển.
+          <p className="text-xs text-[#78766E] dark:text-slate-400 mt-0.5">
+            Theo dõi quá nhiệt, kẹt phôi, E-Stop và lỗi kết nối.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Bộ lọc phân loại */}
-          <div className="flex items-center rounded-xl border border-slate-200/80 bg-slate-100/80 p-0.5 dark:border-white/[0.08] dark:bg-[#111319]">
+          <div className="flex items-center rounded-xl border border-[#B5D9DC]/65 bg-[#D8EAEC] p-0.5 dark:border-white/[0.08] dark:bg-[#111319]">
             {(["all", "critical", "warning", "info"] as const).map((sev) => (
               <button
                 key={sev}
                 onClick={() => setFilter(sev)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
                   filter === sev
-                    ? "bg-white text-slate-900 shadow-sm border border-slate-200/80 dark:border-white/20 dark:bg-[#1E212D] dark:text-white"
-                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                    ? "bg-white text-[#127F84] shadow-2xs border border-[#B5D9DC]/60 dark:border-white/20 dark:bg-[#1A8084]/30 dark:text-[#8CC0BE]"
+                    : "text-slate-600 hover:text-[#127F84] dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 {sev === "all"
@@ -194,18 +193,18 @@ export default function AlertsPage() {
       {!canDelete && (
         <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-800 dark:border-amber-500/20 dark:bg-amber-950/30 dark:text-amber-400">
           <ShieldAlert className="h-4 w-4 shrink-0" />
-          <span>Bạn chỉ có quyền xem cảnh báo — thao tác xóa sự kiện yêu cầu quyền quản trị viên.</span>
+          <span>Chỉ có quyền xem — xóa cảnh báo yêu cầu quyền quản trị viên.</span>
         </div>
       )}
 
       {/* Danh sách Alert Cards */}
       <div className="space-y-3">
         {filteredAlerts.length === 0 ? (
-          <Card className="flex flex-col items-center justify-center border-slate-200/80 py-16 dark:border-white/[0.08] dark:bg-[#131722]/90">
-            <CheckCircle2 className="mb-3 h-12 w-12 text-emerald-500" />
-            <p className="font-bold text-slate-800 dark:text-white text-base">Hệ thống đang hoạt động an toàn</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Không ghi nhận bất kỳ sự cố hay lỗi cảnh báo nào trong hệ thống.
+          <Card className="flex flex-col items-center justify-center border-[#E5E3DC] py-16 dark:border-white/[0.08] dark:bg-[#131722]/90">
+            <CheckCircle2 className="mb-3 h-12 w-12 text-[#127F84]" />
+            <p className="font-bold text-[#191814] dark:text-white text-base">Hệ thống hoạt động an toàn</p>
+            <p className="text-xs text-[#78766E] dark:text-slate-400 mt-1">
+              Chưa ghi nhận sự cố hay cảnh báo nào.
             </p>
           </Card>
         ) : (
@@ -218,17 +217,16 @@ export default function AlertsPage() {
                 className={`flex items-start gap-4 border p-4.5 transition-all shadow-sm ${cfg.borderClass} ${cfg.bgClass}`}
               >
                 <div
-                  className={`mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl shrink-0 border border-white/10 ${cfg.textClass}`}
-                  style={{ background: "rgba(255,255,255,0.03)" }}
+                  className={`mt-0.5 flex h-9 w-9 items-center justify-center rounded-xl shrink-0 border ${cfg.textClass}`}
                 >
-                  <IconComp className="h-5 w-5" />
+                  <IconComp className="h-4.5 w-4.5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5">
                     <Badge variant={cfg.badgeVariant} className="text-[10px] uppercase font-bold tracking-wider">
                       {cfg.label}
                     </Badge>
-                    <span className="font-mono text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-white/5 border border-white/10 px-2 py-0.5 rounded-full">
+                    <span className="font-mono text-[11px] font-semibold text-[#78766E] dark:text-slate-400 bg-[#F3F1EA] dark:bg-white/5 border border-[#E5E3DC] dark:border-white/10 px-2 py-0.5 rounded-full">
                       {alert.event_type.replace(/_/g, " ")}
                     </span>
                   </div>
@@ -237,7 +235,7 @@ export default function AlertsPage() {
                   </p>
                   <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                     <span className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-cyan-500" />
+                      <Clock className="h-3.5 w-3.5 text-[#519294]" />
                       {new Date(alert.timestamp).toLocaleString("vi-VN")}
                     </span>
                     <span>

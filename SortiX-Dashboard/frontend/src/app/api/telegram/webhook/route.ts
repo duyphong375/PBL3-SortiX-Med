@@ -1,7 +1,19 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { TelegramBotService, TelegramUpdate } from "@/lib/telegramBotService";
+import { getAdminUser } from "@/app/api/auth/session";
 
 export const dynamic = "force-dynamic";
+
+function verifyTelegramWebhookSecret(req: NextRequest): boolean {
+  const configuredSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+  if (!configuredSecret) return true;
+  const provided = req.headers.get("x-telegram-bot-api-secret-token")?.trim() || "";
+  if (!provided) return false;
+  const expectedBuf = Buffer.from(configuredSecret);
+  const actualBuf = Buffer.from(provided);
+  return expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+}
 
 /**
  * =============================================================================
@@ -14,6 +26,10 @@ export const dynamic = "force-dynamic";
  */
 
 export async function POST(req: NextRequest) {
+  if (!verifyTelegramWebhookSecret(req)) {
+    return NextResponse.json({ ok: false, error: "Unauthorized webhook signature" }, { status: 401 });
+  }
+
   try {
     const update: TelegramUpdate = await req.json();
 
@@ -139,24 +155,33 @@ export async function GET(req: NextRequest) {
   const webhookUrl = searchParams.get("url");
 
   // Hỗ trợ đăng ký Webhook với Telegram qua query param: ?action=setWebhook&url=https://...
-  if (action === "setWebhook" && webhookUrl && hasToken) {
-    try {
-      const res = await fetch(
-        `https://api.telegram.org/bot${encodeURIComponent(token)}/setWebhook?url=${encodeURIComponent(
-          webhookUrl
-        )}`
-      );
-      const data = await res.json();
-      return NextResponse.json({
-        success: data.ok,
-        description: data.description,
-        registeredUrl: webhookUrl,
-      });
-    } catch (e) {
+  if (action === "setWebhook") {
+    const adminUser = getAdminUser(req);
+    if (!adminUser) {
       return NextResponse.json(
-        { success: false, error: e instanceof Error ? e.message : "Network error" },
-        { status: 500 }
+        { success: false, error: "403 Forbidden: Yêu cầu quyền Admin để cấu hình Telegram Webhook" },
+        { status: 403 }
       );
+    }
+    if (webhookUrl && hasToken) {
+      try {
+        const res = await fetch(
+          `https://api.telegram.org/bot${encodeURIComponent(token)}/setWebhook?url=${encodeURIComponent(
+            webhookUrl
+          )}`
+        );
+        const data = await res.json();
+        return NextResponse.json({
+          success: data.ok,
+          description: data.description,
+          registeredUrl: webhookUrl,
+        });
+      } catch (e) {
+        return NextResponse.json(
+          { success: false, error: e instanceof Error ? e.message : "Network error" },
+          { status: 500 }
+        );
+      }
     }
   }
 

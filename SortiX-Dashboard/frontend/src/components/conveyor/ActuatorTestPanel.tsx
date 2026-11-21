@@ -2,9 +2,7 @@
 
 import React, { useState } from "react";
 import {
-  Volume2,
   Cpu,
-  Radio,
   FlaskConical,
   Power,
   ChevronDown,
@@ -66,7 +64,7 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
       {/* Header bar */}
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-200/80 dark:border-white/[0.06] shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 shrink-0">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D8EAEC] border border-[#B5D9DC]/75 text-[#127F84] dark:bg-[#1A8084]/25 dark:border-[#519294]/30 dark:text-[#8CC0BE] shrink-0">
             <Cpu className="h-3.5 w-3.5" />
           </div>
           <div className="min-w-0">
@@ -84,7 +82,7 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
         {/* Badges */}
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-white/[0.05] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hidden xl:inline-block">
-            10 × 60 cm
+            10 × 65 cm
           </span>
 
           {isSimulation ? (
@@ -204,7 +202,7 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
           <div
             className={`rounded-xl border p-2 flex flex-col justify-between gap-1.5 transition-all ${
               arm2Active
-                ? "border-sky-500/60 bg-sky-500/15 dark:bg-sky-950/30 shadow-xs shadow-sky-500/10"
+                ? "border-[#1A8084] bg-[#8CC0BE]/20 dark:bg-[#1A8084]/25 shadow-2xs"
                 : "border-slate-200/90 dark:border-white/[0.06] bg-white/95 dark:bg-[#161a26]"
             }`}
           >
@@ -212,14 +210,14 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
             <div>
               <div className="flex items-center justify-between gap-1 mb-1">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="flex h-4.5 w-4.5 items-center justify-center rounded bg-sky-500/20 text-sky-700 dark:text-sky-400 font-mono text-[9px] font-black shrink-0 border border-sky-500/30">
+                  <span className="flex h-4.5 w-4.5 items-center justify-center rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/30 dark:text-[#8CC0BE] font-mono text-[9px] font-black shrink-0 border border-[#B5D9DC]">
                     K2
                   </span>
                   <span className="text-[11px] font-bold text-slate-900 dark:text-white truncate">
                     Servo 2 (Khay 2)
                   </span>
                 </div>
-                <span className="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/25 shrink-0">
+                <span className="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/30 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 shrink-0">
                   GPIO 7
                 </span>
               </div>
@@ -231,14 +229,14 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
                   <span
                     className={`h-2 w-2 rounded-full shrink-0 ${
                       arm2Active
-                        ? "bg-sky-500 shadow-[0_0_6px_#0ea5e9] animate-pulse"
+                        ? "bg-[#1A8084] dark:bg-[#519294] animate-pulse"
                         : "bg-slate-300 dark:bg-slate-600"
                     }`}
                   />
                   <span
                     className={
                       arm2Active
-                        ? "text-sky-700 dark:text-sky-400 font-bold"
+                        ? "text-[#127F84] dark:text-[#8CC0BE] font-bold"
                         : "text-slate-500 dark:text-slate-400"
                     }
                   >
@@ -249,13 +247,13 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
             </div>
 
             {/* BẬT / TẮT Segmented Control */}
-            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 mt-1">
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#D8EAEC]/75 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 mt-1">
               <button
                 type="button"
                 onClick={() => handleToggleServo2(false)}
                 className={`py-1 px-1.5 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                   !arm2Active
-                    ? "bg-white dark:bg-[#1a1e2d] text-slate-800 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1a1e2d] text-slate-800 dark:text-slate-200 shadow-2xs border border-slate-200 dark:border-white/10"
                     : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
                 }`}
               >
@@ -267,8 +265,8 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
                 onClick={() => handleToggleServo2(true)}
                 className={`py-1 px-1.5 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                   arm2Active
-                    ? "bg-sky-500 text-white font-black shadow-xs shadow-sky-500/40"
-                    : "text-slate-500 hover:text-sky-600 dark:hover:text-sky-400"
+                    ? "bg-[#1A8084] text-white font-black shadow-2xs"
+                    : "text-slate-500 hover:text-[#127F84] dark:hover:text-[#8CC0BE]"
                 }`}
               >
                 <Power className="h-2.5 w-2.5" />
@@ -281,7 +279,7 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
           <div
             className={`rounded-xl border p-2 flex flex-col justify-between gap-1.5 transition-all ${
               isLedOn
-                ? "border-emerald-500/60 bg-emerald-500/15 dark:bg-emerald-950/30 shadow-xs shadow-emerald-500/10"
+                ? "border-[#519294] bg-[#519294]/15 dark:bg-[#1A8084]/25 shadow-2xs"
                 : "border-slate-200/90 dark:border-white/[0.06] bg-white/95 dark:bg-[#161a26]"
             }`}
           >
@@ -289,14 +287,14 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
             <div>
               <div className="flex items-center justify-between gap-1 mb-1">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="flex h-4.5 w-4.5 items-center justify-center rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-mono text-[9px] font-black shrink-0 border border-emerald-500/30">
+                  <span className="flex h-4.5 w-4.5 items-center justify-center rounded bg-[#8CC0BE]/25 text-[#127F84] dark:bg-[#519294]/20 dark:text-[#8CC0BE] font-mono text-[9px] font-black shrink-0 border border-[#B5D9DC]">
                     LED
                   </span>
                   <span className="text-[10px] sm:text-[11px] font-bold text-slate-900 dark:text-white whitespace-nowrap">
                     LED Trạng Thái
                   </span>
                 </div>
-                <span className="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 shrink-0">
+                <span className="text-[9px] font-mono font-bold px-1 py-0.2 rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#519294]/20 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 shrink-0">
                   GPIO 10
                 </span>
               </div>
@@ -308,14 +306,14 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
                   <span
                     className={`h-2 w-2 rounded-full shrink-0 ${
                       isLedOn
-                        ? "bg-emerald-500 shadow-[0_0_6px_#10b981] animate-pulse"
+                        ? "bg-[#519294] animate-pulse"
                         : "bg-slate-300 dark:bg-slate-600"
                     }`}
                   />
                   <span
                     className={
                       isLedOn
-                        ? "text-emerald-600 dark:text-emerald-400 font-bold"
+                        ? "text-[#127F84] dark:text-[#8CC0BE] font-bold"
                         : "text-slate-500 dark:text-slate-400"
                     }
                   >
@@ -326,13 +324,13 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
             </div>
 
             {/* BẬT / TẮT Segmented Control */}
-            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 mt-1">
+            <div className="grid grid-cols-2 gap-1 p-0.5 rounded-lg bg-[#D8EAEC]/75 dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/10 mt-1">
               <button
                 type="button"
                 onClick={() => handleToggleLed(false)}
                 className={`py-1 px-1.5 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                   !isLedOn
-                    ? "bg-white dark:bg-[#1a1e2d] text-slate-800 dark:text-slate-200 shadow-xs border border-slate-200 dark:border-white/10"
+                    ? "bg-white dark:bg-[#1a1e2d] text-slate-800 dark:text-slate-200 shadow-2xs border border-slate-200 dark:border-white/10"
                     : "text-slate-400 hover:text-slate-700 dark:hover:text-slate-300"
                 }`}
               >
@@ -344,8 +342,8 @@ export const ActuatorTestPanel: React.FC<ActuatorTestPanelProps> = ({
                 onClick={() => handleToggleLed(true)}
                 className={`py-1 px-1.5 text-[10px] font-bold rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                   isLedOn
-                    ? "bg-emerald-600 text-white font-black shadow-xs shadow-emerald-500/40"
-                    : "text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400"
+                    ? "bg-[#519294] text-white font-black shadow-2xs"
+                    : "text-slate-500 hover:text-[#127F84] dark:hover:text-[#8CC0BE]"
                 }`}
               >
                 <Power className="h-2.5 w-2.5" />

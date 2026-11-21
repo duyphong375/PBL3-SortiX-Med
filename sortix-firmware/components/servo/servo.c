@@ -174,7 +174,7 @@ esp_err_t servo_init(void)
     }
     esp_timer_start_periodic(s_fsm_timer, 20000); // Chu kỳ định thời 20 ms
 
-    ESP_LOGI(TAG, "Servos initialized at rest position (duty=%lu)", pulse_to_duty(s_rest_us));
+    ESP_LOGI(TAG, "Servos initialized in safe de-energized rest state (duty=0, configured rest=%lu us)", (unsigned long)s_rest_us);
     return ESP_OK;
 }
 
@@ -200,6 +200,18 @@ esp_err_t servo_trigger(servo_id_t id)
     xSemaphoreGive(s_servo_mutex);
 
     return ret;
+}
+
+void servo_reset(servo_id_t id)
+{
+    if (id >= SERVO_COUNT || s_servo_mutex == NULL) return;
+    xSemaphoreTake(s_servo_mutex, portMAX_DELAY);
+    s_servos[id].state = SERVO_STATE_IDLE;
+    s_servos[id].closing_braking = false;
+    esp_err_t ret = servo_set_pulse_raw(id, 0); // Ngắt xung PWM
+    if (ret != ESP_OK) ESP_LOGE(TAG, "Failed to reset Servo %d: %s", id + 1, esp_err_to_name(ret));
+    xSemaphoreGive(s_servo_mutex);
+    ESP_LOGI(TAG, "Servo %d forced to REST position", id + 1);
 }
 
 void servo_reset_all(void)
@@ -259,6 +271,7 @@ servo_fsm_state_t servo_get_state(servo_id_t id)
 
 void servo_set_timing(uint32_t rest_us, uint32_t active_us, uint32_t hold_ms)
 {
+    if (s_servo_mutex == NULL) return;
     xSemaphoreTake(s_servo_mutex, portMAX_DELAY);
     s_rest_us = rest_us;
     s_active_us = active_us;

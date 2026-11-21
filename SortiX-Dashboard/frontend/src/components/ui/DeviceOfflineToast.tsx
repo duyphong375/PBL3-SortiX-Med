@@ -105,7 +105,7 @@ export const DeviceOfflineToast: React.FC<DeviceOfflineToastProps> = ({
               onClick={onAcknowledge}
               className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 px-3 text-xs font-bold transition-all shadow-sm active:scale-95 border border-white/10"
             >
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#8CC0BE]" />
               <span>Đã ghi nhận</span>
             </button>
 
@@ -113,7 +113,7 @@ export const DeviceOfflineToast: React.FC<DeviceOfflineToastProps> = ({
               <button
                 type="button"
                 onClick={onReconnect}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white py-2 px-3 text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95 border border-emerald-400/40"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1A8084] hover:bg-[#519294] text-white py-2 px-3 text-xs font-black uppercase tracking-wider transition-all shadow-md active:scale-95 border border-[#519294]/40"
                 title="Khôi phục lại luồng Heartbeat ảo mô phỏng"
               >
                 <RotateCcw className="h-3.5 w-3.5" />

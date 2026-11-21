@@ -41,10 +41,10 @@ export const CATALOG_BRANDS: Record<string, BrandInfo> = {
     id: "med_syringe",
     name: "Kim tiêm",
     code: "SYRINGE",
-    color: "#EAB308", // Vàng y tế #EAB308
-    badgeBg: "bg-amber-500/20",
-    borderColor: "border-amber-500/50",
-    textColor: "text-amber-500 dark:text-amber-400",
+    color: "#D9A43E", // Vàng hổ phách Clinova
+    badgeBg: "bg-[#FCF4E4] dark:bg-amber-500/15",
+    borderColor: "border-[#D9A43E]/40",
+    textColor: "text-[#A47218] dark:text-amber-400",
     packaging: "Vật sắc nhọn y tế dùng 1 lần",
     icon: "💉",
   },
@@ -52,10 +52,10 @@ export const CATALOG_BRANDS: Record<string, BrandInfo> = {
     id: "med_scissors",
     name: "Kéo",
     code: "SCISSORS",
-    color: "#0284C7", // Xanh dương y tế #0284C7
-    badgeBg: "bg-sky-500/20",
-    borderColor: "border-sky-500/50",
-    textColor: "text-sky-600 dark:text-sky-400",
+    color: "#287AA0", // Xanh dương y khoa Clinova
+    badgeBg: "bg-[#E7F2F8] dark:bg-[#287AA0]/20",
+    borderColor: "border-[#287AA0]/35",
+    textColor: "text-[#287AA0] dark:text-[#7BB8D6]",
     packaging: "Dụng cụ phẫu thuật tái sử dụng",
     icon: "✂️",
   },
@@ -63,10 +63,10 @@ export const CATALOG_BRANDS: Record<string, BrandInfo> = {
     id: "med_cotton",
     name: "Bông",
     code: "COTTON",
-    color: "#10B981", // Xanh ngọc Emerald #10B981
-    badgeBg: "bg-emerald-500/20",
-    borderColor: "border-emerald-500/50",
-    textColor: "text-emerald-600 dark:text-emerald-400",
+    color: "#1A8084", // Xanh ngọc Clinova Medical Teal
+    badgeBg: "bg-[#D8EAEC] dark:bg-[#1A8084]/20",
+    borderColor: "border-[#B5D9DC] dark:border-[#519294]/40",
+    textColor: "text-[#127F84] dark:text-[#8CC0BE]",
     packaging: "Bông gòn / Gạc y tế",
     icon: "🩹",
   },
@@ -118,6 +118,8 @@ export interface TelemetryData {
   encoder_count: number; // GPIO1 (Phase A) & GPIO4 (Phase B) - Xung Encoder JGB37-520
   active_config_version: number;
   last_heartbeat: string;
+  ip_address?: string;
+  mac_address?: string;
   // Cờ tương thích ngược (deprecated - không dùng cho logic vật lý)
   s2_sorter1?: boolean | null; // null when no destination sensor is installed
   s3_sorter2?: boolean | null; // null when no destination sensor is installed

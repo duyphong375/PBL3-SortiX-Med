@@ -4,19 +4,7 @@ import { getAuthenticatedUser } from "../session";
 
 export async function POST(request: Request) {
   try {
-    let user = getAuthenticatedUser(request);
-    if (!user) {
-      try {
-        const body = await request.clone().json();
-        if (body?.userId) {
-          user = NextUsersStore.findById(body.userId) || null;
-        } else if (body?.username) {
-          user = NextUsersStore.findByUsername(body.username) || null;
-        }
-      } catch {
-        // body not json
-      }
-    }
+    const user = getAuthenticatedUser(request);
 
     if (user) {
       NextUsersStore.setOnline(user.id, false);

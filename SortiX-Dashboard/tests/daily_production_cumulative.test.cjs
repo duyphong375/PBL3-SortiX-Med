@@ -88,3 +88,63 @@ test("6. LiveChart.tsx supports totalSorted prop and analytics/page.tsx passes i
   assert.ok(analyticsContent.includes("calculateDailyTotalProduction(records, binCounts)"), "analytics/page.tsx must calculate daily total production");
   assert.ok(analyticsContent.includes("totalSorted={totalSorted}"), "analytics/page.tsx must pass totalSorted to LiveChart");
 });
+
+test("7. calculateDailyTotalProduction excludes previous-day records and non-bin errors, and deduplicates saved records", () => {
+  const ts = require("typescript");
+  const historySource = readFileSync(join(__dirname, "../frontend/src/lib/history.ts"), "utf8");
+  const { outputText } = ts.transpileModule(historySource, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  });
+  const storage = new Map();
+  const localStorage = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: (key) => storage.delete(key),
+  };
+  const mod = {};
+  new Function("exports", "window", "localStorage", outputText)(mod, {}, localStorage);
+
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
+  const today = now.toISOString();
+
+  const makeRec = (id, status, actualBin, timestamp) => ({
+    id,
+    product_id: `prod_${id}`,
+    brand_id: "med_syringe",
+    brand_name: "Kim tiêm",
+    confidence: 0.95,
+    target_bin: 1,
+    actual_bin: actualBin,
+    status,
+    timestamp,
+  });
+
+  // Yesterday's 29 records must NOT inflate today's count when bins are empty
+  const yesterdayRecords = Array.from({ length: 29 }, (_, i) =>
+    makeRec(`y_${i}`, "success", 1, yesterday)
+  );
+  assert.strictEqual(
+    mod.calculateDailyTotalProduction(yesterdayRecords, { bin1: 0, bin2: 0, bin3: 0 }),
+    0
+  );
+
+  // Today: 2 valid sorted + 1 jammed + 1 unverified (actual_bin=0) -> only 2 countable
+  const mixedToday = [
+    makeRec("t_1", "success", 1, today),
+    makeRec("t_2", "diverted_default", 3, today),
+    makeRec("t_err", "jammed", 1, today),
+    makeRec("t_unv", "unverified", 0, today),
+    ...yesterdayRecords,
+  ];
+  assert.strictEqual(
+    mod.calculateDailyTotalProduction(mixedToday, { bin1: 0, bin2: 0, bin3: 0 }),
+    2
+  );
+
+  // Deduplication in saveClassificationRecordsLocal
+  const batch = [makeRec("dup_1", "success", 1, today), makeRec("dup_2", "success", 2, today)];
+  mod.saveClassificationRecordsLocal(batch, false);
+  const afterSecondSave = mod.saveClassificationRecordsLocal(batch, false);
+  assert.strictEqual(afterSecondSave.length, 2);
+});

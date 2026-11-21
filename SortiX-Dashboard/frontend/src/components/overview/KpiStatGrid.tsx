@@ -41,71 +41,93 @@ export function StatCard({
   title: string;
   value: string | number;
   subtitle: string;
-  trend?: { value: string; positive?: boolean; neutral?: boolean };
+  trend?: { value: string; positive?: boolean; warning?: boolean; neutral?: boolean };
   color: string;
   tag?: string;
 }) {
   const iconThemes: Record<string, { bg: string; text: string; border: string }> = {
     cyan: {
-      bg: "bg-cyan-500/10 dark:bg-cyan-500/15",
-      text: "text-cyan-700 dark:text-cyan-400",
-      border: "border-cyan-500/25",
+      bg: "bg-[#D6ECEA] dark:bg-[#1A8084]/25",
+      text: "text-[#127F84] dark:text-[#8CC0BE]",
+      border: "border-[#B5D9DC]/70 dark:border-[#519294]/30",
     },
     emerald: {
-      bg: "bg-emerald-500/10 dark:bg-emerald-500/15",
-      text: "text-emerald-700 dark:text-emerald-400",
-      border: "border-emerald-500/25",
+      bg: "bg-[#E6F3EC] dark:bg-[#2D7A5E]/20",
+      text: "text-[#2D7A5E] dark:text-[#7AC5A2]",
+      border: "border-[#759D85]/35 dark:border-[#759D85]/30",
+    },
+    blue: {
+      bg: "bg-[#E7F2F8] dark:bg-[#287AA0]/20",
+      text: "text-[#287AA0] dark:text-[#7BB8D6]",
+      border: "border-[#287AA0]/25 dark:border-[#287AA0]/30",
     },
     amber: {
-      bg: "bg-amber-500/10 dark:bg-amber-500/15",
-      text: "text-amber-700 dark:text-amber-400",
-      border: "border-amber-500/25",
+      bg: "bg-[#FCF1ED] dark:bg-[#D9A43E]/15",
+      text: "text-[#B87528] dark:text-[#E5B869]",
+      border: "border-[#D9A43E]/30",
     },
     rose: {
-      bg: "bg-rose-500/10 dark:bg-rose-500/15",
-      text: "text-rose-700 dark:text-rose-400",
-      border: "border-rose-500/25",
+      bg: "bg-[#FDECEC] dark:bg-rose-500/15",
+      text: "text-[#CC2632] dark:text-rose-400",
+      border: "border-[#CC2632]/25",
     },
     slate: {
-      bg: "bg-slate-500/10 dark:bg-slate-500/15",
-      text: "text-slate-700 dark:text-slate-300",
-      border: "border-slate-500/20",
+      bg: "bg-[#F3F1EA] dark:bg-slate-500/15",
+      text: "text-[#4A4943] dark:text-slate-300",
+      border: "border-[#E5E3DC] dark:border-slate-500/20",
     },
     teal: {
-      bg: "bg-teal-500/10 dark:bg-teal-500/15",
-      text: "text-teal-700 dark:text-teal-400",
-      border: "border-teal-500/25",
+      bg: "bg-[#E7F2F8] dark:bg-[#287AA0]/20",
+      text: "text-[#287AA0] dark:text-[#8CC0BE]",
+      border: "border-[#287AA0]/25 dark:border-[#519294]/30",
     },
   };
 
   const theme = iconThemes[color] || iconThemes.slate;
 
   return (
-    <Card className="group relative overflow-hidden transition-all duration-200 border-slate-200/90 dark:border-white/[0.08] dark:bg-[#121622] rounded-xl shadow-xs">
+    <Card className="group relative overflow-hidden transition-all duration-200 border-[#E5E3DC] dark:border-white/[0.08] dark:bg-[#161822] rounded-xl shadow-[0_1px_2px_rgba(25,24,20,0.03)]">
       <div className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors ${theme.bg} ${theme.text} ${theme.border}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors ${theme.bg} ${theme.text} ${theme.border}`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4" />
             </div>
-            {tag && (
-              <span className="font-mono text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider">
-                {tag}
-              </span>
-            )}
+            <p className="text-xs font-semibold text-[#4A4943] dark:text-slate-300 truncate">
+              {title}
+            </p>
           </div>
+          {tag && (
+            <span className="font-mono text-[10px] font-medium text-[#78766E]/80 dark:text-slate-500 shrink-0">
+              {tag}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 flex items-baseline justify-between gap-2">
+          <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-[#191814] dark:text-white">
+            {value}
+          </p>
           {trend && (
             <Badge
-              variant={trend.neutral ? "secondary" : trend.positive ? "success" : "destructive"}
-              className={`text-[11px] font-mono font-bold tracking-tight py-0.5 px-2 ${
+              variant={
                 trend.neutral
-                  ? "bg-slate-100 text-slate-700 dark:bg-white/[0.08] dark:text-slate-300 border border-slate-200/80 dark:border-white/10"
+                  ? "secondary"
+                  : trend.warning
+                  ? "warning"
+                  : trend.positive
+                  ? "success"
+                  : "destructive"
+              }
+              className={`text-[10px] font-mono font-semibold tracking-tight py-0.5 px-2 shrink-0 ${
+                trend.neutral
+                  ? "bg-[#F3F1EA] text-[#4A4943] dark:bg-white/[0.08] dark:text-slate-300 border border-[#E5E3DC] dark:border-white/10"
                   : ""
               }`}
             >
-              {!trend.neutral && (
+              {!trend.neutral && !trend.warning && (
                 trend.positive ? (
                   <TrendingUp className="h-3 w-3 mr-1" />
                 ) : (
@@ -116,17 +138,10 @@ export function StatCard({
             </Badge>
           )}
         </div>
-        <div className="mt-3.5">
-          <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-            {value}
-          </p>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            {title}
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed truncate" title={subtitle}>
-            {subtitle}
-          </p>
-        </div>
+
+        <p className="mt-1.5 text-[11px] text-[#78766E] dark:text-slate-400 truncate" title={subtitle}>
+          {subtitle}
+        </p>
       </div>
     </Card>
   );
@@ -154,7 +169,6 @@ export function KpiStatGrid({
   isEspConnected,
   isSimulation,
   isRunning,
-  conveyorSpeed,
   visualItemsCount,
   avgConfidence,
   isDeviceOffline = false,
@@ -183,7 +197,7 @@ export function KpiStatGrid({
               tag="[PROD-01]"
               title="Sản lượng ca"
               value={`${animatedTotal.toLocaleString()} SP`}
-              subtitle="Tổng tích lũy ca làm việc hôm nay"
+              subtitle={`Trong khay: ${totalInBins} SP${clearedCount > 0 ? ` • Đã dọn: ${clearedCount} SP` : ""}`}
               trend={trendBadge}
               color="cyan"
             />
@@ -206,7 +220,7 @@ export function KpiStatGrid({
             : !isRunning
             ? "Tạm dừng"
             : visualItemsCount > 0 || telemetry.conveyor_running
-            ? `${conveyorSpeed}% PWM`
+            ? "Đang chạy"
             : "Chờ phôi"
         }
         subtitle={`Đang chờ: ${visualItemsCount} phôi • Encoder: ${!isEspConnected && !isSimulation ? 0 : telemetry.encoder_count}`}
@@ -222,6 +236,7 @@ export function KpiStatGrid({
               ? "Băng tải sẵn sàng"
               : "Chế độ chờ",
           positive: !isEspConnected && !isSimulation ? false : isRunning && !telemetry.estop_pressed,
+          warning: (isEspConnected || isSimulation) && !telemetry.estop_pressed && !isRunning,
         }}
         color={
           !isEspConnected && !isSimulation
@@ -230,7 +245,7 @@ export function KpiStatGrid({
             ? "rose"
             : !isRunning
             ? "amber"
-            : "emerald"
+            : "blue"
         }
       />
 
@@ -250,12 +265,12 @@ export function KpiStatGrid({
         }
         subtitle={`Uptime: ${
           !isDeviceOffline && (isEspConnected || isSimulation) ? formatUptime(telemetry.uptime) : "00:00:00"
-        } • ${!isDeviceOffline && (isEspConnected || isSimulation) ? `${telemetry.cpu_temp}°C` : "--.-°C"}`}
+        }`}
         trend={{
           value: isDeviceOffline
             ? "Ngắt kết nối"
             : isSimulation
-            ? "Chế độ mô phỏng"
+            ? "Mô phỏng"
             : isEspConnected
             ? `${telemetry.wifi_band || "Wi-Fi 6"}`
             : "Mất tín hiệu",
@@ -272,15 +287,15 @@ export function KpiStatGrid({
         value={avgConfidence}
         subtitle={
           sampleCount > 0 && avgConfidence !== "--" && avgConfidence !== "--%"
-            ? `Tính trên ${sampleCount} mẫu phân loại`
+            ? "Độ chính xác nhận diện"
             : "Chờ dữ liệu phân loại"
         }
         trend={
           avgConfidence !== "--" && avgConfidence !== "--%" && sampleCount > 0
-            ? { value: `${sampleCount} mẫu đã quét`, positive: true }
-            : { value: "Chưa có dữ liệu", neutral: true }
+            ? { value: `${sampleCount} mẫu`, positive: true }
+            : { value: "Chưa có", neutral: true }
         }
-        color={avgConfidence === "--" || avgConfidence === "--%" ? "slate" : "teal"}
+        color={avgConfidence === "--" || avgConfidence === "--%" ? "slate" : "amber"}
       />
     </div>
   );

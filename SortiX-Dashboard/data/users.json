@@ -8,10 +8,10 @@
     "must_change_password": false,
     "role": "admin",
     "status": "active",
-    "is_online": true,
-    "last_login_at": "2026-11-20T07:54:31.351Z",
+    "is_online": false,
+    "last_login_at": "2026-11-20T15:24:15.453Z",
     "created_at": "2026-01-10T08:00:00.000Z",
-    "updated_at": "2026-11-20T07:54:31.351Z",
+    "updated_at": "2026-11-20T15:24:15.453Z",
     "reset_otp": null,
     "reset_otp_expires_at": null
   },

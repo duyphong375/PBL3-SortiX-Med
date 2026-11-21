@@ -13,7 +13,6 @@ export interface ConveyorStationsProps {
 }
 
 export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
-  isBeltMoving,
   telemetry,
   isJammed,
   arm1Active,
@@ -26,7 +25,7 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
         {/* Khung cổng vòm nhôm định hình 2020 anot hóa */}
         <div className="relative flex items-center gap-1.5 rounded-t-md border-x border-t border-slate-600 bg-slate-900 px-2 py-0.5 shadow-sm">
           <div className="flex items-center gap-1">
-            <Camera className="h-3 w-3 text-cyan-400 shrink-0" />
+            <Camera className="h-3 w-3 text-[#8CC0BE] shrink-0" />
             <span className="text-[8px] font-mono font-bold tracking-wider text-slate-200 whitespace-nowrap">
               CAM-01
             </span>
@@ -35,7 +34,7 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
           <span
             className={`h-1.5 w-1.5 rounded-full transition-colors duration-200 shrink-0 ${
               telemetry.s1_entry
-                ? "bg-emerald-400 shadow-xs"
+                ? "bg-[#519294]"
                 : "bg-slate-600"
             }`}
             title={telemetry.s1_entry ? "Đang nhận diện phôi" : "Sẵn sàng"}
@@ -43,11 +42,11 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
         </div>
 
         {/* Vùng chiếu sáng quang học đồng đều (Medical LED Ring Illumination) */}
-        <div className="relative w-14 flex-1 overflow-hidden border-x border-dashed border-cyan-500/20 bg-gradient-to-b from-cyan-500/10 via-cyan-500/5 to-transparent">
+        <div className="relative w-14 flex-1 overflow-hidden border-x border-dashed border-[#519294]/30 bg-gradient-to-b from-[#519294]/15 via-[#8CC0BE]/5 to-transparent">
           {/* Vạch căn chỉnh tiêu cự camera */}
-          <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 border-b border-cyan-400/30" />
+          <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 border-b border-[#B5D9DC]/40" />
           {telemetry.s1_entry && (
-            <div className="absolute inset-x-1 top-2 bottom-2 rounded bg-cyan-400/10 border border-cyan-400/40 transition-opacity" />
+            <div className="absolute inset-x-1 top-2 bottom-2 rounded bg-[#519294]/15 border border-[#B5D9DC]/50 transition-opacity" />
           )}
         </div>
 
@@ -178,41 +177,41 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
           {/* Cụm dây cấp nguồn 3 pha: Tín hiệu Xanh (GPIO7), Nguồn Đỏ (5V XL4015), Mass Nâu (GND) */}
           <div className="flex w-full justify-between px-1 mb-0.5">
             <div
-              className="h-1.5 w-1.5 rounded-full bg-blue-500 border border-blue-600 shadow-xs"
+              className="h-1.5 w-1.5 rounded-full bg-[#519294] border border-[#1A8084] shadow-2xs"
               title="Tín hiệu PWM (Xanh - GPIO7)"
             />
             <div
-              className="h-1.5 w-1.5 rounded-full bg-rose-500 border border-rose-600 shadow-xs"
+              className="h-1.5 w-1.5 rounded-full bg-rose-500 border border-rose-600 shadow-2xs"
               title="Nguồn +5V Buck XL4015 (Đỏ)"
             />
             <div
-              className="h-1.5 w-1.5 rounded-full bg-slate-600 border border-slate-700 shadow-xs"
+              className="h-1.5 w-1.5 rounded-full bg-slate-600 border border-slate-700 shadow-2xs"
               title="GND Chung (Nâu)"
             />
           </div>
 
           {/* Nhãn hiệu Servo & Đèn LED trạng thái kích hoạt */}
           <div className="flex items-center justify-between w-full px-0.5">
-            <span className="text-[7px] font-mono font-black text-cyan-300 leading-none">
+            <span className="text-[7px] font-mono font-black text-[#8CC0BE] leading-none">
               SRV-02
             </span>
             <span
               className={`h-1.5 w-1.5 rounded-full transition-all duration-150 ${
                 arm2Active
-                  ? "bg-blue-400 shadow-[0_0_8px_#3b82f6] scale-125"
+                  ? "bg-[#519294] scale-125"
                   : "bg-slate-600"
               }`}
             />
           </div>
           <div className="flex items-center justify-between w-full px-0.5 text-[6px] font-mono text-slate-400 uppercase tracking-tighter">
             <span>GPIO7</span>
-            <span className={arm2Active ? "text-blue-300 font-bold" : ""}>
+            <span className={arm2Active ? "text-[#8CC0BE] font-bold" : ""}>
               {arm2Active ? "SWEEP 360°" : "REST 0°"}
             </span>
           </div>
 
           {/* Trục servo nhông đồng kim loại */}
-          <div className="w-4 h-1 bg-blue-600/90 rounded-b-xs border-t border-slate-600 mt-1" />
+          <div className="w-4 h-1 bg-[#519294] rounded-b-xs border-t border-slate-600 mt-1" />
         </div>
 
         {/* CÁNH TAY GẠT SERVO XOAY GÓC (Servo Metal Horn & Deflector Flap) */}
@@ -225,24 +224,19 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
           }}
         >
           {/* Cần gạt hợp kim nhôm gắn trên trục servo */}
-          <div className="flex items-center justify-center h-8 w-2 bg-gradient-to-b from-blue-400 via-blue-500 to-blue-600 rounded-sm shadow-md border border-cyan-300/80">
+          <div className="flex items-center justify-center h-8 w-2 bg-gradient-to-b from-[#8CC0BE] via-[#519294] to-[#1A8084] rounded-sm shadow-sm border border-[#B5D9DC]/80">
             <div className="w-0.5 h-6 bg-white/70 rounded-full" />
           </div>
 
           {/* Bản gạt phôi bọc đệm giảm chấn cao su */}
           <div
-            className="relative flex flex-col items-center justify-center w-12 h-4 rounded-md border border-cyan-300/80 bg-gradient-to-b from-cyan-500 via-blue-500 to-blue-600 shadow-lg px-1 transition-all"
-            style={{
-              boxShadow: arm2Active
-                ? "0 0 16px rgba(59, 130, 246, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.6)"
-                : "0 2px 4px rgba(0, 0, 0, 0.4)",
-            }}
+            className="relative flex flex-col items-center justify-center w-12 h-4 rounded-md border border-[#B5D9DC] bg-gradient-to-b from-[#519294] to-[#1A8084] shadow-md px-1 transition-all"
           >
             <div className="flex items-center justify-between w-full px-1">
-              <span className="text-[7px] font-mono font-black text-cyan-950 tracking-tighter leading-none">
+              <span className="text-[7px] font-mono font-black text-[#D8EAEC] tracking-tighter leading-none">
                 GẠT 2
               </span>
-              <span className="text-[6px] font-mono font-bold text-cyan-900 leading-none">
+              <span className="text-[6px] font-mono font-bold text-[#8CC0BE] leading-none">
                 360°
               </span>
             </div>
@@ -254,11 +248,11 @@ export const ConveyorStations: React.FC<ConveyorStationsProps> = ({
           <div
             className={`h-3.5 w-3.5 rounded-full border-2 transition-all shrink-0 ${
               arm2Active
-                ? "border-blue-300 bg-blue-400 shadow-[0_0_12px_#3b82f6]"
+                ? "border-[#B5D9DC] bg-[#519294]"
                 : "border-slate-400 bg-slate-800"
             }`}
           />
-          <span className="rounded bg-slate-950/90 px-1 font-mono text-[8px] font-bold text-blue-400 border border-blue-500/30 whitespace-nowrap">
+          <span className="rounded bg-slate-950/90 px-1 font-mono text-[8px] font-bold text-[#8CC0BE] border border-[#519294]/40 whitespace-nowrap">
             TRẠM 2: 400mm
           </span>
         </div>

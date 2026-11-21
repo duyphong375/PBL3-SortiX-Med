@@ -165,15 +165,15 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
             <span className="text-[10px] text-rose-500 font-semibold">{defectPct}% phế phẩm</span>
           </div>
 
-          <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-3.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
+          <div className="rounded-2xl border border-[#B5D9DC]/75 bg-[#D8EAEC]/75 dark:border-[#519294]/30 dark:bg-[#1A8084]/20 p-3.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#127F84] dark:text-[#8CC0BE] flex items-center gap-1">
               <ScanLine className="h-3 w-3" />
               Độ tin cậy Thị giác máy
             </span>
-            <p className="font-mono text-2xl font-black text-cyan-600 dark:text-cyan-400 mt-1">
+            <p className="font-mono text-2xl font-black text-[#127F84] dark:text-[#8CC0BE] mt-1">
               {summary.accuracy_rate}
             </p>
-            <span className="text-[10px] text-cyan-500 font-semibold">Mô hình YOLOv8</span>
+            <span className="text-[10px] text-[#519294] font-semibold">Mô hình YOLOv8</span>
           </div>
         </div>
 
@@ -235,7 +235,7 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
           {/* Bảng phân tích chỉ số vận hành & an toàn */}
           <div className="rounded-2xl border border-slate-100 dark:border-white/5 bg-slate-50/70 dark:bg-white/[0.02] p-4 flex flex-col justify-between">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-cyan-500" />
+              <Clock className="h-4 w-4 text-[#127F84] dark:text-[#8CC0BE]" />
               Chỉ Số An Toàn & Vận Hành
             </span>
 
@@ -290,9 +290,9 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
               type="button"
               onClick={handleExportPDF}
               disabled={!isAdmin}
-              className={`inline-flex items-center gap-2 rounded-xl py-2.5 px-4 text-xs font-bold transition-all shadow-sm active:scale-95 border ${
+              className={`inline-flex items-center gap-2 rounded-xl py-2.5 px-4 text-xs font-bold transition-all shadow-2xs active:scale-95 border ${
                 isAdmin
-                  ? "bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white border-cyan-400/40"
+                  ? "bg-[#1A8084] hover:bg-[#14686B] text-white border-[#1A8084]"
                   : "bg-slate-100 dark:bg-white/5 text-slate-400 border-transparent cursor-not-allowed opacity-50"
               }`}
               title={isAdmin ? "In hoặc lưu báo cáo PDF chuẩn doanh nghiệp" : "Chỉ Quản trị viên mới được xuất file"}
@@ -305,9 +305,9 @@ export const ShiftSummaryModal: React.FC<ShiftSummaryModalProps> = ({
               type="button"
               onClick={handleExportExcel}
               disabled={!isAdmin}
-              className={`inline-flex items-center gap-2 rounded-xl py-2.5 px-4 text-xs font-bold transition-all shadow-sm active:scale-95 border ${
+              className={`inline-flex items-center gap-2 rounded-xl py-2.5 px-4 text-xs font-bold transition-all shadow-2xs active:scale-95 border ${
                 isAdmin
-                  ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border-emerald-400/40"
+                  ? "bg-[#519294] hover:bg-[#1A8084] text-white border-[#519294]"
                   : "bg-slate-100 dark:bg-white/5 text-slate-400 border-transparent cursor-not-allowed opacity-50"
               }`}
               title={isAdmin ? "Xuất dữ liệu thống kê ra file CSV" : "Chỉ Quản trị viên mới được xuất file"}

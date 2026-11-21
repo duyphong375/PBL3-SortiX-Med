@@ -25,14 +25,14 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({
       {/* Tổng tài khoản */}
       <div
         onClick={() => onSelectStream("all")}
-        className={`cursor-pointer rounded-xl border p-3 transition-all hover:border-cyan-500/40 ${
+        className={`cursor-pointer rounded-xl border p-3 transition-all hover:border-[#B5D9DC] ${
           activeStream === "all"
-            ? "border-cyan-500/40 bg-cyan-500/5 dark:bg-cyan-500/10"
+            ? "border-[#B5D9DC] bg-[#D8EAEC]/75 dark:border-[#519294]/40 dark:bg-[#1A8084]/20"
             : "border-slate-200/80 bg-white dark:border-white/[0.07] dark:bg-[#161822]"
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 shrink-0">
             <UsersIcon className="h-4 w-4" />
           </div>
           <div>
@@ -47,14 +47,14 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({
       {/* Quản trị viên */}
       <div
         onClick={() => onSelectStream("admin")}
-        className={`cursor-pointer rounded-xl border p-3 transition-all hover:border-purple-500/40 ${
+        className={`cursor-pointer rounded-xl border p-3 transition-all hover:border-[#1A8084] ${
           activeStream === "admin"
-            ? "border-purple-500/40 bg-purple-500/5 dark:bg-purple-500/10"
+            ? "border-[#1A8084] bg-[#8CC0BE]/20 dark:border-[#519294]/40 dark:bg-[#1A8084]/20"
             : "border-slate-200/80 bg-white dark:border-white/[0.07] dark:bg-[#161822]"
         }`}
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1A8084]/10 text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 shrink-0">
             <Shield className="h-4 w-4" />
           </div>
           <div>
@@ -62,7 +62,7 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({
               <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
                 {adminCount}
               </span>
-              <span className="rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 text-[10px] font-bold px-1.5 py-0.2">
+              <span className="rounded bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/30 dark:text-[#8CC0BE] text-[10px] font-bold px-1.5 py-0.2">
                 Admin
               </span>
             </div>
@@ -74,7 +74,7 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({
       {/* Đang hoạt động */}
       <div className="rounded-xl border border-slate-200/80 bg-white p-3 dark:border-white/[0.07] dark:bg-[#161822]">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#8CC0BE]/25 text-[#127F84] dark:bg-[#519294]/20 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 shrink-0">
             <CheckCircle2 className="h-4 w-4" />
           </div>
           <div>
@@ -82,7 +82,7 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({
               <span className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
                 {activeCount}
               </span>
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-[#519294] animate-pulse" />
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Đang trực tuyến</p>
           </div>

@@ -1,4 +1,5 @@
 import http from "node:http";
+import crypto from "node:crypto";
 import { URL } from "node:url";
 import { ConfigRoutes } from "./routes/configRoutes";
 import { HistoryRoutes } from "./routes/historyRoutes";
@@ -16,6 +17,17 @@ import { HistoryQuerySchema, SyncActionSchema } from "@shared/schemas";
 import { SyncService } from "./services/syncService";
 import { HistoryModel } from "./models/historyModel";
 import { TelemetryController } from "./controllers/telemetryController";
+
+function hasValidInternalSecret(req: http.IncomingMessage): boolean {
+  const configured = ENV.INTERNAL_API_SECRET?.trim();
+  if (!configured) return false;
+  const headerVal = req.headers["x-internal-secret"];
+  const provided = Array.isArray(headerVal) ? headerVal[0] : headerVal;
+  if (!provided) return false;
+  const expectedBuf = Buffer.from(configured);
+  const actualBuf = Buffer.from(provided.trim());
+  return expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+}
 
 function parseJsonBody(req: http.IncomingMessage): Promise<unknown> {
   return new Promise((resolve, reject) => {
@@ -376,6 +388,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/safety/estop" && method === "POST") {
+      if (!authUser.isAuthenticated && !hasValidInternalSecret(req)) {
+        sendJson(res, 401, { success: false, message: "401 Unauthorized: Yêu cầu đăng nhập" });
+        return;
+      }
       const body = await parseJsonBody(req);
       const result = SafetyRoutes.handlePostEstop(body);
       sendJson(res, result.status, result.body);
@@ -383,6 +399,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === "/api/safety/jam" && method === "POST") {
+      if (!authUser.isAuthenticated && !hasValidInternalSecret(req)) {
+        sendJson(res, 401, { success: false, message: "401 Unauthorized: Yêu cầu đăng nhập" });
+        return;
+      }
       const body = await parseJsonBody(req);
       const result = SafetyRoutes.handlePostJam(body);
       sendJson(res, result.status, result.body);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/app/api/auth/session";
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (match) => ({
@@ -12,6 +13,14 @@ function escapeHtml(value: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const authUser = getAuthenticatedUser(req);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, message: "401 Unauthorized: Vui lòng đăng nhập để sử dụng tính năng này" },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const { text, title } = body as { text?: string; title?: string };
 

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { useDashboard } from "@/components/layout/DashboardLayout";
 import { usePermission, useAuth } from "@/contexts/AuthContext";
 import { HistoryTable } from "@/components/HistoryTable";
@@ -21,7 +20,6 @@ import {
   Search,
   Download,
   Trash2,
-  Filter,
   CheckCircle2,
   AlertTriangle,
   XCircle,
@@ -31,10 +29,7 @@ import {
   Activity,
   ChevronLeft,
   ChevronRight,
-  BarChart3,
-  ArrowUpRight,
   ShieldCheck,
-  Check,
 } from "lucide-react";
 
 type HistoryTab = "classification" | "hardware";
@@ -54,6 +49,7 @@ function HistoryPageContent() {
   const [activeTab, setActiveTab] = useState<HistoryTab>(initialTab);
 
   const dateFilter = searchParams.get("date") || undefined;
+  const [statusFilter, setStatusFilter] = useState<"all" | "success" | "issue">("all");
   const canDeleteClassification = usePermission("history.delete");
   const canManageHardware = user?.role === "admin" || user?.role === "maintenance";
 
@@ -197,17 +193,17 @@ function HistoryPageContent() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200/80 pb-4 dark:border-white/[0.06]">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 shadow-xs shrink-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30 shadow-2xs shrink-0">
               <History className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Lịch sử hệ thống</span>
+                <span>Lịch sử</span>
               </h1>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {activeTab === "classification"
-                  ? "Tra cứu lịch sử phân loại mẫu vật, bộ lọc theo ngày và xuất báo cáo CSV"
-                  : "Nhật ký kiểm toán phần cứng, kiểm thử cơ cấu gạt servo, còi cảnh báo và trạng thái chân GPIO"}
+                  ? "Tra cứu lượt phân loại, lọc ngày và xuất CSV"
+                  : "Nhật ký kiểm thử phần cứng, servo gạt, còi và GPIO"}
               </p>
             </div>
           </div>
@@ -216,19 +212,19 @@ function HistoryPageContent() {
         {/* Cụm điều khiển: Chuyển Tab & Nút sang trang Thống kê */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Tab Switcher Segmented Control */}
-          <div className="inline-flex items-center rounded-xl bg-slate-100 p-1 dark:bg-[#161822] border border-slate-200/80 dark:border-white/[0.08] shadow-xs shrink-0">
+          <div className="inline-flex items-center rounded-xl bg-[#F3F1EA] p-1 dark:bg-[#161822] border border-[#E5E3DC] dark:border-white/[0.08] shadow-2xs shrink-0">
             <button
               type="button"
               onClick={() => handleTabChange("classification")}
               className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                 activeTab === "classification"
-                  ? "bg-white text-slate-900 shadow-xs dark:bg-[#1E212D] dark:text-white"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "bg-white text-[#127F84] shadow-2xs dark:bg-[#1A8084]/30 dark:text-[#8CC0BE]"
+                  : "text-slate-600 hover:text-[#127F84] dark:text-slate-400 dark:hover:text-white"
               }`}
             >
-              <Layers className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
-              <span>Lịch sử phân loại</span>
-              <span className="ml-1 rounded-full bg-slate-200/80 dark:bg-white/10 px-1.5 py-0.2 text-[10px] font-mono">
+              <Layers className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
+              <span>Phân loại</span>
+              <span className="ml-1 rounded-full bg-[#D8EAEC] dark:bg-white/10 px-1.5 py-0.2 text-[10px] font-mono">
                 {records.length}
               </span>
             </button>
@@ -238,27 +234,17 @@ function HistoryPageContent() {
               onClick={() => handleTabChange("hardware")}
               className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold transition-all ${
                 activeTab === "hardware"
-                  ? "bg-white text-slate-900 shadow-xs dark:bg-[#1E212D] dark:text-white"
-                  : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  ? "bg-white text-[#127F84] shadow-2xs dark:bg-[#1A8084]/30 dark:text-[#8CC0BE]"
+                  : "text-slate-600 hover:text-[#127F84] dark:text-slate-400 dark:hover:text-white"
               }`}
             >
-              <Cpu className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-400" />
-              <span>Lịch sử test phần cứng</span>
-              <span className="ml-1 rounded-full bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 px-1.5 py-0.2 text-[10px] font-mono">
+              <Cpu className="h-3.5 w-3.5 text-[#127F84] dark:text-[#8CC0BE]" />
+              <span>Test phần cứng</span>
+              <span className="ml-1 rounded-full bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/40 dark:text-[#8CC0BE] px-1.5 py-0.2 text-[10px] font-mono">
                 {hardwareLogs.length}
               </span>
             </button>
           </div>
-
-          {/* Quick link sang Thống kê */}
-          <Link
-            href="/analytics"
-            className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/[0.08] dark:bg-[#161822] dark:text-slate-200 dark:hover:bg-white/[0.04] transition-colors"
-          >
-            <BarChart3 className="h-3.5 w-3.5 text-indigo-500" />
-            <span>Xem Thống kê</span>
-            <ArrowUpRight className="h-3 w-3 text-slate-400" />
-          </Link>
         </div>
       </div>
 
@@ -267,56 +253,86 @@ function HistoryPageContent() {
       {/* ======================================================== */}
       {activeTab === "classification" && (
         <div className="flex flex-col gap-5 animate-in fade-in duration-200">
-          {/* Hàng Chip Tóm tắt Phân loại */}
+          {/* Hàng Chip Tóm tắt Phân loại (Nền trắng đồng bộ, bấm để lọc nhanh) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 shadow-xs dark:border-white/[0.06] dark:bg-[#161822]">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <button
+              type="button"
+              onClick={() => setStatusFilter("all")}
+              className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer shadow-[0_1px_2px_rgba(25,24,20,0.03)] ${
+                statusFilter === "all"
+                  ? "border-[#1A8084] bg-[#D8EAEC]/40 dark:border-[#519294] dark:bg-[#1A8084]/15"
+                  : "border-[#E5E3DC] bg-white hover:border-[#B5D9DC] dark:border-white/[0.08] dark:bg-[#161822]"
+              }`}
+            >
+              <span className="text-[11px] font-semibold text-[#78766E] dark:text-slate-400">
                 Tổng mẫu đã phân loại
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-slate-900 dark:text-white">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {classificationStats.total}
                 </span>
-                <span className="text-[10px] text-slate-400">sản phẩm</span>
+                <span className="text-[11px] text-[#78766E] dark:text-slate-400">sản phẩm</span>
               </div>
-            </div>
+            </button>
 
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 shadow-xs dark:border-emerald-500/15">
-              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3" /> Thành công
+            <button
+              type="button"
+              onClick={() => setStatusFilter(statusFilter === "success" ? "all" : "success")}
+              className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer shadow-[0_1px_2px_rgba(25,24,20,0.03)] ${
+                statusFilter === "success"
+                  ? "border-[#1A8084] bg-[#D8EAEC]/40 dark:border-[#519294] dark:bg-[#1A8084]/15"
+                  : "border-[#E5E3DC] bg-white hover:border-[#B5D9DC] dark:border-white/[0.08] dark:bg-[#161822]"
+              }`}
+            >
+              <span className="text-[11px] font-semibold text-[#127F84] dark:text-[#8CC0BE] flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#D8EAEC] dark:bg-[#1A8084]/30">
+                  <CheckCircle2 className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
+                </span>
+                <span>Thành công</span>
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-emerald-600 dark:text-emerald-400">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {classificationStats.success}
                 </span>
-                <span className="text-[10px] text-emerald-600/70 font-mono">
+                <span className="text-[11px] text-[#127F84] dark:text-[#8CC0BE] font-mono font-semibold">
                   ({classificationStats.successRate}%)
                 </span>
               </div>
-            </div>
+            </button>
 
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 shadow-xs dark:border-rose-500/15">
-              <span className="text-[11px] font-medium text-rose-700 dark:text-rose-400 flex items-center gap-1">
-                <AlertTriangle className="h-3 w-3" /> Lỗi / Lạ
+            <button
+              type="button"
+              onClick={() => setStatusFilter(statusFilter === "issue" ? "all" : "issue")}
+              className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer shadow-[0_1px_2px_rgba(25,24,20,0.03)] ${
+                statusFilter === "issue"
+                  ? "border-rose-500/60 bg-rose-50/70 dark:border-rose-500/40 dark:bg-rose-950/20"
+                  : "border-[#E5E3DC] bg-white hover:border-rose-300 dark:border-white/[0.08] dark:bg-[#161822]"
+              }`}
+            >
+              <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-rose-50 dark:bg-rose-500/15">
+                  <AlertTriangle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
+                </span>
+                <span>Lỗi / Lạ</span>
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-rose-600 dark:text-rose-400">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {classificationStats.error}
                 </span>
-                <span className="text-[10px] text-rose-600/70">mẫu vật</span>
+                <span className="text-[11px] text-rose-600/80 dark:text-rose-400/80">mẫu vật</span>
               </div>
-            </div>
+            </button>
 
-            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 shadow-xs dark:border-cyan-500/15">
-              <span className="text-[11px] font-medium text-cyan-700 dark:text-cyan-400">
-                Sức chứa khay hiện tại
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.08] dark:bg-[#161822]">
+              <span className="text-[11px] font-semibold text-[#78766E] dark:text-slate-400">
+                Đang trong khay
               </span>
-              <div className="mt-1 flex items-center gap-2 font-mono text-xs font-bold text-slate-700 dark:text-slate-300">
-                <span className="text-rose-500">K1: {binCounts.bin1}</span>
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-blue-500">K2: {binCounts.bin2}</span>
-                <span className="text-slate-300 dark:text-slate-600">•</span>
-                <span className="text-amber-500">K3: {binCounts.bin3}</span>
+              <div className="mt-2 flex items-center gap-2 font-mono text-xs font-bold">
+                <span className="text-[#B87A14] dark:text-amber-400">K1: {binCounts.bin1}</span>
+                <span className="text-[#E5E3DC] dark:text-slate-600">•</span>
+                <span className="text-[#127F84] dark:text-[#8CC0BE]">K2: {binCounts.bin2}</span>
+                <span className="text-[#E5E3DC] dark:text-slate-600">•</span>
+                <span className="text-[#287AA0] dark:text-[#7EB7D4]">K3: {binCounts.bin3}</span>
               </div>
             </div>
           </div>
@@ -333,6 +349,7 @@ function HistoryPageContent() {
             records={records}
             onClear={handleClearHistory}
             initialDateFilter={dateFilter}
+            statusFilter={statusFilter}
           />
         </div>
       )}
@@ -342,53 +359,62 @@ function HistoryPageContent() {
       {/* ======================================================== */}
       {activeTab === "hardware" && (
         <div className="flex flex-col gap-5 animate-in fade-in duration-200">
-          {/* Hàng Card Thống Kê Test Phần Cứng */}
+          {/* Hàng Card Thống Kê Test Phần Cứng (Nền trắng đồng bộ) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-xl border border-slate-200/80 bg-white/80 p-3 shadow-xs dark:border-white/[0.06] dark:bg-[#161822]">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.08] dark:bg-[#161822]">
+              <span className="text-[11px] font-semibold text-[#78766E] dark:text-slate-400">
                 Tổng lượt test phần cứng
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-slate-900 dark:text-white">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {hardwareStats.total}
                 </span>
-                <span className="text-[10px] text-slate-400">thao tác</span>
+                <span className="text-[11px] text-[#78766E] dark:text-slate-400">thao tác</span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3 shadow-xs dark:border-indigo-500/15">
-              <span className="text-[11px] font-medium text-indigo-700 dark:text-indigo-400 flex items-center gap-1">
-                <Wrench className="h-3 w-3" /> Thao tác Servo 1 & 2
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.08] dark:bg-[#161822]">
+              <span className="text-[11px] font-semibold text-[#127F84] dark:text-[#8CC0BE] flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#D8EAEC] dark:bg-[#1A8084]/30">
+                  <Wrench className="h-3 w-3 text-[#127F84] dark:text-[#8CC0BE]" />
+                </span>
+                <span>Thao tác Servo 1 & 2</span>
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-indigo-600 dark:text-indigo-400">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {hardwareStats.servoCount}
                 </span>
-                <span className="text-[10px] text-indigo-600/70">lượt gạt</span>
+                <span className="text-[11px] text-[#78766E] dark:text-slate-400">lượt gạt</span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 shadow-xs dark:border-amber-500/15">
-              <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 flex items-center gap-1">
-                <Activity className="h-3 w-3" /> Kiểm thử Còi cảnh báo
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.08] dark:bg-[#161822]">
+              <span className="text-[11px] font-semibold text-[#B87A14] dark:text-amber-400 flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#FCF4E4] dark:bg-amber-500/15">
+                  <Activity className="h-3 w-3 text-[#D9A43E] dark:text-amber-400" />
+                </span>
+                <span>Kiểm thử Còi cảnh báo</span>
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-amber-600 dark:text-amber-400">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {hardwareStats.buzzerCount}
                 </span>
-                <span className="text-[10px] text-amber-600/70">lượt phát</span>
+                <span className="text-[11px] text-[#78766E] dark:text-slate-400">lượt phát</span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 shadow-xs dark:border-emerald-500/15">
-              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                <ShieldCheck className="h-3 w-3" /> Tỷ lệ kiểm thử đạt
+            <div className="rounded-xl border border-[#E5E3DC] bg-white p-3.5 shadow-[0_1px_2px_rgba(25,24,20,0.03)] dark:border-white/[0.08] dark:bg-[#161822]">
+              <span className="text-[11px] font-semibold text-[#287AA0] dark:text-[#7EB7D4] flex items-center gap-1.5">
+                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#E7F2F8] dark:bg-[#287AA0]/20">
+                  <ShieldCheck className="h-3 w-3 text-[#287AA0] dark:text-[#7EB7D4]" />
+                </span>
+                <span>Tỷ lệ kiểm thử đạt</span>
               </span>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-mono text-xl font-black text-emerald-600 dark:text-emerald-400">
+              <div className="mt-1.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-xl font-bold text-[#191814] dark:text-white">
                   {hardwareStats.successRate}%
                 </span>
-                <span className="text-[10px] text-emerald-600/70 font-mono">Chuẩn định mức</span>
+                <span className="text-[11px] text-[#287AA0] dark:text-[#7EB7D4] font-mono">Đạt chuẩn</span>
               </div>
             </div>
           </div>
@@ -407,7 +433,7 @@ function HistoryPageContent() {
                     setHwSearchTerm(e.target.value);
                     setHwCurrentPage(1);
                   }}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:border-cyan-500 focus:bg-white focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-cyan-400 transition-colors"
+                  className="w-full rounded-xl border border-[#B5D9DC]/70 bg-[#D8EAEC]/50 py-1.5 pl-9 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:border-[#1A8084] focus:bg-white focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-[#519294] transition-colors"
                 />
               </div>
 
@@ -418,13 +444,13 @@ function HistoryPageContent() {
                   setHwCategoryFilter(e.target.value);
                   setHwCurrentPage(1);
                 }}
-                className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-cyan-500 focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                className="rounded-xl border border-[#B5D9DC]/70 bg-[#D8EAEC]/50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#1A8084] focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
-                <option value="all">Tất cả danh mục tải</option>
-                <option value="actuator">Cơ cấu gạt (Servo 1 & 2)</option>
-                <option value="sensor">Cảm biến quang (S1-S3)</option>
-                <option value="alarm">Còi cảnh báo (Buzzer)</option>
-                <option value="system">Hệ thống & MCU ESP32</option>
+                <option value="all">Mọi thiết bị</option>
+                <option value="actuator">Servo gạt (1 & 2)</option>
+                <option value="sensor">Cảm biến (S1-S3)</option>
+                <option value="alarm">Còi cảnh báo</option>
+                <option value="system">Hệ thống & ESP32</option>
               </select>
 
               {/* Lọc trạng thái kết quả */}
@@ -434,12 +460,12 @@ function HistoryPageContent() {
                   setHwStatusFilter(e.target.value);
                   setHwCurrentPage(1);
                 }}
-                className="rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-cyan-500 focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+                className="rounded-xl border border-[#B5D9DC]/70 bg-[#D8EAEC]/50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#1A8084] focus:outline-hidden dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
               >
-                <option value="all">Tất cả kết quả</option>
+                <option value="all">Mọi kết quả</option>
                 <option value="success">Thành công</option>
                 <option value="warning">Cảnh báo</option>
-                <option value="error">Lỗi kiểm thử</option>
+                <option value="error">Lỗi</option>
               </select>
             </div>
 
@@ -458,7 +484,7 @@ function HistoryPageContent() {
               <button
                 type="button"
                 onClick={handleExportHardwareCsv}
-                className="flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-700 hover:bg-cyan-500/20 dark:text-cyan-300 dark:hover:bg-cyan-500/20 transition-colors"
+                className="flex items-center gap-1.5 rounded-xl border border-[#B5D9DC] bg-[#D8EAEC] px-3 py-1.5 text-xs font-bold text-[#127F84] hover:bg-[#8CC0BE]/25 dark:border-[#519294]/30 dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] dark:hover:bg-[#1A8084]/35 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Xuất CSV</span>
@@ -482,20 +508,20 @@ function HistoryPageContent() {
             {/* Header bảng chuẩn ảnh */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/[0.06] gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#D8EAEC] text-[#127F84] dark:bg-[#1A8084]/25 dark:text-[#8CC0BE] border border-[#B5D9DC]/75 dark:border-[#519294]/30">
                   <RefreshCw className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                    Nhật ký kiểm toán & Hoạt động phần cứng (Hardware Audit Trail)
+                  <h3 className="text-sm sm:text-base font-bold text-[#191814] dark:text-white tracking-tight">
+                    Nhật ký kiểm thử phần cứng
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Theo dõi vết kiểm tra vi điều khiển ESP32, kích hoạt van gạt servo và tín hiệu còi
+                  <p className="text-[11px] text-[#78766E] dark:text-slate-400">
+                    Vết thao tác ESP32, servo gạt và còi cảnh báo
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 self-start sm:self-auto bg-slate-100 dark:bg-white/5 px-2.5 py-1 rounded-md border border-slate-200/80 dark:border-white/[0.06]">
-                {filteredHardwareLogs.length} thao tác kỹ thuật gần nhất
+              <span className="text-[11px] font-mono text-[#78766E] dark:text-slate-400 self-start sm:self-auto bg-[#F3F1EA] dark:bg-white/5 px-2.5 py-1 rounded-md border border-[#E5E3DC] dark:border-white/[0.06]">
+                {filteredHardwareLogs.length} bản ghi
               </span>
             </div>
 
@@ -503,11 +529,11 @@ function HistoryPageContent() {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[760px] text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/80 dark:border-white/[0.06] text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  <tr className="border-b border-[#E5E3DC] dark:border-white/[0.06] text-[11px] font-bold uppercase tracking-wider text-[#78766E] dark:text-slate-500">
                     <th className="py-3 px-4 w-[120px]">Thời gian</th>
-                    <th className="py-3 px-4 w-[200px]">Kỹ thuật viên / Tiến trình</th>
-                    <th className="py-3 px-4">Lệnh can thiệp</th>
-                    <th className="py-3 px-4 w-[240px]">Đối tượng chân GPIO / Mạch</th>
+                    <th className="py-3 px-4 w-[200px]">Người / Nguồn</th>
+                    <th className="py-3 px-4">Thao tác</th>
+                    <th className="py-3 px-4 w-[240px]">Đối tượng / GPIO</th>
                     <th className="py-3 px-4 text-right w-[120px]">Kết quả</th>
                   </tr>
                 </thead>
@@ -527,7 +553,7 @@ function HistoryPageContent() {
                               setHwCategoryFilter("all");
                               setHwStatusFilter("all");
                             }}
-                            className="text-[11px] text-cyan-600 dark:text-cyan-400 font-bold hover:underline mt-1"
+                            className="text-[11px] text-[#127F84] dark:text-[#8CC0BE] font-bold hover:underline mt-1"
                           >
                             Xóa điều kiện lọc
                           </button>
@@ -551,10 +577,10 @@ function HistoryPageContent() {
                             <span
                               className={`h-2 w-2 rounded-full shrink-0 ${
                                 log.actor.includes("admin")
-                                  ? "bg-cyan-500"
+                                  ? "bg-[#1A8084]"
                                   : log.actor.includes("AI") || log.actor.includes("Edge")
-                                  ? "bg-purple-500"
-                                  : "bg-indigo-500"
+                                  ? "bg-[#519294]"
+                                  : "bg-[#8CC0BE]"
                               }`}
                             />
                             <span>{log.actor}</span>
@@ -575,7 +601,7 @@ function HistoryPageContent() {
 
                         {/* 4. Đối tượng chân GPIO / Mạch */}
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="inline-block font-mono text-[11.5px] font-semibold text-cyan-600 dark:text-cyan-400">
+                          <span className="inline-block font-mono text-[11.5px] font-semibold text-[#127F84] dark:text-[#8CC0BE]">
                             {log.target}
                           </span>
                         </td>

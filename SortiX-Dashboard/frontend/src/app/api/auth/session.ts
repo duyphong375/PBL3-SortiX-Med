@@ -40,12 +40,34 @@ function verifyToken(token: string): SessionClaims | null {
 
   try {
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as SessionClaims;
-    if (!claims.id || !claims.username || (claims.role !== "admin" && claims.role !== "user")) return null;
+    if (
+      !claims.id ||
+      !claims.username ||
+      (claims.role !== "admin" && claims.role !== "user" && claims.role !== "maintenance")
+    ) {
+      return null;
+    }
     if (!Number.isInteger(claims.exp) || claims.exp <= Math.floor(Date.now() / 1000)) return null;
     return claims;
   } catch {
     return null;
   }
+}
+
+export function isInternalSecretAuthorized(request: Request): boolean {
+  const configuredSecret = process.env.INTERNAL_API_SECRET?.trim();
+  if (!configuredSecret) return false;
+
+  const provided =
+    request.headers.get("x-internal-secret")?.trim() ||
+    (request.headers.get("authorization")?.startsWith("Internal ")
+      ? request.headers.get("authorization")!.slice(9).trim()
+      : "");
+  if (!provided) return false;
+
+  const expectedBuf = Buffer.from(configuredSecret);
+  const actualBuf = Buffer.from(provided);
+  return expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
 
 export function getAuthenticatedUser(request: Request): StoredUserAccount | null {

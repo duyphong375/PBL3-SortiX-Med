@@ -143,10 +143,10 @@ function ToastCard({ toast, onRemove }: { toast: ToastItem; onRemove: () => void
     },
     info: {
       icon: Info,
-      border: "border-cyan-500/30",
-      bg: "bg-slate-900/90 dark:bg-slate-900/95 text-cyan-100",
-      iconColor: "text-cyan-400",
-      progressBg: "bg-cyan-500",
+      border: "border-[#B5D9DC]/50",
+      bg: "bg-[#1A8084]/95 dark:bg-[#004348]/95 text-[#D8EAEC]",
+      iconColor: "text-[#8CC0BE]",
+      progressBg: "bg-[#519294]",
       defaultTitle: "Thông tin",
     },
   }[toast.type];

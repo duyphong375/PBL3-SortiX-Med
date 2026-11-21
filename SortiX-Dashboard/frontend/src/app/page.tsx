@@ -2,14 +2,7 @@
 
 import React, { useMemo } from "react";
 import Link from "next/link";
-import {
-  Layers,
-  Wifi,
-  Cpu,
-  AlertOctagon,
-  AlertTriangle,
-  Boxes,
-} from "lucide-react";
+import { AlertOctagon } from "lucide-react";
 import { useDashboard } from "@/components/layout/DashboardLayout";
 import { KpiStatGrid } from "@/components/overview/KpiStatGrid";
 import { LiveHealthAndBinWidget } from "@/components/overview/LiveHealthAndBinWidget";
@@ -256,7 +249,9 @@ export default function DashboardPage() {
             isSimulation={isSimulation}
             showSimulationControls={false}
             lastUpdated={telemetry.last_heartbeat ? new Date(telemetry.last_heartbeat).toLocaleTimeString("vi-VN") : undefined}
-            hardwareDevices={hardwareDeviceList}
+            hardwareDevices={hardwareDeviceList.filter((d) =>
+              ["conveyor_motor", "servo_1", "servo_2", "s1_entry", "led_status", "estop"].includes(d.id)
+            )}
             onSimulateTempChange={
               isSimulation
                 ? (temp) => {

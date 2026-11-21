@@ -1,4 +1,4 @@
-path: D:/PBL3_NHOM5/SortiX-Dashboard/ai-server/dataset
+path: D:/PBL3_NHOM5/SortiX-Dashboard/ai-server/training/dataset
 
 train: train/images
 val: valid/images

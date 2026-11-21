@@ -2,9 +2,9 @@
 SortiX-Med - Script gop 3 bo dataset tu D:\\DATASET thanh 1 dataset YOLO multi-class.
 
 Cac lop sau khi gop:
-  0: syringe (tu detection tube 1.v1i.yolov11)
+  0: cotton  (tu syringe-cotton.v1i.yolov11)
   1: scissor (tu proj1.v1i.yolov11)
-  2: cotton  (tu syringe-cotton.v1i.yolov11)
+  2: syringe (tu detection tube 1.v1i.yolov11)
 """
 
 from pathlib import Path
@@ -15,9 +15,9 @@ TARGET_DATASET_DIR = BASE_DIR / "dataset"
 
 SOURCE_DATASETS = [
     {
-        "path": Path(r"D:\DATASET\detection tube 1.v1i.yolov11"),
+        "path": Path(r"D:\DATASET\syringe-cotton.v1i.yolov11"),
         "class_id": 0,
-        "prefix": "syringe",
+        "prefix": "cotton",
     },
     {
         "path": Path(r"D:\DATASET\proj1.v1i.yolov11"),
@@ -25,9 +25,9 @@ SOURCE_DATASETS = [
         "prefix": "scissor",
     },
     {
-        "path": Path(r"D:\DATASET\syringe-cotton.v1i.yolov11"),
+        "path": Path(r"D:\DATASET\detection tube 1.v1i.yolov11"),
         "class_id": 2,
-        "prefix": "cotton",
+        "prefix": "syringe",
     },
 ]
 

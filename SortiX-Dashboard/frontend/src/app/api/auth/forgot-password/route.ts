@@ -77,8 +77,9 @@ export async function POST(request: Request) {
     // 3. Lưu mã OTP (được băm) vào store
     NextUsersStore.setResetOtp(user.username, otp, expiresAt);
 
-    // 4. Gửi email OTP nếu SMTP được cấu hình
-    const hasSmtp = Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+    // 4. Bỏ qua gửi email OTP qua SMTP khi allowDemoOtp đang bật để trả OTP ngay
+    const hasSmtp =
+      !allowDemoOtp && Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
 
     if (hasSmtp) {
       try {
