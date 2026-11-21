@@ -20,9 +20,6 @@
 
 static const char *TAG = "SORTING_ENGINE";
 
-#define CAMERA_SCAN_PAUSE_US        ((int64_t)CAMERA_SCAN_PAUSE_MS * 1000LL) // Dừng 2.0s tại buồng quét DroidCam (10cm)
-#define BIN3_DROP_HOLD_US           500000LL                                 // Dừng 0.5s xác nhận rơi vào Ô chứa 3 (65cm)
-
 static tracked_item_t s_items[SORTING_MAX_TRACKED_ITEMS];
 static dynamic_sorter_config_t s_active_config;
 static dynamic_sorter_config_t s_pending_config;
@@ -185,11 +182,8 @@ esp_err_t sorting_engine_on_s1_entry(int64_t encoder_count, int64_t timestamp_us
             item->actual_bin = 0;
             item->triggered = false;
             item->travelled_counts = 0;
-            item->pause_start_us = 0;
             item->at_camera_scanned = false;
-            item->scanning_now = false;
             item->actuating_now = false;
-            item->moving = true;
             item->vision_assigned = false;
             item->state = ITEM_STATE_NEW;
             item->target_bin = 0;
@@ -380,16 +374,6 @@ void sorting_engine_update(void)
                 } else {
                     any_actuating_now = true;
                 }
-            } else {
-                if ((now_us - item->pause_start_us) >= BIN3_DROP_HOLD_US) {
-                    item->actuating_now = false;
-                    item->state = ITEM_STATE_COMPLETED;
-                    item->actual_bin = 3;
-                    strncpy(item->status, "success", sizeof(item->status) - 1);
-                    ESP_LOGI(TAG, "Item #%lu: Dropped into Bin 3 (65cm) complete!", item->id);
-                } else {
-                    any_actuating_now = true;
-                }
             }
         }
     }
@@ -542,7 +526,7 @@ void sorting_engine_update(void)
     }
 
     // -------------------------------------------------------------------------
-    // BƯỚC 6: Áp dụng cấu hình chờ (pending config) khi băng tải trống
+    // BƯỚC 5: Áp dụng cấu hình chờ (pending config) khi băng tải trống
     // -------------------------------------------------------------------------
     if (s_pending_config.pending_apply) {
         bool line_empty = true;

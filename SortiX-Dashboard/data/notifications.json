@@ -5,10 +5,10 @@
     "station_id": "Main_Drive_Motor / Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 79.2°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:35:23.328Z",
+    "timestamp": "2026-11-21T02:45:02.028Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795228523328_v9wc7"
+    "id": "notif_1795229102028_1aehw"
   },
   {
     "event": "temperature_warning",
@@ -16,10 +16,10 @@
     "station_id": "Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] CPU máy chủ Edge AI đang ở mức 82°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:35:23.313Z",
+    "timestamp": "2026-11-21T02:45:02.014Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795228523313_gov4q"
+    "id": "notif_1795229102014_a1xk0"
   },
   {
     "event": "temperature_warning",
@@ -27,10 +27,45 @@
     "station_id": "Main_Drive_Motor / Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 78.5°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:35:23.310Z",
+    "timestamp": "2026-11-21T02:45:02.012Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795228523310_q97vd"
+    "id": "notif_1795229102013_izn7g"
+  },
+  {
+    "event": "mqtt_connected",
+    "severity": "info",
+    "station_id": "MQTT_BROKER",
+    "triggered_by": "AUTO_RECONNECT_SERVICE",
+    "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
+    "timestamp": "2026-11-21T02:45:01.891Z",
+    "mode": "realtime",
+    "status": "resolved",
+    "id": "notif_1795229101891_cq04k"
+  },
+  {
+    "event": "mqtt_disconnected",
+    "severity": "critical",
+    "station_id": "MQTT_BROKER",
+    "triggered_by": "TCP_SOCKET_WATCHDOG",
+    "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 2 (Reconnecting...)",
+    "timestamp": "2026-11-21T02:45:01.887Z",
+    "mode": "realtime",
+    "status": "resolved",
+    "id": "notif_1795229101887_mk5re",
+    "resolved_at": "2026-11-21T02:45:01.892Z",
+    "resolved_by": "MQTT_RECOVERY"
+  },
+  {
+    "event": "mqtt_connected",
+    "severity": "info",
+    "station_id": "MQTT_BROKER",
+    "triggered_by": "AUTO_RECONNECT_SERVICE",
+    "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
+    "timestamp": "2026-11-21T02:45:01.885Z",
+    "mode": "realtime",
+    "status": "resolved",
+    "id": "notif_1795229101885_2iuec"
   },
   {
     "event": "mqtt_disconnected",
@@ -38,10 +73,12 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "TCP_SOCKET_WATCHDOG",
     "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 3 (Reconnecting...)",
-    "timestamp": "2026-11-21T02:35:23.309Z",
+    "timestamp": "2026-11-21T02:45:01.883Z",
     "mode": "realtime",
-    "status": "unprocessed",
-    "id": "notif_1795228523309_lttv8"
+    "status": "resolved",
+    "id": "notif_1795229101883_v9dq0",
+    "resolved_at": "2026-11-21T02:45:01.886Z",
+    "resolved_by": "MQTT_RECOVERY"
   },
   {
     "event": "emergency_stop",
@@ -52,8 +89,21 @@
     "timestamp": "2026-09-18T10:15:30.000Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795228523260_m80zi",
-    "resolved_at": "2026-11-21T02:35:23.286Z",
+    "id": "notif_1795229101718_t0chy",
+    "resolved_at": "2026-11-21T02:45:01.719Z",
+    "resolved_by": "admin1"
+  },
+  {
+    "event": "emergency_stop",
+    "severity": "critical",
+    "station_id": "STATION_01",
+    "triggered_by": "Physical E-Stop Button #1",
+    "description": "[NGUY HIỂM] NÚT DỪNG KHẨN CẤP ĐÃ ĐƯỢC KÍCH HOẠT TẠI TRẠM 01! BĂNG CHUYỀN ĐÃ NGẮT TOÀN BỘ.",
+    "timestamp": "2026-09-18T10:15:30.000Z",
+    "mode": "realtime",
+    "status": "resolved",
+    "id": "notif_1795229101695_lddxl",
+    "resolved_at": "2026-11-21T02:45:01.716Z",
     "resolved_by": "admin1"
   }
 ]

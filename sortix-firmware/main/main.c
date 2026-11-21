@@ -330,7 +330,7 @@ void app_main(void)
     // 8. Khởi tạo cảm biến (IR S1 trên GPIO3, LDR DO trên GPIO5)
     ESP_ERROR_CHECK(sensors_init(s_s1_queue));
 
-    // 9. Khởi tạo nút bấm Start (GPIO23 với lọc nhiễu debounce 20ms)
+    // 9. Khởi tạo nút bấm Start (GPIO23 với lọc nhiễu phần mềm 30ms + khóa chống nảy 300ms)
     ESP_ERROR_CHECK(button_init(on_start_button_pressed, NULL));
 
     // 10. Khởi tạo giám sát an toàn Safety Monitor (Kẹt encoder & cảm biến nhiệt độ SoC)

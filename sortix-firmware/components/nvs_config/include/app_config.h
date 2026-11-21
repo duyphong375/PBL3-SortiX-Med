@@ -64,15 +64,13 @@
 #define CALIB_ENCODER_COUNTS_PER_MM         63.0f       // Hệ số xung trên mỗi mm hành trình di chuyển của băng tải (hiệu chuẩn thực tế x4)
 #define CONVEYOR_NOMINAL_SPEED_PCT          60          // Thang đo 0-100 theo chuẩn quy định của TelemetrySchema
 
-#define DIST_S1_TO_CAMERA_MM                100.0f      // Khoảng cách từ cảm biến vật cản S1 đến buồng quét DroidCam (10cm)
-#define CAMERA_SCAN_PAUSE_MS                2000        // Thời gian dừng băng tải tại buồng quét để DroidCam quét vật phẩm (2s)
+#define DIST_S1_TO_CAMERA_MM                100.0f      // Khoảng cách từ cảm biến vật cản S1 đến buồng quét DroidCam (10cm - quét liên tục on-the-fly)
 #define DIST_S1_TO_SERVO1_MM                250.0f      // Khoảng cách từ cảm biến vật cản S1 đến Servo 1 - Ô chứa 1 (25cm)
 #define DIST_S1_TO_SERVO2_MM                400.0f      // Khoảng cách từ cảm biến vật cản S1 đến Servo 2 - Ô chứa 2 (40cm)
 #define DIST_S1_TO_END_MM                   650.0f      // Khoảng cách từ cảm biến vật cản S1 đến Ô chứa 3 - cuối băng tải (65cm)
 #define SERVO_TRIGGER_WINDOW_MM             15.0f       // Dung sai khoảng cách (cửa sổ kích hoạt) quanh vị trí mục tiêu để gạt
 
 // Thời gian chờ & Khoảng thời gian giám sát an toàn
-#define VISION_TIMEOUT_MS                   2000        // Thời gian dừng quét vật phẩm bằng DroidCam tại buồng quét (2s)
 #define AUTO_STANDBY_TIMEOUT_MS             15000       // Thời gian không có vật cản để tự động dừng băng tải về trạng thái ngủ (15s)
 #define LDR_DARK_LEVEL                      1           // Mức logic chân DO cảm biến quang trở khi thiếu sáng: 1 = Tối (BẬT LED), 0 = Sáng (TẮT LED)
 #define JAM_STARTUP_GRACE_MS                1000        // Bỏ qua kiểm tra kẹt trong giai đoạn khởi động tăng tốc động cơ ban đầu
