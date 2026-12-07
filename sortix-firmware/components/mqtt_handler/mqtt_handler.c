@@ -18,6 +18,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/queue.h"
 #include <math.h>
 #include <stdlib.h>
 #include <time.h>
@@ -27,13 +28,53 @@
 static const char *TAG = "MQTT_HANDLER";
 
 static esp_mqtt_client_handle_t s_mqtt_client = NULL;
-static bool s_is_connected = false;
+static volatile bool s_is_connected = false;
 static int s_target_speed_pct = CONVEYOR_NOMINAL_SPEED_PCT;
 #define MQTT_MAX_INCOMING_PAYLOAD 4096
+#define MQTT_TX_QUEUE_LEN 24
+typedef struct {
+    char topic[64];
+    char *payload;
+    int qos;
+    int retain;
+} mqtt_tx_msg_t;
+static QueueHandle_t s_tx_queue = NULL;
 static char *s_rx_payload = NULL;
 static int s_rx_total_len = 0;
 static int s_rx_received_len = 0;
 static char s_rx_topic[128] = {0};
+
+static void mqtt_drain_tx_queue(void)
+{
+    if (s_tx_queue == NULL) return;
+    mqtt_tx_msg_t msg;
+    while (xQueueReceive(s_tx_queue, &msg, 0) == pdTRUE) {
+        free(msg.payload);
+    }
+}
+
+static esp_err_t mqtt_queue_publish_owned(const char *topic, char *payload_owned, int qos, int retain)
+{
+    if (payload_owned == NULL) return ESP_ERR_NO_MEM;
+    if (!s_is_connected || s_mqtt_client == NULL || s_tx_queue == NULL || topic == NULL) {
+        free(payload_owned);
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    mqtt_tx_msg_t msg = {0};
+    strncpy(msg.topic, topic, sizeof(msg.topic) - 1);
+    msg.payload = payload_owned;
+    msg.qos = qos;
+    msg.retain = retain;
+
+    // Gửi vào hàng đợi với timeout = 0 để không bao giờ chặn task_sorting / task_conveyor / button
+    if (xQueueSend(s_tx_queue, &msg, 0) != pdTRUE) {
+        free(payload_owned);
+        ESP_LOGW(TAG, "MQTT TX queue full; dropped non-blocking publish to '%s'", topic);
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
 
 static void reset_rx_message(void)
 {
@@ -44,11 +85,19 @@ static void reset_rx_message(void)
     s_rx_topic[0] = '\0';
 }
 
-static bool uri_has_tls_host(const char *uri)
+static bool uri_uses_tls(const char *uri)
+{
+    if (uri == NULL) return false;
+    return strncmp(uri, "mqtts://", 8) == 0 || strncmp(uri, "wss://", 6) == 0;
+}
+
+static bool uri_has_valid_host(const char *uri)
 {
     size_t scheme_len = 0;
     if (uri != NULL && strncmp(uri, "mqtts://", 8) == 0) scheme_len = 8;
+    else if (uri != NULL && strncmp(uri, "mqtt://", 7) == 0) scheme_len = 7;
     else if (uri != NULL && strncmp(uri, "wss://", 6) == 0) scheme_len = 6;
+    else if (uri != NULL && strncmp(uri, "ws://", 5) == 0) scheme_len = 5;
     else return false;
     if (uri[scheme_len] == '\0' || uri[scheme_len] == '/' || uri[scheme_len] == '?' ||
         uri[scheme_len] == '#' || uri[scheme_len] == ':') return false;
@@ -151,7 +200,23 @@ static void handle_incoming_control(const char *data, int data_len)
         ESP_LOGI(TAG, "Authenticated control command received: '%s' (value=%d)", cmd_str, val_int);
 
         if (strcmp(cmd_str, "START") == 0) {
-            state_machine_process_event(SYSTEM_EVENT_START);
+            system_state_t cur_state = state_machine_get_state();
+            if (cur_state == SYSTEM_STATE_STOPPED && sorting_engine_has_unresolved_items()) {
+                ESP_LOGW(TAG, "MQTT START received in STOPPED -> Clearing unresolved/timeout items for remote restart");
+                sorting_engine_clear_unresolved();
+            }
+            if (cur_state == SYSTEM_STATE_IDLE || cur_state == SYSTEM_STATE_STOPPED) {
+                (void)sensors_take_s1_queue_overflow();
+                sensors_rearm_s1();
+            }
+            esp_err_t start_ret = state_machine_process_event(SYSTEM_EVENT_START);
+            if (start_ret != ESP_OK) {
+                ESP_LOGW(TAG, "MQTT START rejected in state [%s] (%s)",
+                         state_machine_get_state_str(state_machine_get_state()),
+                         esp_err_to_name(start_ret));
+                (void)mqtt_handler_publish_status(state_machine_get_state_str(state_machine_get_state()));
+                (void)mqtt_handler_publish_telemetry();
+            }
         } else if (strcmp(cmd_str, "STOP") == 0) {
             state_machine_process_event(SYSTEM_EVENT_STOP);
         } else if (strcmp(cmd_str, "ESTOP") == 0) {
@@ -364,6 +429,7 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
         case MQTT_EVENT_DISCONNECTED:
             s_is_connected = false;
             reset_rx_message();
+            mqtt_drain_tx_queue();
             ESP_LOGW(TAG, "MQTT Disconnected from broker");
             break;
 
@@ -439,15 +505,13 @@ static void estop_ack_task(void *arg)
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     if (json_out != NULL) {
-        int msg_id = esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_ESTOP_ACK,
-                                             json_out, 0, 1, 0);
-        free(json_out);
-        if (msg_id >= 0) {
-            ESP_LOGI(TAG, "E-stop ACK published (confirmed=%s, speed_valid=%s, speed=%.2f mm/s)",
+        esp_err_t q_ret = mqtt_queue_publish_owned(SORTIX_TOPIC_ESTOP_ACK, json_out, 1, 0);
+        if (q_ret == ESP_OK) {
+            ESP_LOGI(TAG, "E-stop ACK queued (confirmed=%s, speed_valid=%s, speed=%.2f mm/s)",
                      confirmed ? "true" : "false", speed_sample_valid ? "true" : "false",
                      measured_speed);
         } else {
-            ESP_LOGE(TAG, "Failed to publish E-stop ACK (message id %d)", msg_id);
+            ESP_LOGE(TAG, "Failed to queue E-stop ACK (%s)", esp_err_to_name(q_ret));
         }
     }
     vTaskDelete(NULL);
@@ -455,28 +519,38 @@ static void estop_ack_task(void *arg)
 
 esp_err_t mqtt_handler_init(void)
 {
+    if (s_tx_queue == NULL) {
+        s_tx_queue = xQueueCreate(MQTT_TX_QUEUE_LEN, sizeof(mqtt_tx_msg_t));
+        if (s_tx_queue == NULL) return ESP_ERR_NO_MEM;
+    }
     const sortix_sys_config_t *sys_cfg = nvs_config_get();
     if (sys_cfg == NULL || strlen(sys_cfg->control_secret) < 16) {
         ESP_LOGE(TAG, "MQTT disabled: provision a Control Secret of at least 16 characters first");
         return ESP_ERR_INVALID_STATE;
     }
-    if (!uri_has_tls_host(sys_cfg->mqtt_broker_uri)) {
-        ESP_LOGE(TAG, "MQTT disabled: broker URI must include a host and use TLS (mqtts:// or wss://)");
+    if (!uri_has_valid_host(sys_cfg->mqtt_broker_uri)) {
+        ESP_LOGE(TAG, "MQTT disabled: invalid broker URI (%s)", sys_cfg->mqtt_broker_uri);
         return ESP_ERR_INVALID_ARG;
     }
-    ESP_LOGI(TAG, "Initializing MQTT Client -> Broker: %s", sys_cfg->mqtt_broker_uri);
+    bool use_tls = uri_uses_tls(sys_cfg->mqtt_broker_uri);
+    ESP_LOGI(TAG, "Initializing MQTT Client -> Broker: %s (TLS=%s)",
+             sys_cfg->mqtt_broker_uri, use_tls ? "ON" : "OFF");
 
     esp_mqtt_client_config_t mqtt_cfg = {
         .broker = {
             .address.uri = sys_cfg->mqtt_broker_uri,
-            .verification.crt_bundle_attach = esp_crt_bundle_attach,
+            .verification.crt_bundle_attach = use_tls ? esp_crt_bundle_attach : NULL,
         },
         .credentials = {
             .username = (strlen(sys_cfg->mqtt_user) > 0) ? sys_cfg->mqtt_user : NULL,
             .authentication.password = (strlen(sys_cfg->mqtt_pass) > 0) ? sys_cfg->mqtt_pass : NULL,
         },
+        .session = {
+            .keepalive = 15,
+        },
         .network = {
             .reconnect_timeout_ms = 3000,
+            .timeout_ms = 2000,
         },
     };
 
@@ -542,20 +616,19 @@ esp_err_t mqtt_handler_publish_telemetry(void)
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_TELEMETRY, json_out, 0, 1, 0);
-        free(json_out);
-        return ESP_OK;
-    }
-    return ESP_ERR_NO_MEM;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_TELEMETRY, json_out, 1, 0);
 }
 
 esp_err_t mqtt_handler_publish_heartbeat(void)
 {
     if (!s_is_connected || s_mqtt_client == NULL) return ESP_ERR_INVALID_STATE;
 
+    char ip_buf[32] = {0};
+    wifi_manager_get_ip_str(ip_buf, sizeof(ip_buf));
+
     cJSON *root = cJSON_CreateObject();
     cJSON_AddStringToObject(root, "device_id", SORTIX_DEVICE_ID);
+    cJSON_AddStringToObject(root, "ip_address", ip_buf);
     cJSON_AddNumberToObject(root, "uptime", (double)(esp_timer_get_time() / 1000000));
 
     char timestamp_buf[32];
@@ -565,12 +638,7 @@ esp_err_t mqtt_handler_publish_heartbeat(void)
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_HEARTBEAT, json_out, 0, 0, 0);
-        free(json_out);
-        return ESP_OK;
-    }
-    return ESP_ERR_NO_MEM;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_HEARTBEAT, json_out, 1, 0);
 }
 
 esp_err_t mqtt_handler_publish_status(const char *status_str)
@@ -585,13 +653,10 @@ esp_err_t mqtt_handler_publish_status(const char *status_str)
         char *json_out = cJSON_PrintUnformatted(root);
         cJSON_Delete(root);
         if (json_out != NULL) {
-            esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_STATUS, json_out, 0, 1, 1);
-            free(json_out);
-            return ESP_OK;
+            return mqtt_queue_publish_owned(SORTIX_TOPIC_STATUS, json_out, 1, 1);
         }
     }
-    esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_STATUS, status_str, 0, 1, 1);
-    return ESP_OK;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_STATUS, strdup(status_str), 1, 1);
 }
 
 esp_err_t mqtt_handler_publish_classification(const tracked_item_t *item)
@@ -632,12 +697,7 @@ esp_err_t mqtt_handler_publish_classification(const tracked_item_t *item)
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_CLASSIFICATION, json_out, 0, 1, 0);
-        free(json_out);
-        return ESP_OK;
-    }
-    return ESP_ERR_NO_MEM;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_CLASSIFICATION, json_out, 1, 0);
 }
 
 esp_err_t mqtt_handler_publish_jam(float duration_seconds)
@@ -657,12 +717,7 @@ esp_err_t mqtt_handler_publish_jam(float duration_seconds)
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_JAM, json_out, 0, 1, 0);
-        free(json_out);
-        return ESP_OK;
-    }
-    return ESP_ERR_NO_MEM;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_JAM, json_out, 1, 0);
 }
 
 esp_err_t mqtt_handler_publish_temp_warning(float current_temp, float threshold_temp)
@@ -683,12 +738,7 @@ esp_err_t mqtt_handler_publish_temp_warning(float current_temp, float threshold_
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_TEMP_WARN, json_out, 0, 1, 0);
-        free(json_out);
-        return ESP_OK;
-    }
-    return ESP_ERR_NO_MEM;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_TEMP_WARN, json_out, 1, 0);
 }
 
 esp_err_t mqtt_handler_publish_config_status(bool applied, uint32_t version, const char *error_reason)
@@ -707,12 +757,19 @@ esp_err_t mqtt_handler_publish_config_status(bool applied, uint32_t version, con
     char *json_out = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
 
-    if (json_out != NULL) {
-        esp_mqtt_client_publish(s_mqtt_client, SORTIX_TOPIC_CONFIG_STATUS, json_out, 0, 1, 0);
-        free(json_out);
-        return ESP_OK;
+    return mqtt_queue_publish_owned(SORTIX_TOPIC_CONFIG_STATUS, json_out, 1, 0);
+}
+
+void mqtt_handler_flush_tx(void)
+{
+    if (s_tx_queue == NULL) return;
+    mqtt_tx_msg_t msg;
+    while (xQueueReceive(s_tx_queue, &msg, 0) == pdTRUE) {
+        if (s_is_connected && s_mqtt_client != NULL && msg.payload != NULL) {
+            esp_mqtt_client_publish(s_mqtt_client, msg.topic, msg.payload, 0, msg.qos, msg.retain);
+        }
+        free(msg.payload);
     }
-    return ESP_ERR_NO_MEM;
 }
 
 esp_err_t mqtt_handler_publish_estop_ack(esp_err_t command_result)

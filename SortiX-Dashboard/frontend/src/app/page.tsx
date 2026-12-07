@@ -47,7 +47,7 @@ export default function DashboardPage() {
     !isSimulation &&
     mqttStatus === "connected" &&
     telemetry.last_heartbeat !== "" &&
-    Date.now() - new Date(telemetry.last_heartbeat).getTime() < 6000;
+    Date.now() - new Date(telemetry.last_heartbeat).getTime() < 15000;
 
   // Tính độ tin cậy AI trung bình thực tế chỉ trên các record có confidence hợp lệ
   const validRecords = records.filter(
@@ -84,7 +84,7 @@ export default function DashboardPage() {
   const isArm2On = arm2Active || telemetry.arm2_active;
   const isS1Detected = telemetry.s1_entry || visualItems.some((item) => item.s1Triggered || (item.progress >= 5 && item.progress <= 20));
   const isEstopActive = isSystemLocked || telemetry.estop_pressed;
-  const isEncoderActive = isConveyorActive && (telemetry.encoder_count ?? 0) > 0;
+  const isEncoderActive = isConveyorActive && (telemetry.encoder_count ?? 0) !== 0;
   const isLdrActive = Boolean(telemetry.ldr_active);
   const isStartBtnActive = isSimulation ? isRunning : Boolean(telemetry.start_btn_pressed);
   const isLedStatusActive = isRunning || isEstopActive;
@@ -97,7 +97,7 @@ export default function DashboardPage() {
       category: "actuator",
       type: "servo",
       isOn: isArm1On,
-      description: "Gạt phân loại phôi vào Khay 1 (Vị trí 200mm)",
+      description: "Gạt phân loại phôi vào Khay 1 (Vị trí 250mm)",
     },
     {
       id: "servo_2",

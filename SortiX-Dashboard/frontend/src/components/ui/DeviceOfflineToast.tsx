@@ -94,7 +94,7 @@ export const DeviceOfflineToast: React.FC<DeviceOfflineToastProps> = ({
             </div>
             <div className="flex items-center justify-between text-rose-200">
               <span className="text-slate-400">Tín hiệu cuối:</span>
-              <span className="font-bold text-amber-300">{lastSeen} (Timeout &gt; 6s)</span>
+              <span className="font-bold text-amber-300">{lastSeen} (Timeout &gt; 15s)</span>
             </div>
           </div>
 

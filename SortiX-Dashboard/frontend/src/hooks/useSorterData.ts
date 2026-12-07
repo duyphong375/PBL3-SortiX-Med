@@ -292,17 +292,18 @@ export function useSorterData({ configRef, onSpawnRealVisualItem, onPublishComma
       const targetBin = determineTargetBin(detection.brand_id, configRef.current, detection.confidence);
       
       // Direct visualization on belt if in Real Mode
+      // Vị trí buồng Camera AI là 100mm / 650mm (~15% hành trình băng tải)
       if (!isSimulationRef.current && onSpawnRealVisualItem) {
         const newItem: VisualItem = {
           id: detection.product_id,
           brandKey: detection.brand_id,
-          progress: 0,
+          progress: 15,
           targetBin: targetBin,
           yOffset: 0,
           opacity: 1,
           deflected: false,
           sorted: false,
-          s1Triggered: true, // We assume it's detected at S1
+          s1Triggered: true, // Đã đi qua S1 (0mm) và đang tại buồng Camera (100mm = 15%)
           isSim: false,
           confidence: detection.confidence,
           timestamp: detection.timestamp || new Date().toISOString(),

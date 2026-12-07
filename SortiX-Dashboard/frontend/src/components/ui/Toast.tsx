@@ -1,9 +1,18 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from "lucide-react";
 
 export type ToastType = "success" | "error" | "warning" | "info";
+
+const DEFAULT_INFO_TOAST_DURATION_MS = 4000;
+const DEFAULT_ALERT_TOAST_DURATION_MS = 5000;
+
+function getDefaultDuration(type: ToastType): number {
+  return type === "error" || type === "warning"
+    ? DEFAULT_ALERT_TOAST_DURATION_MS
+    : DEFAULT_INFO_TOAST_DURATION_MS;
+}
 
 export interface ToastItem {
   id: string;
@@ -17,10 +26,10 @@ interface ToastContextType {
   toasts: ToastItem[];
   addToast: (toast: Omit<ToastItem, "id">) => void;
   removeToast: (id: string) => void;
-  success: (message: string, title?: string) => void;
-  error: (message: string, title?: string) => void;
-  warning: (message: string, title?: string) => void;
-  info: (message: string, title?: string) => void;
+  success: (message: string, title?: string, duration?: number) => void;
+  error: (message: string, title?: string, duration?: number) => void;
+  warning: (message: string, title?: string, duration?: number) => void;
+  info: (message: string, title?: string, duration?: number) => void;
 }
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
@@ -32,37 +41,32 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback(
-    (toast: Omit<ToastItem, "id">) => {
-      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const duration = toast.duration ?? 4000;
-      const newToast: ToastItem = { ...toast, id, duration };
+  const addToast = useCallback((toast: Omit<ToastItem, "id">) => {
+    const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const duration = toast.duration ?? getDefaultDuration(toast.type);
+    const newToast: ToastItem = { ...toast, id, duration };
 
-      setToasts((prev) => [...prev.slice(-4), newToast]); // Giới hạn tối đa 5 toast trên màn hình
-
-      if (duration > 0) {
-        setTimeout(() => {
-          removeToast(id);
-        }, duration);
-      }
-    },
-    [removeToast]
-  );
+    setToasts((prev) => [...prev.slice(-4), newToast]); // Giới hạn tối đa 5 toast trên màn hình
+  }, []);
 
   const success = useCallback(
-    (message: string, title?: string) => addToast({ type: "success", title, message }),
+    (message: string, title?: string, duration?: number) =>
+      addToast({ type: "success", title, message, duration }),
     [addToast]
   );
   const error = useCallback(
-    (message: string, title?: string) => addToast({ type: "error", title, message }),
+    (message: string, title?: string, duration?: number) =>
+      addToast({ type: "error", title, message, duration }),
     [addToast]
   );
   const warning = useCallback(
-    (message: string, title?: string) => addToast({ type: "warning", title, message }),
+    (message: string, title?: string, duration?: number) =>
+      addToast({ type: "warning", title, message, duration }),
     [addToast]
   );
   const info = useCallback(
-    (message: string, title?: string) => addToast({ type: "info", title, message }),
+    (message: string, title?: string, duration?: number) =>
+      addToast({ type: "info", title, message, duration }),
     [addToast]
   );
 
@@ -110,11 +114,30 @@ function ToastContainer({
 
 function ToastCard({ toast, onRemove }: { toast: ToastItem; onRemove: () => void }) {
   const [isEntering, setIsEntering] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const duration = toast.duration ?? getDefaultDuration(toast.type);
+  const remainingRef = useRef<number>(duration);
+  const startedAtRef = useRef<number>(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsEntering(false), 50);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (duration <= 0 || isPaused) return;
+    startedAtRef.current = Date.now();
+    const timer = setTimeout(() => {
+      onRemove();
+    }, Math.max(0, remainingRef.current));
+    return () => {
+      clearTimeout(timer);
+      if (startedAtRef.current > 0) {
+        const elapsed = Date.now() - startedAtRef.current;
+        remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      }
+    };
+  }, [duration, isPaused, onRemove]);
 
   const config = {
     success: {
@@ -156,6 +179,8 @@ function ToastCard({ toast, onRemove }: { toast: ToastItem; onRemove: () => void
   return (
     <div
       role="alert"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
       className={`pointer-events-auto relative overflow-hidden rounded-xl border p-3.5 shadow-2xl backdrop-blur-md transition-all duration-300 transform ${
         config.border
       } ${config.bg} ${

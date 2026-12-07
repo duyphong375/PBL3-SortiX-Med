@@ -8,10 +8,10 @@
     "must_change_password": false,
     "role": "admin",
     "status": "active",
-    "is_online": false,
-    "last_login_at": "2026-11-20T15:24:15.453Z",
+    "is_online": true,
+    "last_login_at": "2026-12-07T16:32:06.014Z",
     "created_at": "2026-01-10T08:00:00.000Z",
-    "updated_at": "2026-11-20T15:24:15.453Z",
+    "updated_at": "2026-12-07T16:32:06.014Z",
     "reset_otp": null,
     "reset_otp_expires_at": null
   },
@@ -73,9 +73,9 @@
     "role": "user",
     "status": "active",
     "is_online": false,
-    "last_login_at": "2026-11-20T07:48:01.925Z",
+    "last_login_at": "2026-11-21T06:41:06.528Z",
     "created_at": "2026-09-17T16:10:42.329Z",
-    "updated_at": "2026-11-20T07:48:23.773Z",
+    "updated_at": "2026-11-21T06:41:09.842Z",
     "reset_otp": null,
     "reset_otp_expires_at": null
   }

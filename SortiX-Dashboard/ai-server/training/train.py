@@ -68,17 +68,20 @@ def main():
     model = YOLO(str(base_model_file))
 
     # Huan luyen model 3 lop SortiX-Med (cotton, scissor, syringe)
-    # Tang cuong hsv_v, scale, flipud giup chiu nguoc sang va nhan dien da khoang cach tot hon
+    # Tang cuong degrees, hsv_s, hsv_v, scale, fliplr, flipud giup chiu nguoc sang va nhan dien da goc/da kich co
     model.train(
         data=str(data_file),
-        epochs=80,
+        epochs=70,
         imgsz=640,
         batch=16 if torch.cuda.is_available() else 8,
         device=device,
         workers=2,
-        patience=20,
+        patience=18,
+        degrees=15.0,
+        hsv_s=0.4,
         hsv_v=0.5,
         scale=0.6,
+        fliplr=0.5,
         flipud=0.5,
         project=str(BASE_DIR / "runs"),
         name=RUN_NAME,

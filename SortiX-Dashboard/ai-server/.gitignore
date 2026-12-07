@@ -16,6 +16,11 @@ training/raw_captures/
 training/raw_captures_bo_sung/
 training/auto_labeled_for_review/
 training/auto_labeled_bo_sung_for_review/
+auto_labeled_v2_for_review/
+training/auto_labeled_v2_for_review/
+
+# Backup model weights
+weights/best_v1_backup.pt
 
 # Runtime camera IP selection files
 .last_camera_ip

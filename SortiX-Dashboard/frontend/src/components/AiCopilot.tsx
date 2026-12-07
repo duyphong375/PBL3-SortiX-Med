@@ -557,6 +557,7 @@ export const AiCopilot: React.FC = () => {
   const [sessionId, setSessionId] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -681,9 +682,23 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
     }
   }, [messages, isOpen, isLoading]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const showToast = (text: string, type: "success" | "error" = "success") => {
     setToastMessage({ text, type });
-    setTimeout(() => setToastMessage(null), 3500);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+      toastTimerRef.current = null;
+    }, type === "error" ? 5000 : 3500);
   };
 
   const saveMessages = (newMessages: ChatMessage[]) => {
@@ -1962,14 +1977,13 @@ Trợ lý kỹ thuật thông minh kết nối trực tiếp với **Next.js Das
                       try {
                         const res = await fetch("/api/telegram/webhook");
                         const data = await res.json();
-                        setToastMessage({
-                          text: data.bot_configured ? "Bot đã kết nối sẵn sàng!" : "Chưa cấu hình TELEGRAM_BOT_TOKEN trong .env",
-                          type: data.bot_configured ? "success" : "error",
-                        });
+                        showToast(
+                          data.bot_configured ? "Bot đã kết nối sẵn sàng!" : "Chưa cấu hình TELEGRAM_BOT_TOKEN trong .env",
+                          data.bot_configured ? "success" : "error"
+                        );
                       } catch {
-                        setToastMessage({ text: "Lỗi kết nối Webhook", type: "error" });
+                        showToast("Lỗi kết nối Webhook", "error");
                       }
-                      setTimeout(() => setToastMessage(null), 2500);
                     }}
                     className={`px-2 py-0.5 rounded text-[10px] font-medium transition border cursor-pointer ${
                       isLight

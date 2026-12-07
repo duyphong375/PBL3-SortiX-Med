@@ -68,6 +68,11 @@ esp_err_t mqtt_handler_publish_config_status(bool applied, uint32_t version, con
  */
 esp_err_t mqtt_handler_publish_estop_ack(esp_err_t command_result);
 
+/**
+ * @brief Xả hàng đợi bản tin MQTT TX không chặn (gọi định kỳ từ task_mqtt).
+ */
+void mqtt_handler_flush_tx(void);
+
 #ifdef __cplusplus
 }
 #endif

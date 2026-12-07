@@ -6,6 +6,7 @@
 #include "esp_netif.h"
 #include "esp_log.h"
 #include "esp_random.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "esp_mac.h"
@@ -16,15 +17,25 @@ static const char *TAG = "WIFI_MGR";
 
 #define WIFI_CONNECTED_BIT      BIT0
 #define WIFI_FAIL_BIT           BIT1
-#define MAX_RETRY_COUNT         5
+#define WIFI_RECONNECT_DELAY_US 1500000ULL
 
 static EventGroupHandle_t s_wifi_event_group = NULL;
 static esp_netif_t *s_sta_netif = NULL;
+static esp_timer_handle_t s_reconnect_timer = NULL;
 
 static int s_retry_num = 0;
 static bool s_is_connected = false;
 static char s_ip_address[32] = "0.0.0.0";
 static bool s_is_5ghz = false;
+
+static void wifi_reconnect_timer_cb(void *arg)
+{
+    (void)arg;
+    if (!s_is_connected) {
+        ESP_LOGI(TAG, "Reconnecting Wi-Fi Station (attempt #%d)...", s_retry_num);
+        esp_wifi_connect();
+    }
+}
 
 static void wifi_event_handler(void *arg, esp_event_base_t event_base,
                                int32_t event_id, void *event_data)
@@ -33,12 +44,25 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
         ESP_LOGI(TAG, "Wi-Fi Station started, connecting to Hotspot/AP...");
         esp_wifi_connect();
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
+        wifi_event_sta_disconnected_t *disc = (wifi_event_sta_disconnected_t *)event_data;
+        uint8_t reason = (disc != NULL) ? disc->reason : 0;
         s_is_connected = false;
         strncpy(s_ip_address, "0.0.0.0", sizeof(s_ip_address));
         s_retry_num++;
-        ESP_LOGW(TAG, "Wi-Fi Station disconnected. Auto-reconnecting to Hotspot (attempt #%d)...", s_retry_num);
-        esp_wifi_connect();
+        ESP_LOGW(TAG, "Wi-Fi Station disconnected (reason=%u). Scheduling reconnect #%d in 1.5s...",
+                 reason, s_retry_num);
+        if (s_reconnect_timer != NULL) {
+            (void)esp_timer_stop(s_reconnect_timer);
+            if (esp_timer_start_once(s_reconnect_timer, WIFI_RECONNECT_DELAY_US) != ESP_OK) {
+                esp_wifi_connect();
+            }
+        } else {
+            esp_wifi_connect();
+        }
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
+        if (s_reconnect_timer != NULL) {
+            (void)esp_timer_stop(s_reconnect_timer);
+        }
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
         snprintf(s_ip_address, sizeof(s_ip_address), IPSTR, IP2STR(&event->ip_info.ip));
         s_is_connected = true;
@@ -84,10 +108,21 @@ esp_err_t wifi_manager_init(void)
                                                         NULL,
                                                         &instance_got_ip));
 
+    if (s_reconnect_timer == NULL) {
+        const esp_timer_create_args_t timer_args = {
+            .callback = &wifi_reconnect_timer_cb,
+            .name = "wifi_reconnect"
+        };
+        ESP_ERROR_CHECK(esp_timer_create(&timer_args, &s_reconnect_timer));
+    }
+
     const sortix_sys_config_t *sys_cfg = nvs_config_get();
     wifi_config_t wifi_config = {0};
     strncpy((char *)wifi_config.sta.ssid, sys_cfg->wifi_ssid, sizeof(wifi_config.sta.ssid));
     strncpy((char *)wifi_config.sta.password, sys_cfg->wifi_pass, sizeof(wifi_config.sta.password));
+    wifi_config.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+    wifi_config.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+    wifi_config.sta.failure_retry_cnt = 5;
     wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
     if (sys_cfg->wifi_pass[0] == '\0') {
         wifi_config.sta.threshold.authmode = WIFI_AUTH_OPEN;
@@ -97,6 +132,7 @@ esp_err_t wifi_manager_init(void)
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE)); // Tắt ngủ modem để giữ MQTT/HTTP ổn định trên Hotspot
 
     return ESP_OK;
 }

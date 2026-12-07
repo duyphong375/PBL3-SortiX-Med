@@ -1,14 +1,630 @@
 [
   {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:28:55.453Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796660935454_5tg2g"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T16:23:06.639Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796660586911_6c2nb"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T16:16:24.391Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796660184665_7ruco"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T16:08:12.676Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659692946_hikh1"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:05:43.306Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659543306_0c22d"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:05:06.988Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659506988_v1d8l"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:04:31.708Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659471708_k0ujj"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:03:52.382Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659432382_ef5bx"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T16:02:02.468Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659322468_qi4xc"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T15:59:05.045Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659145045_b6qzf"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T15:58:27.711Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796659107711_bc0fs"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:55:19.963Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796655320226_pkh8z"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T14:48:15.724Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796654895724_5pklv"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:39:11.315Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796654351601_it3g0"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 13/13 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:36:59.607Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796654219908_c26o9"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:30:15.213Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653815498_koi23"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:29:49.100Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653789387_pudyy"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T14:28:56.739Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653736739_rufiy"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:24:46.307Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653486593_7n1zh"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:22:06.699Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653326988_f4s68"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T14:20:37.321Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796653237601_l3558"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "ESP32_MAIN_CONTROLLER",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T08:51:47.657Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796633507658_2gsgf"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "ESP32_MAIN_CONTROLLER",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T08:42:56.417Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796632976417_lotgg"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T08:24:36.231Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796631876231_cv1ca"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T08:16:28.770Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796631389055_dw9wz"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T08:13:50.873Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796631231134_to4ea"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T08:03:40.409Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796630620668_e1mhn"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T08:03:01.460Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796630581738_raxam"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T07:57:59.250Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796630279250_thxfz"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T07:55:56.221Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796630156221_xtyd8"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_BLUE_02",
+    "triggered_by": "STORAGE_BIN_BLUE_02",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Xanh (#02) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-07T07:53:36.327Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796630016590_ckiqh"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T07:50:40.739Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796629840739_uka5s"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T07:49:25.152Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796629765152_yxnum"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-07T07:48:43.808Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796629723808_0iuzl"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T10:03:25.969Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796551405969_3wz1i"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T10:01:44.146Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796551304146_1si1b"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T10:01:00.797Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796551260797_l6v4k"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T10:00:24.523Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796551224523_m1by3"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 5/5 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-06T09:58:58.897Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796551139129_ewr27"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:54:56.763Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550896763_ixny5"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:54:15.414Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550855415_q9osl"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:50:19.133Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550619133_prosi"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:47:36.728Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550456728_hsp9o"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:46:58.378Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550418378_6w9vt"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "ESP32_MAIN_CONTROLLER",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:40:04.774Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796550004774_uccxc"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:24:42.669Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796549082669_pj1vx"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:24:02.415Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796549042415_r891l"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:21:38.598Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796548898598_udsy5"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:04:09.464Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796547849464_toxau"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T09:00:28.133Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796547628133_b3s68"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "ESP32_MAIN_CONTROLLER",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T08:08:09.443Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796544489443_blxgh"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T08:04:23.672Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796544263672_al7y2"
+  },
+  {
+    "event": "bin_full",
+    "severity": "warning",
+    "station_id": "BIN_RED_01",
+    "triggered_by": "STORAGE_BIN_RED_01",
+    "description": "[ĐẦY KHAY CHỨA] Khay phân loại sản phẩm Đỏ (#01) đã đạt giới hạn 31/31 cái. Vui lòng thay thế khay rỗng mới",
+    "timestamp": "2026-12-06T07:48:04.355Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796543284362_bwob8"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T07:45:10.051Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796543110051_lfzet"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "sorter_01",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-06T07:36:57.545Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796542617545_jd350"
+  },
+  {
+    "event": "device_offline",
+    "severity": "error",
+    "station_id": "ESP32_MAIN_CONTROLLER",
+    "triggered_by": "HEARTBEAT_WATCHDOG",
+    "description": "[MẤT KẾT NỐI THIẾT BỊ] Vi điều khiển trung tâm (ESP32) đã ngoại tuyến! Dữ liệu cảm biến thời gian thực bị ngắt",
+    "timestamp": "2026-12-04T15:28:29.952Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796398109952_lxpyw"
+  },
+  {
     "event": "temperature_warning",
     "severity": "warning",
     "station_id": "Main_Drive_Motor / Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 79.2°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:45:02.028Z",
+    "timestamp": "2026-12-04T08:53:09.532Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795229102028_1aehw"
+    "id": "notif_1796374389532_1mwuu"
   },
   {
     "event": "temperature_warning",
@@ -16,10 +632,10 @@
     "station_id": "Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] CPU máy chủ Edge AI đang ở mức 82°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:45:02.014Z",
+    "timestamp": "2026-12-04T08:53:09.522Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795229102014_a1xk0"
+    "id": "notif_1796374389522_7bqgy"
   },
   {
     "event": "temperature_warning",
@@ -27,10 +643,10 @@
     "station_id": "Main_Drive_Motor / Edge_AI_Box",
     "triggered_by": "TEMP_SENSOR_TELEMETRY",
     "description": "[QUÁ NHIỆT] Động cơ truyền động chính đang ở mức 78.5°C (Ngưỡng an toàn: 75°C). Khuyến nghị kiểm tra quạt tản nhiệt hoặc giảm tải",
-    "timestamp": "2026-11-21T02:45:02.012Z",
+    "timestamp": "2026-12-04T08:53:09.521Z",
     "mode": "realtime",
     "status": "unprocessed",
-    "id": "notif_1795229102013_izn7g"
+    "id": "notif_1796374389521_6fgdy"
   },
   {
     "event": "mqtt_connected",
@@ -38,10 +654,10 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "AUTO_RECONNECT_SERVICE",
     "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
-    "timestamp": "2026-11-21T02:45:01.891Z",
+    "timestamp": "2026-12-04T08:53:09.461Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101891_cq04k"
+    "id": "notif_1796374389461_njzcw"
   },
   {
     "event": "mqtt_disconnected",
@@ -49,11 +665,11 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "TCP_SOCKET_WATCHDOG",
     "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 2 (Reconnecting...)",
-    "timestamp": "2026-11-21T02:45:01.887Z",
+    "timestamp": "2026-12-04T08:53:09.459Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101887_mk5re",
-    "resolved_at": "2026-11-21T02:45:01.892Z",
+    "id": "notif_1796374389459_sak0r",
+    "resolved_at": "2026-12-04T08:53:09.461Z",
     "resolved_by": "MQTT_RECOVERY"
   },
   {
@@ -62,10 +678,10 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "AUTO_RECONNECT_SERVICE",
     "description": "[ĐÃ PHỤC HỒI] Kết nối MQTT Broker thành công",
-    "timestamp": "2026-11-21T02:45:01.885Z",
+    "timestamp": "2026-12-04T08:53:09.458Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101885_2iuec"
+    "id": "notif_1796374389458_hwdew"
   },
   {
     "event": "mqtt_disconnected",
@@ -73,12 +689,23 @@
     "station_id": "MQTT_BROKER",
     "triggered_by": "TCP_SOCKET_WATCHDOG",
     "description": "[MẤT KẾT NỐI MẠNG] Mất liên lạc với MQTT Broker! Đang thử kết nối lại lần thứ 3 (Reconnecting...)",
-    "timestamp": "2026-11-21T02:45:01.883Z",
+    "timestamp": "2026-12-04T08:53:09.456Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101883_v9dq0",
-    "resolved_at": "2026-11-21T02:45:01.886Z",
+    "id": "notif_1796374389456_230n3",
+    "resolved_at": "2026-12-04T08:53:09.458Z",
     "resolved_by": "MQTT_RECOVERY"
+  },
+  {
+    "event": "shift_summary",
+    "severity": "info",
+    "station_id": "SHIFT_SUPERVISOR",
+    "triggered_by": "SHIFT_END_TRIGGER",
+    "description": "[BÁO CÁO 1 NGÀY LÀM VIỆC] Ca 1 - Buổi sáng: Tổng 1.250 sản phẩm (Đạt 94.4%). Nhấn để xem chi tiết",
+    "timestamp": "2026-09-18T17:00:00.000Z",
+    "mode": "realtime",
+    "status": "unprocessed",
+    "id": "notif_1796374389480_hysni"
   },
   {
     "event": "emergency_stop",
@@ -89,8 +716,8 @@
     "timestamp": "2026-09-18T10:15:30.000Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101718_t0chy",
-    "resolved_at": "2026-11-21T02:45:01.719Z",
+    "id": "notif_1796374389419_tfgw9",
+    "resolved_at": "2026-12-04T08:53:09.420Z",
     "resolved_by": "admin1"
   },
   {
@@ -102,8 +729,8 @@
     "timestamp": "2026-09-18T10:15:30.000Z",
     "mode": "realtime",
     "status": "resolved",
-    "id": "notif_1795229101695_lddxl",
-    "resolved_at": "2026-11-21T02:45:01.716Z",
+    "id": "notif_1796374389401_h1bxq",
+    "resolved_at": "2026-12-04T08:53:09.418Z",
     "resolved_by": "admin1"
   }
 ]

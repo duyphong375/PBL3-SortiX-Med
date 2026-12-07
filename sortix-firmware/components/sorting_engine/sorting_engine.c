@@ -320,6 +320,10 @@ void sorting_engine_update(void)
     float dist_s1_servo2 = (sys_cfg->dist_s1_servo2_mm > 0.0f) ? sys_cfg->dist_s1_servo2_mm : DIST_S1_TO_SERVO2_MM;
     float dist_s1_end    = (sys_cfg->dist_s1_end_mm > 0.0f) ? sys_cfg->dist_s1_end_mm : DIST_S1_TO_END_MM;
 
+    // Đọc trạng thái FSM trước khi lấy s_sorting_mutex để tránh khóa chéo (AB-BA deadlock) với s_state_mutex
+    system_state_t current_state = state_machine_get_state();
+    bool request_stop_event = false;
+
     xSemaphoreTake(s_sorting_mutex, portMAX_DELAY);
 
     if (!s_encoder_sample_valid) {
@@ -331,7 +335,7 @@ void sorting_engine_update(void)
 
     // Khi hệ thống đang ở chế độ chờ IDLE / STOPPED / ESTOP / JAMMED:
     // Không thực thi điều khiển băng tải hoặc Servo tự động (tránh xung đột với lệnh Test thủ công từ Web)
-    if (state_machine_get_state() != SYSTEM_STATE_RUNNING) {
+    if (current_state != SYSTEM_STATE_RUNNING) {
         if (s_pending_config.pending_apply) {
             s_active_config = s_pending_config;
             s_pending_config.pending_apply = false;
@@ -413,8 +417,8 @@ void sorting_engine_update(void)
             if (!item->reported_error) {
                 item->reported_error = true;
                 item->state = ITEM_STATE_TIMEOUT;
-                state_machine_process_event(SYSTEM_EVENT_STOP);
-                ESP_LOGW(TAG, "Item #%lu: Vision timeout under PAUSE_AND_HOLD -> stopped belt", item->id);
+                request_stop_event = true;
+                ESP_LOGW(TAG, "Item #%lu: Vision timeout under PAUSE_AND_HOLD -> stopping belt", item->id);
             }
 #else
             item->target_bin = s_active_config.default_bin;
@@ -502,7 +506,7 @@ void sorting_engine_update(void)
     //   BĂNG TẢI CHẠY TIẾP LIÊN TỤC!
     // -------------------------------------------------------------------------
     static bool s_was_paused_by_servo = false;
-    if (state_machine_get_state() == SYSTEM_STATE_RUNNING) {
+    if (current_state == SYSTEM_STATE_RUNNING && !request_stop_event) {
         bool must_pause_belt = any_actuating_now ||
                                servo_is_busy(SERVO_ID_1) ||
                                servo_is_busy(SERVO_ID_2);
@@ -545,6 +549,10 @@ void sorting_engine_update(void)
         }
     }
     xSemaphoreGive(s_sorting_mutex);
+
+    if (request_stop_event) {
+        state_machine_process_event(SYSTEM_EVENT_STOP);
+    }
 }
 
 esp_err_t sorting_engine_apply_config_json(const char *json_str, bool *out_applied,

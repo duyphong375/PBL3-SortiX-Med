@@ -8,7 +8,8 @@ async function publishConfigToHardware(config: unknown): Promise<boolean> {
   const controlSecret = process.env.SORTIX_CONTROL_SECRET || process.env.MQTT_CONTROL_SECRET;
   const brokerUrl = process.env.MQTT_BROKER_URL?.trim() || "";
   if (!controlSecret || controlSecret.length < 16 || !config || typeof config !== "object" ||
-      (!brokerUrl.startsWith("mqtts://") && !brokerUrl.startsWith("wss://"))) return false;
+      (!brokerUrl.startsWith("mqtts://") && !brokerUrl.startsWith("wss://") &&
+       !brokerUrl.startsWith("mqtt://") && !brokerUrl.startsWith("ws://"))) return false;
   const mqttUsername = process.env.MQTT_USERNAME?.trim() || "";
   const mqttPassword = process.env.MQTT_PASSWORD || "";
   if ((mqttUsername === "") !== (mqttPassword === "")) return false;

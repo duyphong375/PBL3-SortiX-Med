@@ -17,7 +17,7 @@ export interface UseConveyorPhysicsProps {
   realBinCountsRef: React.MutableRefObject<{ bin1: number; bin2: number; bin3: number }>;
   binCapacitiesRef?: React.MutableRefObject<{ bin1: number; bin2: number; bin3: number }>;
   onItemSorted: (item: VisualItem, actualBin: number) => void;
-  onPublishCommand?: (cmd: string, value?: number) => void;
+  onPublishCommand?: (cmd: string, value?: number) => void | Promise<boolean>;
   onJamDetected?: (payload: JamDetectedPayload) => void;
   isJammed?: boolean;
   isBinFull?: boolean;
@@ -164,8 +164,23 @@ export function useConveyorPhysics({
       ...prev,
       conveyor_running: isSim ? (nextState && hasActive) : nextState,
     }));
-    onPublishCommand?.(nextState ? "START" : "STOP");
+    const publishResult = onPublishCommand?.(nextState ? "START" : "STOP");
     void updateSyncState({ isRunning: nextState });
+    if (!isSim && publishResult && typeof (publishResult as Promise<boolean>).then === "function") {
+      void (publishResult as Promise<boolean>).then((ok) => {
+        if (!ok) {
+          lastUserCommandTimeRef.current = 0;
+          isRunningRef.current = !nextState;
+          isUserPausedRef.current = nextState;
+          setIsRunning(!nextState);
+          setTelemetry((prev) => ({
+            ...prev,
+            conveyor_running: !nextState,
+          }));
+          void updateSyncState({ isRunning: !nextState });
+        }
+      });
+    }
   }, [onPublishCommand, setTelemetry, telemetryRef, isSimulationRef, lastUserCommandTimeRef]);
 
   const handleEmergencyStop = useCallback(() => {

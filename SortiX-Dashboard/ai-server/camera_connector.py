@@ -22,7 +22,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
 LAST_IP_FILE = BASE_DIR / ".last_camera_ip"
-DEFAULT_IP = "192.168.137.139"
+DEFAULT_IP = "192.168.137.48"
 DEFAULT_DROIDCAM_PORT = 4747
 
 EXIT_READY = 0

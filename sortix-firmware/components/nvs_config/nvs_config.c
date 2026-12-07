@@ -83,6 +83,14 @@ esp_err_t nvs_config_init(void)
             loaded.dist_s1_end_mm = DIST_S1_TO_END_MM;
             loaded.counts_per_mm = CALIB_ENCODER_COUNTS_PER_MM;
             loaded.fallback_policy = SORTIX_FALLBACK_POLICY;
+            // Nếu NVS đang rỗng hoặc lưu 1 trong 2 preset mặc định (Local / EMQX),
+            // tự động đồng bộ theo lựa chọn SORTIX_USE_LOCAL_MQTT_BROKER trong app_config.h
+            if (loaded.mqtt_broker_uri[0] == '\0' ||
+                strcmp(loaded.mqtt_broker_uri, "mqtt://192.168.137.1:1883") == 0 ||
+                strcmp(loaded.mqtt_broker_uri, "mqtts://broker.emqx.io:8883") == 0) {
+                strncpy(loaded.mqtt_broker_uri, DEFAULT_MQTT_BROKER_URI, sizeof(loaded.mqtt_broker_uri) - 1);
+                loaded.mqtt_broker_uri[sizeof(loaded.mqtt_broker_uri) - 1] = '\0';
+            }
             memcpy(&s_config, &loaded, sizeof(sortix_sys_config_t));
             ESP_LOGI(TAG, "Loaded configuration from NVS (SSID: %s, MQTT: %s, S1->Servo1=%.0fmm, Servo2=%.0fmm, End=%.0fmm)",
                      s_config.wifi_ssid, s_config.mqtt_broker_uri,

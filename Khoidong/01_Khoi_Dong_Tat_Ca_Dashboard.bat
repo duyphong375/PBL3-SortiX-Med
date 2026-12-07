@@ -16,11 +16,13 @@ echo =====================================================================
 echo    SORTIX-MED: KHỞI ĐỘNG TOÀN BỘ DASHBOARD ^& AI CAMERA
 echo =====================================================================
 echo.
-echo [1/4] Đang kiểm tra và giải phóng các cổng mạng (3000, 5000, 8000)...
+echo [1/4] Đang kiểm tra và giải phóng các cổng mạng (1883, 3000, 5000, 8000, 9001)...
 cd /d "%DASHBOARD_DIR%"
+node scripts/free-port.cjs 1883
 node scripts/free-port.cjs 3000
 node scripts/free-port.cjs 5000
 node scripts/free-port.cjs 8000
+node scripts/free-port.cjs 9001
 
 echo [2/4] Đang khởi chạy AI Camera Server (:8000)...
 if exist "%AI_SERVER_DIR%\run_camera.bat" (

@@ -56,6 +56,10 @@ static void handle_start_button_toggle(int64_t now_us)
         state_machine_process_event(SYSTEM_EVENT_STOP);
     } else {
         ESP_LOGI(TAG, "Hardware Button GPIO23 pressed -> Waking up MCU to START (RUNNING)");
+        if (state_machine_get_state() == SYSTEM_STATE_STOPPED && sorting_engine_has_unresolved_items()) {
+            ESP_LOGW(TAG, "Hardware Button GPIO23 pressed -> Clearing unresolved/timeout items for local restart");
+            sorting_engine_clear_unresolved();
+        }
         if (s_s1_queue != NULL) {
             xQueueReset(s_s1_queue);
         }
@@ -232,6 +236,9 @@ static void task_mqtt(void *pvParameters)
                 last_heartbeat_tick = now;
                 mqtt_handler_publish_heartbeat();
             }
+
+            // Xả toàn bộ bản tin queued từ task_sorting/task_conveyor/button trong ngữ cảnh riêng của task_mqtt
+            mqtt_handler_flush_tx();
         }
 
         vTaskDelay(pdMS_TO_TICKS(200));

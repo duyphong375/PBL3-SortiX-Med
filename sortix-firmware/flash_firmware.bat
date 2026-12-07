@@ -30,8 +30,9 @@ powershell -NoProfile -Command ^
 echo.
 
 set "COMPORT="
-set /p COMPORT="Nhập cổng COM của ESP32-C5 (ví dụ COM12 hoặc 12, Enter để dùng COM12): "
-set "COMPORT=%COMPORT: =%"
+set /p "COMPORT=Nhập cổng COM của ESP32-C5 (ví dụ COM12 hoặc 12, Enter để dùng COM12): "
+if defined COMPORT set "COMPORT=%COMPORT: =%"
+if not defined COMPORT set "COMPORT=COM12"
 if "%COMPORT%"=="" set "COMPORT=COM12"
 echo %COMPORT%| findstr /r "^[0-9][0-9]*$" >nul && set "COMPORT=COM%COMPORT%"
 
@@ -46,15 +47,13 @@ if %EXIT_CODE% equ 0 (
     echo [THÀNH CÔNG] Firmware đã được nạp hoàn tất vào ESP32-C5!
     echo ============================================================
     echo.
-    echo HƯỚNG DẪN KẾT NỐI WI-FI TẠI NHÀ BẠN:
-    echo 1. Sau khi nạp xong, nhấn nút RST ^(hoặc cắm lại cáp USB^) để khởi động.
-    echo 2. Chờ 10 giây, ESP32-C5 sẽ tự động phát mạng Wi-Fi:
-    echo      - Tên Wi-Fi ^(SSID^): SortiX-Setup
+    echo HƯỚNG DẪN KẾT NỐI WI-FI HOTSPOT:
+    echo 1. Bật Mobile Hotspot trên Laptop Windows với thông tin:
+    echo      - Tên Wi-Fi ^(SSID^): PBL3_NHOM5
     echo      - Mật khẩu:         12345678
-    echo 3. Dùng điện thoại hoặc laptop kết nối vào mạng 'SortiX-Setup'.
-    echo 4. Trình duyệt sẽ tự mở ^(hoặc tự vào địa chỉ http://192.168.4.1^).
-    echo 5. Nhập tên Wi-Fi và Mật khẩu Wi-Fi nhà bạn rồi nhấn 'Save ^& Restart'.
-    echo 6. ESP32-C5 sẽ lưu vĩnh viễn vào bộ nhớ flash và tự động kết nối Internet!
+    echo 2. Nhấn nút RST ^(hoặc cắm lại cáp USB^) để khởi động ESP32-C5.
+    echo 3. ESP32-C5 sẽ tự động kết nối vào Hotspot và nối tới Local MQTT Broker
+    echo    tại 192.168.137.1:1883 cùng HTTP Telemetry tại 192.168.137.1:5000!
     echo.
 ) else (
     echo.

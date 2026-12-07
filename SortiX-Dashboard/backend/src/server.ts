@@ -9,6 +9,7 @@ import { UserRoutes } from "./routes/userRoutes";
 import { AuthRoutes } from "./routes/authRoutes";
 import { SafetyRoutes } from "./routes/safetyRoutes";
 import { SSEService, shutdownSSE } from "./services/sseService";
+import { initLocalMqttBroker, shutdownLocalMqttBroker } from "./services/localMqttBroker";
 import { initBackendMQTT, shutdownBackendMQTT, publishControlCommand } from "./services/mqttService";
 import { resolveUserFromRequest, checkRolePermission, requireAdmin } from "./middlewares/authMiddleware";
 import { formatErrorResponse } from "./middlewares/errorMiddleware";
@@ -655,10 +656,13 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-  initBackendMQTT();
-  server.listen(ENV.PORT, () => {
-    console.log(`[SortiX Backend] Running on http://localhost:${ENV.PORT}`);
-  });
+  void (async () => {
+    await initLocalMqttBroker();
+    initBackendMQTT();
+    server.listen(ENV.PORT, () => {
+      console.log(`[SortiX Backend] Running on http://localhost:${ENV.PORT}`);
+    });
+  })();
 
   let shuttingDown = false;
   const shutdown = (signal: string) => {
@@ -666,6 +670,7 @@ if (require.main === module) {
     shuttingDown = true;
     console.log(`[SortiX Backend] Nhận ${signal}, đang đóng server an toàn...`);
     shutdownBackendMQTT();
+    shutdownLocalMqttBroker();
     shutdownSSE();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(1), 10_000).unref();

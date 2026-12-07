@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "sdkconfig.h"
 
 /**
  * =============================================================================
@@ -17,7 +18,11 @@
 #define FALLBACK_POLICY_DIVERT_TO_DEFAULT   1   // Tiếp tục chạy: Cho vật thể trôi về khay mặc định (Khay 3) liên tục không dừng
 
 #ifndef SORTIX_FALLBACK_POLICY
+#if defined(CONFIG_SORTIX_FALLBACK_POLICY_PAUSE)
+#define SORTIX_FALLBACK_POLICY              FALLBACK_POLICY_PAUSE_AND_HOLD
+#else
 #define SORTIX_FALLBACK_POLICY              FALLBACK_POLICY_DIVERT_TO_DEFAULT
+#endif
 #endif
 
 // =============================================================================
@@ -49,7 +54,21 @@
 // ESP32-C5 chỉ hoạt động ở chế độ Station (STA)
 #define DEFAULT_WIFI_SSID                   "PBL3_NHOM5"      // Tên điểm phát sóng Wi-Fi (SSID)
 #define DEFAULT_WIFI_PASS                   "12345678"                   // Mật khẩu Wi-Fi (để trống "" nếu không cài mật khẩu)
-#define DEFAULT_MQTT_BROKER_URI             "mqtts://broker.emqx.io:8883"                // Địa chỉ máy chủ MQTT Broker
+
+// =============================================================================
+// CHỌN CHẾ ĐỘ MQTT BROKER (Chỉ cần sửa 1 dòng dưới rồi nạp lại firmware ESP32-C5)
+//   1 = Dùng LOCAL MQTT Broker nội bộ trên Laptop (192.168.137.1:1883) -> KHUYÊN DÙNG KHI THI (không cần Internet)
+//   0 = Dùng CLOUD MQTT Broker EMQX qua Internet (mqtts://broker.emqx.io:8883) -> Cần Hotspot có Internet
+// * Nhớ đổi tương ứng trong SortiX-Dashboard/.env.local rồi chạy lại file .bat!
+// =============================================================================
+#define SORTIX_USE_LOCAL_MQTT_BROKER        0
+
+#if SORTIX_USE_LOCAL_MQTT_BROKER
+    #define DEFAULT_MQTT_BROKER_URI         "mqtt://192.168.137.1:1883"                // Local Aedes Broker trên Laptop Hotspot
+#else
+    #define DEFAULT_MQTT_BROKER_URI         "mqtts://broker.emqx.io:8883"                // Cloud Public Broker EMQX (TLS)
+#endif
+
 #define DEFAULT_HTTP_TELEMETRY_URL          "http://192.168.137.1:5000/api/telemetry"    // IP mặc định của Laptop khi bật Windows Mobile Hotspot
 
 // =============================================================================

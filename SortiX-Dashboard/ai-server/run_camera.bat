@@ -7,7 +7,7 @@ cd /d "%~dp0"
 set "PY_EXE=python"
 if exist ".venv\Scripts\python.exe" set "PY_EXE=.venv\Scripts\python.exe"
 
-set "DEFAULT_IP=192.168.137.139"
+set "DEFAULT_IP=192.168.137.48"
 set "ACTIVE_SRC_FILE=%~dp0.active_camera_source"
 set "INITIAL_ARG=%~1"
 if "%INITIAL_ARG%"=="" if defined CAMERA_SOURCE set "INITIAL_ARG=%CAMERA_SOURCE%"

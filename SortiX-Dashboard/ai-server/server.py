@@ -2,7 +2,7 @@
 SortiX-Med - AI Camera Server (YOLO11 + MQTT + FastAPI MJPEG Video Stream)
 
 Chay dong thoi:
-  1. Doc Camera iPhone DroidCam (URL Wi-Fi http://192.168.137.139:4747/video hoac USB index 1)
+  1. Doc Camera iPhone DroidCam (URL Wi-Fi http://192.168.137.48:4747/video hoac USB index 1)
   2. Nhan dien YOLO11 va gui JSON len MQTT topic sorter/sorter_01/vision
   3. Phat luong MJPEG tai http://localhost:8000/video_feed de nhung len Web Dashboard
 """
@@ -44,7 +44,7 @@ except ImportError:
 # ==========================================
 
 BASE_DIR = Path(__file__).resolve().parent
-DEFAULT_IPHONE_URL = "http://192.168.137.139:4747/video"
+DEFAULT_IPHONE_URL = "http://192.168.137.48:4747/video"
 CAMERA_SOURCE = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("CAMERA_SOURCE", DEFAULT_IPHONE_URL)
 CAMERA_STRICT_IP = os.environ.get("CAMERA_STRICT_IP", "0").strip() == "1"
 CAMERA_BACKEND = cv2.CAP_MSMF
@@ -54,10 +54,12 @@ STREAM_PORT = int(os.environ.get("AI_STREAM_PORT", "8000"))
 CHANGE_IP_EXIT_CODE = 42
 
 IMAGE_SIZE = 640
-CONFIDENCE = float(os.environ.get("AI_CONFIDENCE", "0.6"))
-COTTON_CONFIDENCE = float(os.environ.get("AI_COTTON_CONFIDENCE", "0.74"))
+CONFIDENCE = float(os.environ.get("AI_CONFIDENCE", "0.78"))
+SYRINGE_CONFIDENCE = float(os.environ.get("AI_SYRINGE_CONFIDENCE", "0.65"))
+COTTON_CONFIDENCE = float(os.environ.get("AI_COTTON_CONFIDENCE", "0.85"))
+MULTI_ITEM_MIN_CONF = float(os.environ.get("AI_MULTI_MIN_CONF", "0.50"))
 PUBLISH_INTERVAL = 2.5
-ABSENCE_RESET_SEC = 0.6
+ABSENCE_RESET_SEC = float(os.environ.get("AI_ABSENCE_RESET_SEC", "0.85"))
 VISION_STABLE_FRAMES = int(os.environ.get("VISION_STABLE_FRAMES", "3"))
 ENABLE_BELT_FOREGROUND_FILTER = os.environ.get("AI_BELT_FG_FILTER", "1").strip() != "0"
 COTTON_MIN_NON_GREEN_RATIO = float(os.environ.get("AI_COTTON_MIN_NON_GREEN", "0.24"))
@@ -67,12 +69,13 @@ STREAM_MAX_WIDTH = int(os.environ.get("AI_STREAM_MAX_WIDTH", "480"))
 ENABLE_ANTI_BACKLIGHT = os.environ.get("ANTI_BACKLIGHT", "0").strip() == "1"
 ENABLE_ROI_LOCK = os.environ.get("AI_ROI_ENABLED", "1").strip() != "0"
 ENABLE_ROI_CROP = os.environ.get("AI_ROI_CROP", "1").strip() != "0"
+ENABLE_ROI_MASK_INPUT = os.environ.get("AI_ROI_MASK_INPUT", "0").strip() == "1"
 DEFAULT_ROI = "auto"
 ROI_RAW = os.environ.get("AI_ROI", DEFAULT_ROI).strip()
-_RAW_BELT_FLOW = os.environ.get("AI_BELT_FLOW", "ltr").strip().lower()
-BELT_FLOW_DIRECTION = _RAW_BELT_FLOW if _RAW_BELT_FLOW in ("ltr", "rtl", "ttb", "btt") else "ltr"
-HANDOFF_JUMP_THRESHOLD = float(os.environ.get("AI_HANDOFF_JUMP", "0.18"))
-HANDOFF_MIN_INTERVAL_SEC = float(os.environ.get("AI_HANDOFF_MIN_SEC", "0.45"))
+_RAW_BELT_FLOW = os.environ.get("AI_BELT_FLOW", "rtl").strip().lower()
+BELT_FLOW_DIRECTION = _RAW_BELT_FLOW if _RAW_BELT_FLOW in ("ltr", "rtl", "ttb", "btt") else "rtl"
+HANDOFF_JUMP_THRESHOLD = float(os.environ.get("AI_HANDOFF_JUMP", "0.35"))
+HANDOFF_MIN_INTERVAL_SEC = float(os.environ.get("AI_HANDOFF_MIN_SEC", "0.95"))
 ENABLE_MULTI_ITEM_AUTO_STOP = os.environ.get("AI_MULTI_ITEM_AUTO_STOP", "1").strip() != "0"
 MULTI_ITEM_CONFIRM_FRAMES = max(1, int(os.environ.get("AI_MULTI_CONFIRM_FRAMES", "2")))
 MULTI_ITEM_EXIT_FRAMES = max(1, int(os.environ.get("AI_MULTI_EXIT_FRAMES", "2")))
@@ -334,7 +337,7 @@ def publish_vision(detections: list[dict], lead_item: dict | None = None) -> Non
 
 
 class _MultiItemStopTracker:
-    """Theo doi khi co >= 2 vat trong ROI va kich hoat dung bang tai ngay sau khi tat ca da qua khoi ROI."""
+    """Theo doi khi co >= 2 vat trong ROI va kich hoat dung bang tai ngay lap tuc."""
 
     def __init__(self) -> None:
         self.seen_frames = 0
@@ -356,34 +359,30 @@ class _MultiItemStopTracker:
 
         if detection_count >= 2:
             self.clear_frames = 0
-            self.seen_frames += 1
             if detection_count > self.peak_count:
                 self.peak_count = detection_count
-            if self.seen_frames >= MULTI_ITEM_CONFIRM_FRAMES:
-                self.latched = True
+            if not self.latched:
+                self.seen_frames += 1
+                if self.seen_frames >= MULTI_ITEM_CONFIRM_FRAMES:
+                    self.latched = True
+                    triggered_count = self.peak_count or detection_count
+                    if (now - self.last_stop_at) >= MULTI_ITEM_STOP_COOLDOWN_SEC:
+                        self.last_stop_at = now
+                        return triggered_count
             return None
 
-        if detection_count == 1:
-            # Con 1 vat chua thoat khoi ROI -> giu nguyen co latched, cho di qua het
-            self.seen_frames = 0
-            self.clear_frames = 0
-            return None
-
-        # Khung ROI da trong hoan toan (cac vat da di qua ROI)
         self.seen_frames = 0
         if self.latched:
             self.clear_frames += 1
             if self.clear_frames >= MULTI_ITEM_EXIT_FRAMES:
-                triggered_count = self.peak_count or 2
                 self.reset()
-                if (now - self.last_stop_at) >= MULTI_ITEM_STOP_COOLDOWN_SEC:
-                    self.last_stop_at = now
-                    return triggered_count
+        else:
+            self.clear_frames = 0
         return None
 
 
 def publish_multi_item_roi_stop(item_count: int) -> None:
-    """Gui lenh STOP toi ESP32 va canh bao len Dashboard sau khi >= 2 vat vua di qua ROI."""
+    """Gui lenh STOP toi ESP32 va canh bao len Dashboard ngay khi phat hien >= 2 vat trong ROI."""
     if not mqtt_connected:
         return
     now_iso = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -404,7 +403,7 @@ def publish_multi_item_roi_stop(item_count: int) -> None:
     }
     mqtt_cli.publish(TOPIC_CONTROL, json.dumps(control_payload), qos=1)
     mqtt_cli.publish(TOPIC_ALERTS, json.dumps(alert_payload), qos=1)
-    print(f"[AI-SAFETY] Phat hien {item_count} vat di qua ROI -> Da gui lenh STOP bang tai sau khi qua ROI")
+    print(f"[AI-SAFETY] Phat hien {item_count} vat trong ROI -> Da gui lenh STOP bang tai ngay lap tuc")
 
 
 # ==========================================
@@ -534,13 +533,16 @@ def _extract_latest_jpeg(buf: bytearray, boundary: bytes | None) -> bytes | None
     return None
 
 
+_DIRECT_HTTP_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
 def _read_http_mjpeg_once(url: str) -> tuple[bool, bool]:
     """Doc luong HTTP MJPEG (DroidCam) truc tiep, bo buffer an cua FFmpeg va timeout nhanh."""
     global camera_connected
     got_frame = False
     req = urllib.request.Request(url, headers={"User-Agent": "SortiX-AI/1.0"})
     try:
-        with urllib.request.urlopen(req, timeout=HTTP_STREAM_TIMEOUT_SEC) as resp:
+        with _DIRECT_HTTP_OPENER.open(req, timeout=HTTP_STREAM_TIMEOUT_SEC) as resp:
             ctype = (resp.headers.get("Content-Type") or "").lower()
             if "multipart" not in ctype and "image" not in ctype:
                 return False, False
@@ -673,17 +675,33 @@ def _publish_jpeg(jpeg_bytes: bytes) -> None:
 
 
 def _detect_green_belt_roi(frame: np.ndarray) -> tuple[float, float, float, float] | None:
-    """Tu dong tim dai bang tai xanh theo HSV (hoat dong o ca 2 chieu dat camera)."""
+    """Tu dong tim dai bang tai xanh theo HSV (chong dut quang khi vat nam ngang che nen xanh)."""
     small = frame[::2, ::2]
     h = small.shape[0]
     if h < 40:
         return None
     hsv = cv2.cvtColor(small, cv2.COLOR_BGR2HSV)
-    green = cv2.inRange(hsv, (35, 35, 18), (95, 245, 215))
+    # Dung H>=52, S>=62 de loai anh sang xanh vang nhat tu den LED hat len mieng xop trang
+    green = cv2.inRange(hsv, (52, 62, 18), (95, 245, 205))
     row_cov = (green > 0).mean(axis=1)
     k = max(3, int(h * 0.02) | 1)
     smooth = np.convolve(row_cov, np.ones(k) / k, mode="same")
-    mask = smooth >= 0.36
+    mask = smooth >= 0.40
+
+    # Noi cac khoang dut nho (toi da 18% chieu cao anh) do kim tiem ngang/bong gon che mat nen xanh
+    max_gap = max(3, int(h * 0.18))
+    i = 0
+    n_rows = len(mask)
+    while i < n_rows:
+        if mask[i]:
+            j = i + 1
+            while j < n_rows and not mask[j]:
+                j += 1
+            if j < n_rows and (j - i - 1) <= max_gap:
+                mask[i:j] = True
+            i = j
+        else:
+            i += 1
 
     best_s, best_e = 0, -1
     cur_s = None
@@ -708,20 +726,30 @@ def _detect_green_belt_roi(frame: np.ndarray) -> tuple[float, float, float, floa
     return (0.0, y1, 1.0, y2)
 
 
-def _apply_roi_mask(
+def _compute_roi_px(
     frame: np.ndarray, roi: tuple[float, float, float, float] | None
-) -> tuple[np.ndarray, tuple[int, int, int, int] | None]:
-    """Che vung ngoai ROI bang xam (114,114,114) de giu nguyen ty le train ma loai bo hoan toan bo mach/LED."""
+) -> tuple[int, int, int, int] | None:
     if roi is None:
-        return frame, None
+        return None
     h, w = frame.shape[:2]
     rx1 = max(0, min(w - 1, int(round(roi[0] * w))))
     ry1 = max(0, min(h - 1, int(round(roi[1] * h))))
     rx2 = max(rx1 + 1, min(w, int(round(roi[2] * w))))
     ry2 = max(ry1 + 1, min(h, int(round(roi[3] * h))))
+    return (rx1, ry1, rx2, ry2)
+
+
+def _apply_roi_mask(
+    frame: np.ndarray, roi: tuple[float, float, float, float] | None
+) -> tuple[np.ndarray, tuple[int, int, int, int] | None]:
+    """Tinh toa do ROI; mac dinh giu nguyen anh goc cho YOLO (chi to xam neu bat AI_ROI_MASK_INPUT=1)."""
+    roi_px = _compute_roi_px(frame, roi)
+    if roi_px is None or not ENABLE_ROI_MASK_INPUT:
+        return frame, roi_px
+    rx1, ry1, rx2, ry2 = roi_px
     masked = np.full_like(frame, (114, 114, 114))
     masked[ry1:ry2, rx1:rx2] = frame[ry1:ry2, rx1:rx2]
-    return masked, (rx1, ry1, rx2, ry2)
+    return masked, roi_px
 
 
 def _render_roi_overlay(
@@ -762,9 +790,9 @@ def _render_roi_overlay(
         warn_x = rx1 + 10 if ENABLE_ROI_CROP else 12
         warn_y = max(24, ry2 - 12) if ENABLE_ROI_CROP else max(24, h - 14)
         banner_text = (
-            f"MULTI IN ROI ({len(detections)}) -> STOP AFTER EXIT"
+            f"MULTI IN ROI ({len(detections)}) -> STOP NOW"
             if is_multi
-            else "MULTI LATCHED -> STOPPING AFTER EXIT"
+            else "MULTI STOPPED -> CLEAR ROI"
         )
         cv2.putText(
             vis,
@@ -801,16 +829,38 @@ def _render_roi_overlay(
     return vis
 
 
+def _box_iou(a: list[float], b: list[float]) -> float:
+    if len(a) != 4 or len(b) != 4:
+        return 0.0
+    ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
+    ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+    if inter <= 0.0:
+        return 0.0
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    union = area_a + area_b - inter
+    return (inter / union) if union > 0.0 else 0.0
+
+
 def _is_valid_detection(
     frame: np.ndarray,
     bbox: list[float],
     class_name: str,
     confidence: float,
     roi_px: tuple[int, int, int, int] | None,
+    min_conf_override: float | None = None,
 ) -> bool:
     """Loc false positive tren nen bang tai trong (dac biet tranh nhan nham cotton)."""
     brand_id = map_class_to_brand_id(class_name)
-    min_conf = COTTON_CONFIDENCE if brand_id == "med_cotton" else CONFIDENCE
+    if min_conf_override is not None:
+        min_conf = min_conf_override
+    elif brand_id == "med_cotton":
+        min_conf = COTTON_CONFIDENCE
+    elif brand_id == "med_syringe":
+        min_conf = SYRINGE_CONFIDENCE
+    else:
+        min_conf = CONFIDENCE
     if confidence < min_conf:
         return False
 
@@ -836,7 +886,7 @@ def _is_valid_detection(
         ix1, iy1 = max(rx1, int(round(x1))), max(ry1, int(round(y1)))
         ix2, iy2 = min(rx2, int(round(x2))), min(ry2, int(round(y2)))
         inter_area = max(0, ix2 - ix1) * max(0, iy2 - iy1)
-        if box_area <= 0 or (inter_area / box_area) < 0.60:
+        if box_area <= 0 or (inter_area / box_area) < 0.45:
             return False
     else:
         ix1, iy1 = max(0, int(round(x1))), max(0, int(round(y1)))
@@ -898,11 +948,14 @@ def camera_worker() -> None:
     last_publish_time = 0.0
     last_published_brand: str | None = None
     last_published_flow_pos: float | None = None
+    last_tracked_bbox: list[float] | None = None
     pending_handoff = False
     last_seen_any_time = 0.0
+    empty_frames_since_seen = 0
     last_processed_seq = 0
     last_status_frame_at = 0.0
     last_roi_scan_at = 0.0
+    roi_jump_streak = 0
     candidate_brand: str | None = None
     candidate_streak = 0
     multi_tracker = _MultiItemStopTracker()
@@ -929,33 +982,56 @@ def camera_worker() -> None:
         ai_frame = enhance_for_backlight(frame)
 
         now_roi = time.time()
-        if ROI_MODE == "auto" and (active_roi_bounds is None or now_roi - last_roi_scan_at >= 0.35):
+        is_belt_occupied = last_detection_count > 0 or (
+            last_seen_any_time > 0.0 and (now_roi - last_seen_any_time) < ABSENCE_RESET_SEC
+        )
+        if ROI_MODE == "auto" and not is_belt_occupied and (
+            active_roi_bounds is None or now_roi - last_roi_scan_at >= 0.35
+        ):
             detected_roi = _detect_green_belt_roi(frame)
             last_roi_scan_at = now_roi
             if detected_roi is not None:
-                if active_roi_bounds is None or (
-                    abs(detected_roi[1] - active_roi_bounds[1]) > 0.12
-                    or abs(detected_roi[3] - active_roi_bounds[3]) > 0.12
-                ):
+                if active_roi_bounds is None:
                     active_roi_bounds = detected_roi
+                    roi_jump_streak = 0
                 else:
-                    active_roi_bounds = tuple(
-                        round(old * 0.85 + new * 0.15, 3)
-                        for old, new in zip(active_roi_bounds, detected_roi)
+                    old_span = max(0.01, active_roi_bounds[3] - active_roi_bounds[1])
+                    new_span = max(0.01, detected_roi[3] - detected_roi[1])
+                    is_large_shift = (
+                        abs(detected_roi[1] - active_roi_bounds[1]) > 0.12
+                        or abs(detected_roi[3] - active_roi_bounds[3]) > 0.12
                     )
+                    if is_large_shift:
+                        # Mo rong ngay neu dai moi rong hon (het bi che), con neu co hep dot ngot thi doi 3 lan quet trong
+                        if new_span >= old_span * 0.85:
+                            active_roi_bounds = detected_roi
+                            roi_jump_streak = 0
+                        else:
+                            roi_jump_streak += 1
+                            if roi_jump_streak >= 3:
+                                active_roi_bounds = detected_roi
+                                roi_jump_streak = 0
+                    else:
+                        roi_jump_streak = 0
+                        if new_span >= old_span * 0.85:
+                            active_roi_bounds = tuple(
+                                round(old * 0.85 + new * 0.15, 3)
+                                for old, new in zip(active_roi_bounds, detected_roi)
+                            )
 
         ai_input, roi_px = _apply_roi_mask(ai_frame, active_roi_bounds)
 
         results = model.predict(
             source=ai_input,
             imgsz=IMAGE_SIZE,
-            conf=CONFIDENCE,
+            conf=min(CONFIDENCE, SYRINGE_CONFIDENCE, COTTON_CONFIDENCE, MULTI_ITEM_MIN_CONF),
             device=device,
             verbose=False,
         )
 
         detection_dicts: list[dict] = []
         detected_labels: list[str] = []
+        safety_candidates: list[tuple[float, list[float]]] = []
 
         for box in results[0].boxes:
             class_id = int(box.cls[0])
@@ -965,6 +1041,8 @@ def camera_worker() -> None:
                 bbox = [round(float(v), 1) for v in box.xyxy[0]]
             except Exception:
                 bbox = []
+            if _is_valid_detection(ai_frame, bbox, class_name, confidence, roi_px, min_conf_override=MULTI_ITEM_MIN_CONF):
+                safety_candidates.append((confidence, bbox))
             if not _is_valid_detection(ai_frame, bbox, class_name, confidence, roi_px):
                 continue
             detected_labels.append(f"{class_name}: {confidence:.2f}")
@@ -975,14 +1053,20 @@ def camera_worker() -> None:
                 "bbox": bbox,
             })
 
+        distinct_safety_boxes: list[list[float]] = []
+        for _, cand_box in sorted(safety_candidates, key=lambda item: item[0], reverse=True):
+            if all(_box_iou(cand_box, kept) < 0.35 for kept in distinct_safety_boxes):
+                distinct_safety_boxes.append(cand_box)
+        multi_safety_count = max(len(detection_dicts), len(distinct_safety_boxes))
+
         now = time.time()
-        stop_count = multi_tracker.update(len(detection_dicts), now)
+        stop_count = multi_tracker.update(multi_safety_count, now)
         if stop_count is not None:
             publish_multi_item_roi_stop(stop_count)
 
         lead_item = _select_leading_detection(detection_dicts, ai_frame.shape, roi_px) if detection_dicts else None
         annotated = (
-            _render_roi_overlay(ai_frame, roi_px, detection_dicts, lead_item, multi_tracker.latched)
+            _render_roi_overlay(ai_frame, roi_px, detection_dicts, lead_item, multi_tracker.latched or multi_safety_count > 1)
             if roi_px is not None
             else results[0].plot()
         )
@@ -991,15 +1075,33 @@ def camera_worker() -> None:
         current_fps = inst_fps if current_fps <= 0 else (current_fps * 0.8 + inst_fps * 0.2)
         last_detected = detected_labels
         last_detection_count = len(detection_dicts)
-        last_multi_item_warning = len(detection_dicts) > 1
+        last_multi_item_warning = multi_safety_count > 1
 
         if detection_dicts and lead_item is not None:
             lead_brand = map_class_to_brand_id(str(lead_item.get("class_name", "")))
             lead_flow_pos = _get_detection_flow_progress(lead_item, ai_frame.shape, roi_px)
+            lead_bbox = lead_item.get("bbox") or []
+            had_brief_empty_gap = empty_frames_since_seen >= 2
+            empty_frames_since_seen = 0
 
             # Phat hien vat di truoc da thoat khoi ROI va vat di sau tro thanh vat dan dau moi
             if last_published_flow_pos is not None:
-                if (last_published_flow_pos - lead_flow_pos) >= HANDOFF_JUMP_THRESHOLD:
+                flow_jump_back = last_published_flow_pos - lead_flow_pos
+                is_brand_changed = last_published_brand is not None and lead_brand != last_published_brand
+                jump_thresh = 0.14 if is_brand_changed else HANDOFF_JUMP_THRESHOLD
+                same_item_overlap = (
+                    not is_brand_changed
+                    and len(lead_bbox) == 4
+                    and last_tracked_bbox is not None
+                    and len(last_tracked_bbox) == 4
+                    and _box_iou(lead_bbox, last_tracked_bbox) >= 0.20
+                )
+                is_handoff_candidate = (
+                    (flow_jump_back >= jump_thresh and not same_item_overlap)
+                    or (is_brand_changed and had_brief_empty_gap)
+                    or (pending_handoff and is_brand_changed)
+                )
+                if is_handoff_candidate:
                     if not pending_handoff:
                         pending_handoff = True
                         candidate_brand = lead_brand
@@ -1011,6 +1113,8 @@ def camera_worker() -> None:
                         candidate_streak = 1
                 else:
                     last_published_flow_pos = max(last_published_flow_pos, lead_flow_pos)
+                    if not is_brand_changed and len(lead_bbox) == 4:
+                        last_tracked_bbox = list(lead_bbox)
                     pending_handoff = False
                     if lead_brand == candidate_brand:
                         candidate_streak += 1
@@ -1026,24 +1130,26 @@ def camera_worker() -> None:
 
             is_stable = candidate_streak >= max(1, VISION_STABLE_FRAMES)
             is_new_after_gap = (now - last_seen_any_time) >= ABSENCE_RESET_SEC
-            is_brand_changed = lead_brand != last_published_brand
-            is_cooldown_elapsed = (now - last_publish_time) >= PUBLISH_INTERVAL
+            is_first_for_presence = last_published_brand is None
             is_handoff_ready = pending_handoff and (now - last_publish_time) >= HANDOFF_MIN_INTERVAL_SEC
 
-            if is_stable and (is_new_after_gap or is_brand_changed or is_cooldown_elapsed or is_handoff_ready):
+            if is_stable and (is_new_after_gap or is_first_for_presence or is_handoff_ready):
                 publish_vision(detection_dicts, lead_item)
                 last_publish_time = now
                 last_published_brand = lead_brand
                 last_published_flow_pos = lead_flow_pos
+                last_tracked_bbox = list(lead_bbox) if len(lead_bbox) == 4 else None
                 pending_handoff = False
 
             last_seen_any_time = now
         else:
+            empty_frames_since_seen += 1
             candidate_brand = None
             candidate_streak = 0
             if (now - last_seen_any_time) >= ABSENCE_RESET_SEC:
                 last_published_brand = None
                 last_published_flow_pos = None
+                last_tracked_bbox = None
                 pending_handoff = False
 
         if STREAM_MAX_WIDTH > 0 and annotated.shape[1] > STREAM_MAX_WIDTH:

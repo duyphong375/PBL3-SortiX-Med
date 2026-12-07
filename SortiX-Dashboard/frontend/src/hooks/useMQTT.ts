@@ -37,6 +37,7 @@ export interface UseMQTTOptions {
   onMqttReconnected?: () => void;
   onEstopAck?: (payload: unknown) => void;
   onMultiItemStop?: (payload: { count: number; timestamp: string }) => void;
+  onCommandError?: (command: string, message: string) => void;
 }
 
 export function useMQTT({
@@ -57,6 +58,7 @@ export function useMQTT({
   onMqttReconnected,
   onEstopAck,
   onMultiItemStop,
+  onCommandError,
 }: UseMQTTOptions) {
   const [mqttStatus, setMqttStatus] = useState<"connected" | "disconnected" | "error">("disconnected");
   const [pingMs, setPingMs] = useState<number>(24);
@@ -89,6 +91,7 @@ export function useMQTT({
     onMqttReconnected,
     onEstopAck,
     onMultiItemStop,
+    onCommandError,
   });
   callbacksRef.current = {
     onVisionDetection,
@@ -106,6 +109,7 @@ export function useMQTT({
     onMqttReconnected,
     onEstopAck,
     onMultiItemStop,
+    onCommandError,
   };
 
   // Coalesce bursty telemetry packets into one React update per frame.
@@ -403,8 +407,23 @@ export function useMQTT({
           value: value !== undefined ? value : null,
         }),
       });
-      return res.ok;
-    } catch {
+      if (!res.ok) {
+        let errMessage = `HTTP ${res.status}`;
+        try {
+          const errData = (await res.json()) as { message?: unknown };
+          if (typeof errData?.message === "string" && errData.message.trim()) {
+            errMessage = errData.message.trim();
+          }
+        } catch {
+          // ignore non-JSON error body
+        }
+        callbacksRef.current.onCommandError?.(command, errMessage);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      const errMessage = err instanceof Error ? err.message : "Lỗi kết nối máy chủ điều khiển";
+      callbacksRef.current.onCommandError?.(command, errMessage);
       return false;
     }
   }, []);

@@ -255,6 +255,8 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
   // Cooldown 8s sau khi người dùng bấm "Đã ghi nhận" để tránh watchdog spam popup liên tục mỗi giây
   const deviceOfflineCooldownUntilRef = useRef<number>(0);
   const lastHeartbeatTimeRef = useRef<number>(Date.now());
+  const lastKnownDeviceIdRef = useRef<string>("sorter_01");
+  const lastKnownIpRef = useRef<string>("192.168.137.4");
   const simHeartbeatStoppedRef = useRef<boolean>(false);
   const triggerDeviceOfflineRef = useRef<
     (payload?: Partial<DeviceOfflinePayload>, source?: "user_action" | "mqtt_in" | "sse_in" | "watchdog") => Promise<void>
@@ -382,7 +384,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
 
   // Cross-hook refs to avoid circular dependency / access before declaration
   const spawnRealItemRef = useRef<(item: VisualItem) => void>(() => {});
-  const publishCommandRef = useRef<(cmd: string, value?: number) => void>(() => {});
+  const publishCommandRef = useRef<(cmd: string, value?: number) => Promise<boolean> | void>(() => {});
   const triggerEmergencyStopRef = useRef<
     (payload?: Partial<EmergencyStopPayload>, source?: "user_action" | "mqtt_in" | "sse_in") => Promise<void>
   >(() => Promise.resolve());
@@ -397,7 +399,9 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
   >(() => Promise.resolve());
   const setIsRunningRef = useRef<(running: boolean) => void>(() => {});
   const lastOpticalBlockedRef = useRef<boolean>(false);
+  const lastRealVisionSpawnAtRef = useRef<number>(0);
   const lastUserCommandTimeRef = useRef<number>(0);
+  const pendingRealStartAtRef = useRef<number>(0);
 
   // Hook 2: Sorter Data (Records, Bins, Brands, Mode, Alerts)
   const sorterData = useSorterData({
@@ -416,8 +420,13 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
 
   const handlePublishCommandForConveyor = useCallback((cmd: string, value?: number) => {
     lastUserCommandTimeRef.current = Date.now();
-    publishCommandRef.current(cmd, value);
-  }, []);
+    if (cmd === "START" && !sorterData.isSimulationRef.current) {
+      pendingRealStartAtRef.current = Date.now();
+    } else if (cmd === "STOP" || cmd === "ESTOP") {
+      pendingRealStartAtRef.current = 0;
+    }
+    return publishCommandRef.current(cmd, value);
+  }, [sorterData.isSimulationRef]);
 
   // Hook 3: Conveyor Physics & Controls
   const conveyor = useConveyorPhysics({
@@ -443,6 +452,65 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
     lastUserCommandTimeRef,
   });
   spawnRealItemRef.current = (item) => {
+    // Ở chế độ Thực tế (Real Hardware):
+    // 1. Không spawn phôi ảo trên băng tải 2D nếu băng tải thực tế đang dừng/tạm dừng hoặc đang khóa an toàn.
+    if (!sorterData.isSimulationRef.current && ! item.isSim) {
+      const isBeltActuallyRunning =
+        conveyor.isRunningRef.current || Boolean(telemetryRef.current.conveyor_running);
+      if (
+        !isBeltActuallyRunning ||
+        isSystemLockedRef.current ||
+        telemetryRef.current.estop_pressed ||
+        isJammedRef.current ||
+        isBinFullRef.current
+      ) {
+        return;
+      }
+
+      const now = Date.now();
+      const isWithinDebounce = now - lastRealVisionSpawnAtRef.current < 1200;
+
+      conveyor.setVisualItems((prev) => {
+        // 2. Nếu gói vision có trùng product_id với phôi đã có trên băng -> cập nhật lại phôi đó
+        const duplicateIdIdx = prev.findIndex((it) => it.id === item.id);
+        if (duplicateIdIdx !== -1) {
+          const next = [...prev];
+          next[duplicateIdIdx] = {
+            ...next[duplicateIdIdx],
+            brandKey: item.brandKey,
+            targetBin: item.targetBin,
+            confidence: item.confidence,
+          };
+          return next;
+        }
+
+        // 3. Nếu trên băng tải đã có 1 phôi thực tế đang ở vùng đầu băng / buồng Camera (progress < 32%)
+        // hoặc hai gói vision đến sát nhau < 1.2s (tương ứng khóa chống dội 80mm/800ms của ESP32):
+        // Cập nhật nhãn cho phôi đang ở vùng Camera thay vì đẻ thêm vật thứ 2, thứ 3.
+        const activeCameraZoneIdx = prev.findIndex(
+          (it) => !it.isSim && !it.sorted && !it.deflected && (it.progress ?? 0) < 32
+        );
+        if (activeCameraZoneIdx !== -1 || isWithinDebounce) {
+          if (activeCameraZoneIdx !== -1) {
+            const next = [...prev];
+            next[activeCameraZoneIdx] = {
+              ...next[activeCameraZoneIdx],
+              id: item.id,
+              brandKey: item.brandKey,
+              targetBin: item.targetBin,
+              confidence: item.confidence,
+            };
+            return next;
+          }
+          return prev;
+        }
+
+        lastRealVisionSpawnAtRef.current = now;
+        return [...prev, item];
+      });
+      return;
+    }
+
     conveyor.setVisualItems((prev) => [...prev, item]);
   };
   setIsRunningRef.current = conveyor.setIsRunning;
@@ -534,9 +602,46 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
     onClassification: (record) => {
       if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
       sorterData.handleHardwareClassification(record);
+      // Đồng bộ băng tải 2D khi ESP32 xác nhận đã gạt/phân loại xong phôi thực tế vào khay:
+      // Đánh dấu phôi tương ứng trên băng tải 2D rơi vào khay ngay lập tức để không còn phôi trôi lệch trên Web.
+      if (!sorterData.isSimulationRef.current) {
+        conveyor.setVisualItems((prev) => {
+          const activeRealIndices = prev
+            .map((it, idx) => (!it.isSim && !it.sorted && !it.deflected ? idx : -1))
+            .filter((idx) => idx !== -1);
+          if (activeRealIndices.length === 0) return prev;
+
+          const exactIdx = prev.findIndex(
+            (it) => !it.isSim && !it.sorted && !it.deflected && it.id === record.product_id
+          );
+          // Nếu tìm thấy đúng product_id hoặc là phôi cũ nhất đang đi đầu băng tải (FIFO như ESP32)
+          const targetIdx = exactIdx !== -1 ? exactIdx : activeRealIndices[0];
+          const next = [...prev];
+          const matched = { ...next[targetIdx] };
+          const actualBin = record.actual_bin || record.target_bin || matched.targetBin;
+          matched.targetBin = actualBin;
+          matched.progress = actualBin === 1 ? 44 : actualBin === 2 ? 71 : 96;
+          matched.sorted = true;
+          matched.deflected = true;
+          next[targetIdx] = matched;
+          return next;
+        });
+      }
     },
     onTelemetryPayload: (payload: any) => {
       if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
+      lastHeartbeatTimeRef.current = Date.now();
+      if (typeof payload?.device_id === "string" && payload.device_id.trim()) {
+        lastKnownDeviceIdRef.current = payload.device_id.trim();
+      }
+      if (typeof payload?.ip_address === "string" && payload.ip_address.trim() && payload.ip_address !== "0.0.0.0") {
+        lastKnownIpRef.current = payload.ip_address.trim();
+      }
+      if (isDeviceOfflineRef.current && !sorterData.isSimulationRef.current) {
+        setIsDeviceOffline(false);
+        setDeviceOfflineIncident(null);
+        industrialAudio.stopContinuousDeviceOfflineAlarm();
+      }
       setLastTelemetryTime(new Date().toLocaleTimeString("vi-VN", { hour12: false }));
       
       // Kích hoạt phôi mẫu chạy khi cảm biến hồng ngoại S1 từ phần cứng phát hiện vật
@@ -585,6 +690,16 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       // Chống trễ nhịp (telemetry debounce): Nếu người dùng vừa gửi lệnh điều khiển trên Web trong vòng 2.5s,
       // bỏ qua trạng thái cũ của telemetry đang bay trên mạng để tránh bị giật/đè trạng thái.
       const isRecentUserCmd = Date.now() - lastUserCommandTimeRef.current < 2500;
+      if (!sorterData.isSimulationRef.current && typeof payload?.conveyor_running === "boolean") {
+        if (payload.conveyor_running) {
+          pendingRealStartAtRef.current = 0;
+        } else if (!isRecentUserCmd && pendingRealStartAtRef.current > 0) {
+          pendingRealStartAtRef.current = 0;
+          toastRef.current.warning(
+            "ESP32 chưa chuyển sang trạng thái chạy thực tế. Kiểm tra phôi tồn/timeout trên băng tải, nút E-Stop hoặc kết nối thiết bị."
+          );
+        }
+      }
       if (!sorterData.isSimulationRef.current && !isRecentUserCmd && typeof payload?.conveyor_running === "boolean") {
         if (payload.conveyor_running !== conveyor.isRunningRef.current) {
           conveyor.isRunningRef.current = payload.conveyor_running;
@@ -644,9 +759,19 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
       void triggerTemperatureWarningRef.current(payload, "mqtt_in");
     },
-    onHeartbeat: () => {
+    onHeartbeat: (data: any) => {
       if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
       lastHeartbeatTimeRef.current = Date.now();
+      if (typeof data?.device_id === "string" && data.device_id.trim()) {
+        lastKnownDeviceIdRef.current = data.device_id.trim();
+      }
+      if (typeof data?.ip_address === "string" && data.ip_address.trim() && data.ip_address !== "0.0.0.0") {
+        lastKnownIpRef.current = data.ip_address.trim();
+      }
+      setTelemetry((prev) => ({
+        ...prev,
+        last_heartbeat: new Date().toISOString(),
+      }));
       if (isDeviceOfflineRef.current) {
         setIsDeviceOffline(false);
         setDeviceOfflineIncident(null);
@@ -720,6 +845,11 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       toastRef.current.warning(
         `Phát hiện ${count} sản phẩm quá sát qua khung ROI — Băng tải đã tự dừng để tách vật!`
       );
+    },
+    onCommandError: (cmd, message) => {
+      if (isLoginPageRef.current || !isAuthenticatedRef.current) return;
+      if (cmd === "START") pendingRealStartAtRef.current = 0;
+      toastRef.current.error(`Không thể gửi lệnh ${cmd}: ${message}`);
     },
   });
   publishCommandRef.current = mqtt.publishCommand;
@@ -1269,12 +1399,14 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
       sorterData.setAlerts((prev) => [alertItem, ...prev.filter((a) => a.event_id !== alertItem.event_id)].slice(0, 100));
       triggerAlertDispatch(alertItem);
 
-      // Gửi đồng bộ tới backend & MQTT
-      if (source === "user_action" || source === "watchdog") {
+      // Gửi đồng bộ tới backend; chỉ publish ngược lên MQTT khi test giả lập thủ công để tránh nhiễu topic heartbeat
+      if (source === "user_action") {
         await Promise.allSettled([
           ApiSafetyClient.triggerDeviceOfflineAlert(payload),
           mqtt.publishDeviceOfflineAlert(payload),
         ]);
+      } else if (source === "watchdog") {
+        await ApiSafetyClient.triggerDeviceOfflineAlert(payload).catch(() => undefined);
       }
     },
     [mqtt, sorterData, toast]
@@ -1445,6 +1577,7 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
     fetchSyncData().then((res) => {
       if (res.success && res.state) {
         if (res.state.isRunning !== undefined) {
+          conveyorIsRunningRef.current = res.state.isRunning;
           setIsRunningRef.current(res.state.isRunning);
           setTelemetry((prev) => ({ ...prev, conveyor_running: res.state!.isRunning }));
         }
@@ -1804,15 +1937,15 @@ export const DashboardLayout: React.FC<{ children: React.ReactNode }> = ({ child
           }
         }
       } else {
-        // Chế độ Thực Tế: Giám sát gói tin nhịp tim từ vi điều khiển qua MQTT
+        // Chế độ Thực Tế: Giám sát gói tin nhịp tim từ vi điều khiển qua MQTT (timeout 15s)
         if (mqtt.mqttStatus === "connected" && lastHeartbeatTimeRef.current > 0) {
           const elapsed = Date.now() - lastHeartbeatTimeRef.current;
-          if (elapsed > 6000 && !isDeviceOfflineRef.current) {
+          if (elapsed > 15000 && !isDeviceOfflineRef.current) {
             void triggerDeviceOfflineRef.current(
               {
                 event: "device_offline",
-                device_id: "ESP32_MAIN_CONTROLLER",
-                ip_address: "192.168.1.105",
+                device_id: lastKnownDeviceIdRef.current,
+                ip_address: lastKnownIpRef.current,
                 last_seen: `${Math.round(elapsed / 1000)} giây trước`,
                 mode: "realtime",
               },

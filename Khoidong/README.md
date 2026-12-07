@@ -17,7 +17,7 @@ Thư mục này chứa các kịch bản thực thi Batch script (`.bat`) đư�
 | **`06_Nap_Code_Va_Monitor_ESP32C5.bat`** | Nạp Firmware & Xem Log | Tự động quét các cổng COM đang kết nối, cho phép chọn cổng (mặc định COM12) và nạp code (`idf.py flash monitor`). |
 | **`07_Mo_Serial_Monitor_ESP32C5.bat`** | Mở Serial Monitor | Xem log debug thời gian thực của ESP32-C5 mà không cần nạp lại mã nguồn (mặc định COM12). |
 | **`08_Giai_Phong_Port_3000_5000.bat`** | Giải phóng cổng mạng kẹt | Quét và tắt các tiến trình đang chiếm giữ cổng 3000, 5000 và 8000 (AI Camera). |
-| **`09_Chi_Chay_AI_Camera_8000.bat`** | Chỉ chạy AI Camera Server | Giải phóng cổng 8000, cho phép chọn nguồn Camera (Enter = mặc định `http://192.168.137.139:4747/video`, `0`/`1` = webcam/USB, hoặc URL khác) và khởi chạy `SortiX-Dashboard/ai-server/run_camera.bat`. |
+| **`09_Chi_Chay_AI_Camera_8000.bat`** | Chỉ chạy AI Camera Server | Giải phóng cổng 8000, cho phép chọn nguồn Camera (Enter = mặc định `http://192.168.137.48:4747/video`, `0`/`1` = webcam/USB, hoặc URL khác) và khởi chạy `SortiX-Dashboard/ai-server/run_camera.bat`. |
 
 ---
 

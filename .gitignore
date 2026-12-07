@@ -27,6 +27,7 @@ next-env.d.ts
 
 # Environment variables & secrets
 .env
+.env.*
 .env*.local
 .env.production
 .env.development
@@ -41,6 +42,7 @@ next-env.d.ts
 **/android/app/build/
 **/android/local.properties
 *.apk
+*.aab
 
 # --- ESP-IDF Firmware (sortix-firmware) ---
 sortix-firmware/build/
@@ -76,4 +78,10 @@ runs/
 raw_captures*.zip
 SortiX-Med-*.zip
 
-.vercel
+# Reports, slides, office lock files & personal study/defense notes
+*.docx
+*.pptx
+~$*
+Slide_Images/
+DuyPhong*.md
+docs/so-tay-bao-ve-do-an-sortix-med.md

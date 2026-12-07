@@ -33,8 +33,9 @@ powershell -NoProfile -Command ^
 echo.
 
 set "COMPORT="
-set /p COMPORT="Nhập cổng COM của mạch (ví dụ COM12 hoặc 12, Enter để dùng COM12): "
-set "COMPORT=%COMPORT: =%"
+set /p "COMPORT=Nhập cổng COM của mạch (ví dụ COM12 hoặc 12, Enter để dùng COM12): "
+if defined COMPORT set "COMPORT=%COMPORT: =%"
+if not defined COMPORT set "COMPORT=COM12"
 if "%COMPORT%"=="" set "COMPORT=COM12"
 echo %COMPORT%| findstr /r "^[0-9][0-9]*$" >nul && set "COMPORT=COM%COMPORT%"
 

@@ -58,9 +58,26 @@ export class SorterMQTTService {
 
   public connect(topicsToSubscribe: string[] = []): MqttClient | null {
     if (typeof window === "undefined") return null;
-    if (!this.brokerUrl.startsWith("wss://")) {
-      this.callbacks.onError?.(new Error("NEXT_PUBLIC_MQTT_BROKER_URL must point to a WSS broker"));
+    if (!this.brokerUrl.startsWith("wss://") && !this.brokerUrl.startsWith("ws://")) {
+      this.callbacks.onError?.(new Error("NEXT_PUBLIC_MQTT_BROKER_URL must point to a ws:// or wss:// broker"));
       return null;
+    }
+
+    let resolvedUrl = this.brokerUrl;
+    try {
+      const parsed = new URL(this.brokerUrl);
+      const pageHost = window.location.hostname;
+      if (
+        (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost") &&
+        pageHost &&
+        pageHost !== "127.0.0.1" &&
+        pageHost !== "localhost"
+      ) {
+        parsed.hostname = pageHost;
+        resolvedUrl = parsed.toString();
+      }
+    } catch {
+      // Giữ nguyên URL gốc nếu không parse được
     }
 
     for (const topic of topicsToSubscribe) {
@@ -87,7 +104,7 @@ export class SorterMQTTService {
 
     try {
       this.closing = false;
-      this.client = mqtt.connect(this.brokerUrl, {
+      this.client = mqtt.connect(resolvedUrl, {
         clientId: this.clientId,
         clean: true,
         connectTimeout: 5000,

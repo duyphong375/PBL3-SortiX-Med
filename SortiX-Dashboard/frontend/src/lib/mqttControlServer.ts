@@ -100,9 +100,14 @@ export async function publishControlCommandServer(params: {
   }
 
   const brokerUrl = process.env.MQTT_BROKER_URL?.trim() || "";
-  if (!brokerUrl.startsWith("mqtts://") && !brokerUrl.startsWith("wss://")) {
+  if (
+    !brokerUrl.startsWith("mqtts://") &&
+    !brokerUrl.startsWith("wss://") &&
+    !brokerUrl.startsWith("mqtt://") &&
+    !brokerUrl.startsWith("ws://")
+  ) {
     throw new ControlMqttConfigError(
-      "Lỗi cấu hình: MQTT_BROKER_URL phải dùng TLS (mqtts:// hoặc wss://).",
+      "Lỗi cấu hình: MQTT_BROKER_URL không hợp lệ (cần mqtt://, mqtts://, ws:// hoặc wss://).",
       500
     );
   }

@@ -9,6 +9,8 @@ let client: MqttClient | null = null;
 let isConnected = false;
 let lastHeartbeatTimestamp = 0;
 let isDeviceOffline = false;
+let lastKnownDeviceId = "ESP32_MAIN_CONTROLLER";
+let lastKnownIpAddress = "192.168.1.105";
 let watchdogInterval: NodeJS.Timeout | null = null;
 let isMqttDisconnectedAlertTriggered = false;
 let disconnectTimeoutTimer: NodeJS.Timeout | null = null;
@@ -26,8 +28,13 @@ export function initBackendMQTT() {
   const tempTopic = DEFAULT_MQTT_TOPICS.TEMP || "conveyor/telemetry/temp";
   const heartbeatTopic = DEFAULT_MQTT_TOPICS.HEARTBEAT || "conveyor/heartbeat";
 
-  if (!brokerUrl.startsWith("mqtts://") && !brokerUrl.startsWith("wss://")) {
-    console.error("[Backend MQTT] MQTT disabled: configure MQTT_BROKER_URL with TLS (mqtts:// or wss://).");
+  if (
+    !brokerUrl.startsWith("mqtts://") &&
+    !brokerUrl.startsWith("wss://") &&
+    !brokerUrl.startsWith("mqtt://") &&
+    !brokerUrl.startsWith("ws://")
+  ) {
+    console.error("[Backend MQTT] MQTT disabled: configure MQTT_BROKER_URL (mqtt://, mqtts://, ws://, or wss://).");
     return;
   }
 
@@ -126,6 +133,15 @@ export function initBackendMQTT() {
       } else if (topic === heartbeatTopic) {
         try {
           const raw = JSON.parse(message.toString());
+          // Bỏ qua thông báo device_offline/mqtt_disconnected trên cùng topic để tránh tự kích hồi phục giả
+          if (
+            raw &&
+            typeof raw === "object" &&
+            "event" in raw &&
+            (raw.event === "device_offline" || raw.event === "mqtt_disconnected")
+          ) {
+            return;
+          }
           const validated = HeartbeatPayloadSchema.safeParse(raw);
           if (!validated.success) {
             console.warn(`[Backend MQTT] Heartbeat không hợp lệ trên ${topic}:`, validated.error.format());
@@ -133,6 +149,10 @@ export function initBackendMQTT() {
           }
           lastHeartbeatTimestamp = Date.now();
           const deviceId = validated.data.device_id;
+          if (deviceId) lastKnownDeviceId = deviceId;
+          if (typeof raw?.ip_address === "string" && raw.ip_address.trim()) {
+            lastKnownIpAddress = raw.ip_address.trim();
+          }
 
           if (isDeviceOffline) {
             isDeviceOffline = false;
@@ -162,19 +182,19 @@ export function initBackendMQTT() {
       }
     });
 
-    // Thiết lập Watchdog kiểm tra Heartbeat định kỳ mỗi giây (Timeout 6 giây)
+    // Thiết lập Watchdog kiểm tra Heartbeat định kỳ mỗi giây (Timeout 15 giây cho broker TLS/Wi-Fi thực tế)
     if (watchdogInterval) clearInterval(watchdogInterval);
     watchdogInterval = setInterval(() => {
       if (isConnected && lastHeartbeatTimestamp > 0 && !isDeviceOffline) {
         const elapsedMs = Date.now() - lastHeartbeatTimestamp;
-        if (elapsedMs > 6000) {
+        if (elapsedMs > 15000) {
           isDeviceOffline = true;
           const diffSec = Math.round(elapsedMs / 1000);
-          console.error(`[Backend MQTT Watchdog] ❌ Quá 6s không nhận được Heartbeat (Đã qua ${diffSec}s)! Kích hoạt cảnh báo device_offline.`);
+          console.error(`[Backend MQTT Watchdog] ❌ Quá 15s không nhận được Heartbeat (Đã qua ${diffSec}s)! Kích hoạt cảnh báo device_offline.`);
           SafetyService.triggerDeviceOffline({
             event: "device_offline",
-            device_id: "ESP32_MAIN_CONTROLLER",
-            ip_address: "192.168.1.105",
+            device_id: lastKnownDeviceId,
+            ip_address: lastKnownIpAddress,
             last_seen: `${diffSec} giây trước`,
             mode: "realtime",
           });

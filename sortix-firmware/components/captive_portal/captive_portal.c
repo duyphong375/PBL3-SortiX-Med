@@ -22,19 +22,19 @@ static const char s_html_page[] =
 "input{width:100%;padding:10px;margin-top:4px;border:1px solid #334155;border-radius:6px;background:#1e293b;color:#fff;box-sizing:border-box;}"
 ".check{width:auto;}button{width:100%;padding:12px;margin-top:20px;background:#0284c7;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:bold;}"
 "small{color:#94a3b8;}</style></head><body><h2>SortiX Device Setup</h2>"
-"<p><small>Để trống trường mật khẩu/khóa để giữ cấu hình hiện có. MQTT và telemetry chỉ chấp nhận TLS.</small></p>"
+"<p><small>Để trống trường mật khẩu/khóa để giữ cấu hình hiện có. Hỗ trợ mqtt:// (LAN nội bộ) hoặc mqtts://.</small></p>"
 "<form method='POST' action='/save'>"
 "<label>WiFi SSID</label><input type='text' name='ssid' maxlength='32' required>"
 "<label>WiFi Password</label><input type='password' name='pass' maxlength='64'>"
 "<label><input class='check' type='checkbox' name='clear_wifi' value='1'> Dùng WiFi không mật khẩu</label>"
-"<label>MQTT TLS URI</label><input type='text' name='mqtt' maxlength='127' required placeholder='mqtts://broker.example.com:8883'>"
+"<label>MQTT Broker URI</label><input type='text' name='mqtt' maxlength='127' required placeholder='mqtt://192.168.137.1:1883'>"
 "<label>MQTT Username</label><input type='text' name='mqtt_user' maxlength='63'>"
 "<label>MQTT Password</label><input type='password' name='mqtt_pass' maxlength='63'>"
 "<label>Control Secret</label><input type='password' name='control_secret' maxlength='63' minlength='16' autocomplete='new-password'>"
 "<small>Phải trùng SORTIX_CONTROL_SECRET trên Dashboard/backend; tối thiểu 16 ký tự.</small>"
 "<label>Device API Token</label><input type='password' name='device_token' maxlength='63' minlength='16' autocomplete='new-password'>"
 "<small>Phải trùng DEVICE_TOKEN trên backend; dùng riêng, không dùng Control Secret.</small>"
-"<label>HTTPS Telemetry URL</label><input type='text' name='http' maxlength='127' placeholder='https://api.example.com/api/telemetry'>"
+"<label>Telemetry URL</label><input type='text' name='http' maxlength='127' placeholder='http://192.168.137.1:5000/api/telemetry'>"
 "<label><input class='check' type='checkbox' name='disable_http' value='1'> Tắt HTTP telemetry</label>"
 "<button type='submit'>Save &amp; Restart</button></form></body></html>";
 
@@ -106,17 +106,22 @@ static bool uri_has_host(const char *uri, size_t scheme_len)
     return true;
 }
 
-static bool is_secure_mqtt_uri(const char *uri)
+static bool is_valid_mqtt_uri(const char *uri)
 {
     if (uri == NULL) return false;
     if (strncmp(uri, "mqtts://", 8) == 0) return uri_has_host(uri, 8);
+    if (strncmp(uri, "mqtt://", 7) == 0) return uri_has_host(uri, 7);
     if (strncmp(uri, "wss://", 6) == 0) return uri_has_host(uri, 6);
+    if (strncmp(uri, "ws://", 5) == 0) return uri_has_host(uri, 5);
     return false;
 }
 
-static bool is_https_url(const char *url)
+static bool is_valid_http_url(const char *url)
 {
-    return url != NULL && strncmp(url, "https://", 8) == 0 && uri_has_host(url, 8);
+    if (url == NULL) return false;
+    if (strncmp(url, "https://", 8) == 0) return uri_has_host(url, 8);
+    if (strncmp(url, "http://", 7) == 0) return uri_has_host(url, 7);
+    return false;
 }
 
 static void set_bad_request(httpd_req_t *req, const char *message)
@@ -221,16 +226,16 @@ static esp_err_t save_post_handler(httpd_req_t *req)
         set_bad_request(req, "WiFi password must contain 8-64 characters");
         return ESP_FAIL;
     }
-    if ((mqtt[0] != '\0') && (strlen(mqtt) > 127 || !is_secure_mqtt_uri(mqtt))) {
-        set_bad_request(req, "MQTT URI must use mqtts:// or wss://");
+    if ((mqtt[0] != '\0') && (strlen(mqtt) > 127 || !is_valid_mqtt_uri(mqtt))) {
+        set_bad_request(req, "MQTT URI must use mqtt://, mqtts://, ws:// or wss://");
         return ESP_FAIL;
     }
     if ((mqtt_user[0] == '\0') != (mqtt_pass[0] == '\0')) {
         set_bad_request(req, "Set both MQTT username and password, or leave both empty to keep current values");
         return ESP_FAIL;
     }
-    if (http[0] != '\0' && (strlen(http) > 127 || !is_https_url(http))) {
-        set_bad_request(req, "Telemetry URL must use https://");
+    if (http[0] != '\0' && (strlen(http) > 127 || !is_valid_http_url(http))) {
+        set_bad_request(req, "Telemetry URL must use http:// or https://");
         return ESP_FAIL;
     }
     if (control_secret[0] != '\0' && (strlen(control_secret) < 16 || strlen(control_secret) > 63)) {
@@ -289,8 +294,8 @@ static esp_err_t save_post_handler(httpd_req_t *req)
         set_bad_request(req, "Set a separate Device API Token before enabling HTTPS telemetry");
         return ESP_FAIL;
     }
-    if (!is_secure_mqtt_uri(new_cfg.mqtt_broker_uri)) {
-        set_bad_request(req, "Provision an MQTT broker URI using TLS (mqtts:// or wss://)");
+    if (!is_valid_mqtt_uri(new_cfg.mqtt_broker_uri)) {
+        set_bad_request(req, "Provision a valid MQTT broker URI (mqtt://, mqtts://, ws:// or wss://)");
         return ESP_FAIL;
     }
 

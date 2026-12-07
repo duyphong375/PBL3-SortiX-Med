@@ -50,7 +50,14 @@ export async function POST(request: Request) {
 
     // Xuất bản lệnh mở khóa ESTOP_RELEASE tới phần cứng qua MQTT nếu đã cấu hình
     let hardwareNotified = false;
-    if (controlSecret && brokerUrl && (brokerUrl.startsWith("mqtts://") || brokerUrl.startsWith("wss://"))) {
+    if (
+      controlSecret &&
+      brokerUrl &&
+      (brokerUrl.startsWith("mqtts://") ||
+        brokerUrl.startsWith("wss://") ||
+        brokerUrl.startsWith("mqtt://") ||
+        brokerUrl.startsWith("ws://"))
+    ) {
       try {
         await new Promise<void>((resolve, reject) => {
           const client = mqtt.connect(brokerUrl, {

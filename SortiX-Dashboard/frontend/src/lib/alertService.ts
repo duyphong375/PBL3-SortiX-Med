@@ -95,7 +95,12 @@ export async function triggerAlertDispatch(alert: AlertEvent) {
   saveAlertHistory(alert);
 
   // Đối với mức độ nghiêm trọng hoặc Báo cáo 1 ngày làm việc (shift_summary), chủ động gửi đồng thời cả Telegram và Email
-  if (alert.severity === "critical" || alert.event_type === "shift_summary") {
+  // Riêng device_offline áp dụng cooldown 30s để tránh gửi trùng lặp liên tục
+  if (alert.event_type === "shift_summary") {
+    void Promise.allSettled([sendTelegramAlert(alert, true), sendEmailAlert(alert, true)]);
+  } else if (alert.event_type === "device_offline") {
+    void Promise.allSettled([sendTelegramAlert(alert, false), sendEmailAlert(alert, false)]);
+  } else if (alert.severity === "critical") {
     void Promise.allSettled([sendTelegramAlert(alert, true), sendEmailAlert(alert, true)]);
   } else {
     // Với cảnh báo thường, ưu tiên gửi Telegram

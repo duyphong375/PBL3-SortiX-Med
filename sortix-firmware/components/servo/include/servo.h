@@ -60,13 +60,39 @@ bool servo_is_busy(servo_id_t id);
  */
 servo_fsm_state_t servo_get_state(servo_id_t id);
 
+typedef struct {
+    uint32_t rest_us;       // Độ rộng xung quay ngược thu về (CCW, mặc định 500us)
+    uint32_t active_us;     // Độ rộng xung quay thuận đẩy ra (CW, mặc định 2500us)
+    uint32_t stop_us;       // Độ rộng xung dừng trung tính (mặc định 1500us)
+    uint32_t open_time_ms;  // Thời gian quay thuận đẩy ra (ms)
+    uint32_t hold_time_ms;  // Thời gian dừng nghỉ giữa chiều thuận và chiều ngược (ms)
+    uint32_t close_time_ms; // Thời gian quay ngược thu về (ms)
+    uint32_t brake_time_ms; // Thời gian hãm xung dừng trung tính trước khi ngắt PWM (ms)
+} servo_timing_config_t;
+
 /**
- * @brief Cấu hình các tham số độ rộng xung điều khiển servo (micro giây).
- * @param rest_us Độ rộng xung vị trí nghỉ (mặc định 1000us ~ 0 độ).
- * @param active_us Độ rộng xung vị trí gạt (mặc định 2000us ~ 90 độ).
- * @param hold_ms Thời gian giữ cần gạt ở vị trí gạt trước khi thu về (mặc định 600ms).
+ * @brief Cấu hình các tham số độ rộng xung điều khiển chung cho cả 2 servo (micro giây).
+ * @param rest_us Độ rộng xung chiều thu về.
+ * @param active_us Độ rộng xung chiều đẩy ra.
+ * @param hold_ms Thời gian dừng nghỉ giữa 2 chiều (ms).
  */
 void servo_set_timing(uint32_t rest_us, uint32_t active_us, uint32_t hold_ms);
+
+/**
+ * @brief Cấu hình toàn bộ tham số xung và thời gian riêng cho từng servo.
+ * @param id SERVO_ID_1 hoặc SERVO_ID_2.
+ * @param cfg Con trỏ tới cấu trúc cấu hình thời gian/xung cho servo chỉ định.
+ * @return ESP_OK nếu hợp lệ, ESP_ERR_INVALID_ARG nếu tham số không hợp lệ.
+ */
+esp_err_t servo_set_channel_timing(servo_id_t id, const servo_timing_config_t *cfg);
+
+/**
+ * @brief Đọc cấu hình xung và thời gian hiện tại của một servo.
+ * @param id SERVO_ID_1 hoặc SERVO_ID_2.
+ * @param cfg Con trỏ nhận cấu hình hiện tại.
+ * @return ESP_OK nếu thành công.
+ */
+esp_err_t servo_get_channel_timing(servo_id_t id, servo_timing_config_t *cfg);
 
 #ifdef __cplusplus
 }
